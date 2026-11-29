@@ -121,9 +121,11 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Widget _buildRegisterButton() {
-    return TextButton(
-      onPressed: _handleRegister,
-      child: Text(_strings.register),
+    return Center(
+      child: TextButton(
+        onPressed: _handleRegister,
+        child: Text(_strings.register),
+      ),
     );
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gymtactx/features/auth/member_register_page.dart';
+import 'features/auth/reset_password_page.dart';
 
 import 'features/auth/login_page.dart';
 import 'product/constants/app_colors.dart';
@@ -24,7 +25,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: _strings.appName,
       theme: _buildTheme(),
-      home: const LoginPage(),
+      home: const ResetPasswordPage(),
     );
   }
 

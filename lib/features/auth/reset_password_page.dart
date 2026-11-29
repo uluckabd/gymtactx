@@ -1,0 +1,805 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../product/language/app_strings.dart';
+import '../../product/widgets/app_password_field.dart';
+
+enum _ResetStep { email, verification, password }
+
+class ResetPasswordPage extends StatefulWidget {
+  const ResetPasswordPage({super.key});
+
+  @override
+  State<ResetPasswordPage> createState() => _ResetPasswordPageState();
+}
+
+class _ResetPasswordPageState extends State<ResetPasswordPage> {
+  final _strings = const AppStrings();
+
+  final _pageController = PageController();
+
+  final _emailFormKey = GlobalKey<FormState>();
+  final _passwordFormKey = GlobalKey<FormState>();
+
+  final _emailController = TextEditingController();
+  final _codeController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+
+  final _emailFocusNode = FocusNode();
+  final _codeFocusNode = FocusNode();
+  final _passwordFocusNode = FocusNode();
+  final _confirmPasswordFocusNode = FocusNode();
+
+  final _secondsRemaining = ValueNotifier<int>(0);
+  final _codeError = ValueNotifier<String?>(null);
+
+  final RegExp _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+
+  final double _horizontalPadding = 24;
+  final double _inputSpacing = 16;
+  final double _sectionSpacing = 24;
+  final double _buttonHeight = 52;
+
+  final Duration _animationDuration = const Duration(milliseconds: 350);
+
+  final int _codeLength = 6;
+  final int _resendDuration = 60;
+  final String _demoCode = '123456';
+
+  _ResetStep _currentStep = _ResetStep.email;
+
+  bool _isEmailSubmitted = false;
+  bool _isPasswordSubmitted = false;
+  bool _isChangingStep = false;
+
+  Timer? _resendTimer;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(appBar: _buildAppBar(), body: _buildBody());
+  }
+
+  AppBar _buildAppBar() {
+    return AppBar(
+      title: Text(_strings.resetPasswordTitle),
+      leading: IconButton(
+        onPressed: _handleBack,
+        icon: const Icon(Icons.arrow_back_ios_new),
+      ),
+    );
+  }
+
+  Widget _buildBody() {
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: _horizontalPadding),
+        child: Column(
+          children: [
+            _StepIndicator(
+              currentStep: _currentStep.index,
+              stepCount: _ResetStep.values.length,
+              duration: _animationDuration,
+            ),
+            Expanded(child: _buildPageView()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPageView() {
+    return PageView(
+      controller: _pageController,
+      physics: const NeverScrollableScrollPhysics(),
+      children: [
+        _buildEmailStep(),
+        _buildVerificationStep(),
+        _buildPasswordStep(),
+      ],
+    );
+  }
+
+  // 1. Aşama: E-posta adresi
+
+  Widget _buildEmailStep() {
+    return _ResetStepContent(
+      icon: Icons.email_outlined,
+      title: _strings.resetEmailTitle,
+      description: _strings.resetEmailDescription,
+      child: Form(
+        key: _emailFormKey,
+        autovalidateMode: _getValidationMode(_isEmailSubmitted),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildEmailField(),
+            SizedBox(height: _sectionSpacing),
+            _buildActionButton(_strings.sendCode, _handleSendCode),
+            _buildTextButton(_strings.backToLogin, _handleBackToLogin),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmailField() {
+    return TextFormField(
+      controller: _emailController,
+      focusNode: _emailFocusNode,
+      keyboardType: TextInputType.emailAddress,
+      textInputAction: TextInputAction.done,
+      autofillHints: const [AutofillHints.email],
+      validator: _validateEmail,
+      onFieldSubmitted: _submitEmail,
+      decoration: InputDecoration(
+        hintText: _strings.email,
+        prefixIcon: const Icon(Icons.email_outlined),
+      ),
+    );
+  }
+
+  // 2. Aşama: Doğrulama kodu
+
+  Widget _buildVerificationStep() {
+    return _ResetStepContent(
+      icon: Icons.verified_user_outlined,
+      title: _strings.verificationTitle,
+      description: _strings.verificationDescription,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _VerificationCodeField(
+            controller: _codeController,
+            focusNode: _codeFocusNode,
+            codeLength: _codeLength,
+            errorMessage: _codeError,
+            onChanged: _clearCodeError,
+            onSubmitted: _submitCode,
+          ),
+          SizedBox(height: _inputSpacing),
+          _buildResendButton(),
+          SizedBox(height: _sectionSpacing),
+          _buildActionButton(_strings.verifyCode, _handleVerifyCode),
+          _buildTextButton(_strings.changeEmail, _handleChangeEmail),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResendButton() {
+    return ValueListenableBuilder<int>(
+      valueListenable: _secondsRemaining,
+      builder: _buildResendContent,
+    );
+  }
+
+  Widget _buildResendContent(BuildContext context, int seconds, Widget? child) {
+    if (seconds > 0) {
+      return Text(
+        '${_strings.resendCodeCountdown} '
+        '${_formatRemainingTime(seconds)}',
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall,
+      );
+    } else {
+      return _buildTextButton(_strings.resendCode, _handleResendCode);
+    }
+  }
+
+  // 3. Aşama: Yeni şifre
+
+  Widget _buildPasswordStep() {
+    return _ResetStepContent(
+      icon: Icons.lock_reset,
+      title: _strings.newPasswordTitle,
+      description: _strings.newPasswordDescription,
+      child: AutofillGroup(
+        onDisposeAction: AutofillContextAction.cancel,
+        child: Form(
+          key: _passwordFormKey,
+          autovalidateMode: _getValidationMode(_isPasswordSubmitted),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildNewPasswordField(),
+              SizedBox(height: _inputSpacing),
+              _buildConfirmPasswordField(),
+              SizedBox(height: _sectionSpacing),
+              _buildActionButton(_strings.resetPassword, _handleResetPassword),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNewPasswordField() {
+    return AppPasswordField(
+      controller: _passwordController,
+      focusNode: _passwordFocusNode,
+      hintText: _strings.newPassword,
+      prefixIcon: Icons.lock_outline,
+      validator: _validatePassword,
+      autofillHints: const [AutofillHints.newPassword],
+      textInputAction: TextInputAction.next,
+      onSubmitted: _focusConfirmPassword,
+    );
+  }
+
+  Widget _buildConfirmPasswordField() {
+    return AppPasswordField(
+      controller: _confirmPasswordController,
+      focusNode: _confirmPasswordFocusNode,
+      hintText: _strings.confirmPassword,
+      prefixIcon: Icons.lock_outline,
+      validator: _validateConfirmPassword,
+      textInputAction: TextInputAction.done,
+      onSubmitted: _submitPassword,
+    );
+  }
+
+  // Sayfaya özel ortak butonlar
+
+  Widget _buildActionButton(String title, VoidCallback onPressed) {
+    return SizedBox(
+      height: _buttonHeight,
+      width: double.infinity,
+      child: ElevatedButton(onPressed: onPressed, child: Text(title)),
+    );
+  }
+
+  Widget _buildTextButton(String title, VoidCallback onPressed) {
+    return Center(
+      child: TextButton(onPressed: onPressed, child: Text(title)),
+    );
+  }
+
+  // Form doğrulama işlemleri
+
+  AutovalidateMode _getValidationMode(bool isSubmitted) {
+    if (isSubmitted) {
+      return AutovalidateMode.onUserInteraction;
+    } else {
+      return AutovalidateMode.disabled;
+    }
+  }
+
+  String? _validateEmail(String? value) {
+    final String email = (value ?? '').trim();
+
+    if (email.isEmpty) {
+      return _strings.emailRequired;
+    } else if (!_emailPattern.hasMatch(email)) {
+      return _strings.invalidEmail;
+    } else {
+      return null;
+    }
+  }
+
+  String? _validatePassword(String? value) {
+    if ((value ?? '').trim().isEmpty) {
+      return _strings.passwordRequired;
+    }
+
+    return null;
+  }
+
+  String? _validateConfirmPassword(String? value) {
+    if ((value ?? '').trim().isEmpty) {
+      return _strings.passwordRequired;
+    } else if (value != _passwordController.text) {
+      return _strings.passwordsDoNotMatch;
+    } else {
+      return null;
+    }
+  }
+
+  // Klavye ve focus işlemleri
+
+  void _submitEmail(String value) {
+    _handleSendCode();
+  }
+
+  void _submitCode(String value) {
+    _handleVerifyCode();
+  }
+
+  void _submitPassword(String value) {
+    _handleResetPassword();
+  }
+
+  void _focusConfirmPassword(String value) {
+    _confirmPasswordFocusNode.requestFocus();
+  }
+
+  // Aşama geçişleri
+
+  Future<void> _goToStep(_ResetStep step) async {
+    if (_isChangingStep || step == _currentStep) {
+      return;
+    }
+
+    _isChangingStep = true;
+
+    FocusScope.of(context).unfocus();
+
+    setState(() {
+      _currentStep = step;
+    });
+
+    try {
+      await _pageController.animateToPage(
+        step.index,
+        duration: _animationDuration,
+        curve: Curves.easeInOut,
+      );
+    } finally {
+      _isChangingStep = false;
+    }
+  }
+
+  Future<void> _handleSendCode() async {
+    if (_isChangingStep) {
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+
+    if (!_isEmailSubmitted) {
+      setState(() {
+        _isEmailSubmitted = true;
+      });
+    }
+
+    if (_emailFormKey.currentState?.validate() ?? false) {
+      _codeController.clear();
+      _codeError.value = null;
+
+      _startResendTimer();
+
+      await _goToStep(_ResetStep.verification);
+
+      if (!mounted) {
+        return;
+      }
+
+      _showMessage(_strings.demoCodeMessage);
+    }
+  }
+
+  Future<void> _handleVerifyCode() async {
+    if (_isChangingStep) {
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+
+    final String code = _codeController.text;
+
+    if (code.length != _codeLength) {
+      _codeError.value = _strings.invalidVerificationCode;
+    } else if (code != _demoCode) {
+      _codeError.value = _strings.incorrectVerificationCode;
+    } else {
+      _codeError.value = null;
+
+      await _goToStep(_ResetStep.password);
+    }
+  }
+
+  void _handleResetPassword() {
+    FocusScope.of(context).unfocus();
+
+    if (!_isPasswordSubmitted) {
+      setState(() {
+        _isPasswordSubmitted = true;
+      });
+    }
+
+    if (_passwordFormKey.currentState?.validate() ?? false) {
+      _showMessage(_strings.demoResetSuccess);
+    }
+  }
+
+  void _clearCodeError(String value) {
+    _codeError.value = null;
+  }
+
+  // Geri dönüş işlemleri
+
+  void _handleBack() {
+    switch (_currentStep) {
+      case _ResetStep.email:
+        _handleBackToLogin();
+        break;
+
+      case _ResetStep.verification:
+        _handleChangeEmail();
+        break;
+
+      case _ResetStep.password:
+        _goToStep(_ResetStep.verification);
+        break;
+    }
+  }
+
+  void _handleChangeEmail() {
+    _resendTimer?.cancel();
+    _secondsRemaining.value = 0;
+
+    _codeController.clear();
+    _codeError.value = null;
+
+    _passwordController.clear();
+    _confirmPasswordController.clear();
+
+    _isPasswordSubmitted = false;
+
+    _goToStep(_ResetStep.email);
+  }
+
+  void _handleBackToLogin() {
+    // Navigasyon daha sonra eklenecek.
+  }
+
+  // Geri sayım işlemleri
+
+  void _startResendTimer() {
+    _resendTimer?.cancel();
+
+    _secondsRemaining.value = _resendDuration;
+
+    _resendTimer = Timer.periodic(
+      const Duration(seconds: 1),
+      _updateRemainingTime,
+    );
+  }
+
+  void _updateRemainingTime(Timer timer) {
+    if (_secondsRemaining.value > 0) {
+      _secondsRemaining.value--;
+    }
+
+    if (_secondsRemaining.value == 0) {
+      timer.cancel();
+    }
+  }
+
+  String _formatRemainingTime(int seconds) {
+    final String minutes = (seconds ~/ 60).toString().padLeft(2, '0');
+
+    final String remainingSeconds = (seconds % 60).toString().padLeft(2, '0');
+
+    return '$minutes:$remainingSeconds';
+  }
+
+  void _handleResendCode() {
+    _codeController.clear();
+    _codeError.value = null;
+
+    _startResendTimer();
+
+    _showMessage(_strings.demoCodeMessage);
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  void dispose() {
+    _resendTimer?.cancel();
+
+    _pageController.dispose();
+
+    _emailController.dispose();
+    _codeController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+
+    _emailFocusNode.dispose();
+    _codeFocusNode.dispose();
+    _passwordFocusNode.dispose();
+    _confirmPasswordFocusNode.dispose();
+
+    _secondsRemaining.dispose();
+    _codeError.dispose();
+
+    super.dispose();
+  }
+}
+
+// Sayfaya özel aşama göstergesi
+
+class _StepIndicator extends StatelessWidget {
+  const _StepIndicator({
+    required this.currentStep,
+    required this.stepCount,
+    required this.duration,
+  });
+
+  final int currentStep;
+  final int stepCount;
+  final Duration duration;
+
+  final double _indicatorHeight = 4;
+  final double _indicatorSpacing = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: List.generate(
+        stepCount,
+        (index) => _buildIndicator(context, index),
+      ),
+    );
+  }
+
+  Widget _buildIndicator(BuildContext context, int index) {
+    return Expanded(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: _indicatorSpacing),
+        child: AnimatedContainer(
+          duration: duration,
+          height: _indicatorHeight,
+          decoration: BoxDecoration(
+            color: _getIndicatorColor(context, index),
+            borderRadius: BorderRadius.circular(_indicatorHeight),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Color _getIndicatorColor(BuildContext context, int index) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    if (index <= currentStep) {
+      return colorScheme.primary;
+    } else {
+      return colorScheme.outlineVariant;
+    }
+  }
+}
+
+// Üç aşamada kullanılan ortak sayfa tasarımı
+
+class _ResetStepContent extends StatelessWidget {
+  const _ResetStepContent({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.child,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final Widget child;
+
+  final double _iconContainerSize = 90;
+  final double _iconSize = 42;
+  final double _sectionSpacing = 24;
+  final double _textSpacing = 12;
+  final double _iconBackgroundOpacity = 0.12;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildHeader(context),
+            SizedBox(height: _sectionSpacing),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Column(
+      children: [
+        _buildIcon(context),
+        SizedBox(height: _sectionSpacing),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        SizedBox(height: _textSpacing),
+        Text(
+          description,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildIcon(BuildContext context) {
+    final Color primaryColor = Theme.of(context).colorScheme.primary;
+
+    return SizedBox.square(
+      dimension: _iconContainerSize,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: primaryColor.withValues(alpha: _iconBackgroundOpacity),
+              ),
+            ),
+          ),
+          Icon(icon, color: primaryColor, size: _iconSize),
+        ],
+      ),
+    );
+  }
+}
+
+// Altı haneli doğrulama kodu alanı
+
+class _VerificationCodeField extends StatelessWidget {
+  const _VerificationCodeField({
+    required this.controller,
+    required this.focusNode,
+    required this.codeLength,
+    required this.errorMessage,
+    required this.onChanged,
+    required this.onSubmitted,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final int codeLength;
+
+  final ValueNotifier<String?> errorMessage;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String> onSubmitted;
+
+  final _strings = const AppStrings();
+
+  final double _cellHeight = 56;
+  final double _cellSpacing = 4;
+  final double _cellRadius = 12;
+  final double _errorSpacing = 8;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [_buildCodeInput(), _buildErrorMessage()]);
+  }
+
+  Widget _buildCodeInput() {
+    return SizedBox(
+      height: _cellHeight,
+      child: Stack(
+        children: [
+          Positioned.fill(child: ExcludeSemantics(child: _buildCodeCells())),
+          Positioned.fill(child: _buildTextField()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTextField() {
+    return Opacity(
+      opacity: 0,
+      alwaysIncludeSemantics: true,
+      child: TextField(
+        controller: controller,
+        focusNode: focusNode,
+        keyboardType: TextInputType.number,
+        textInputAction: TextInputAction.done,
+        autofillHints: const [AutofillHints.oneTimeCode],
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
+        showCursor: false,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(codeLength),
+        ],
+        decoration: InputDecoration(
+          hintText: _strings.verificationTitle,
+          border: InputBorder.none,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCodeCells() {
+    return AnimatedBuilder(
+      animation: Listenable.merge([controller, focusNode, errorMessage]),
+      builder: _buildCells,
+    );
+  }
+
+  Widget _buildCells(BuildContext context, Widget? child) {
+    return Row(
+      children: List.generate(
+        codeLength,
+        (index) => _buildCodeCell(context, index),
+      ),
+    );
+  }
+
+  Widget _buildCodeCell(BuildContext context, int index) {
+    return Expanded(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: _cellSpacing),
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(_cellRadius),
+            border: Border.all(color: _getBorderColor(context, index)),
+          ),
+          child: Text(
+            _getDigit(index),
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _getDigit(int index) {
+    final String code = controller.text;
+
+    if (index < code.length) {
+      return code[index];
+    } else {
+      return '';
+    }
+  }
+
+  Color _getBorderColor(BuildContext context, int index) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    if (focusNode.hasFocus && index == controller.text.length) {
+      return colorScheme.primary;
+    } else if (errorMessage.value != null) {
+      return colorScheme.error;
+    } else if (index < controller.text.length) {
+      return colorScheme.primary;
+    } else {
+      return colorScheme.outline;
+    }
+  }
+
+  Widget _buildErrorMessage() {
+    return ValueListenableBuilder<String?>(
+      valueListenable: errorMessage,
+      builder: _buildErrorContent,
+    );
+  }
+
+  Widget _buildErrorContent(
+    BuildContext context,
+    String? message,
+    Widget? child,
+  ) {
+    if (message == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: EdgeInsets.only(top: _errorSpacing),
+      child: Text(
+        message,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: Theme.of(context).colorScheme.error,
+        ),
+      ),
+    );
+  }
+}
