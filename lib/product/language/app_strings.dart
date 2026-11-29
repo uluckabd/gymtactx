@@ -1,6 +1,6 @@
 class AppStrings {
   const AppStrings();
-
+  //login_page
   final String appName = 'GymTactX';
   final String slogan = 'Gücünü keşfet.';
   final String username = 'Kullanıcı adı';
@@ -10,4 +10,23 @@ class AppStrings {
 
   final String usernameRequired = 'Kullanıcı adınızı giriniz.';
   final String passwordRequired = 'Şifrenizi giriniz.';
+
+  //member_register_page
+  final String registerTitle = 'Hesabını oluştur';
+  final String personalInformation = 'Kişisel Bilgiler';
+  final String gymInformation = 'Salon Bilgileri';
+  final String optional = 'İsteğe bağlı';
+
+  final String firstName = 'İsim';
+  final String lastName = 'Soyisim';
+  final String city = 'İl';
+  final String district = 'İlçe';
+  final String gym = 'Spor salonu';
+  final String gymCode = 'Salon üyelik kodu';
+
+  final String save = 'Kaydet';
+
+  final String firstNameRequired = 'İsminizi giriniz.';
+  final String lastNameRequired = 'Soyisminizi giriniz.';
+  final String formValidated = 'Bilgiler doğrulandı.';
 }

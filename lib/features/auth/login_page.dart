@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../product/language/app_strings.dart';
+import '../../product/widgets/app_password_field.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -94,11 +95,14 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Widget _buildPasswordField() {
-    return _PasswordField(
+    return AppPasswordField(
       controller: _passwordController,
       focusNode: _passwordFocusNode,
+      hintText: _strings.password,
+      prefixIcon: Icons.lock_outline,
       validator: _validatePassword,
       onSubmitted: _submitPassword,
+      autofillHints: const [AutofillHints.password],
     );
   }
 
@@ -142,6 +146,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _handleLogin() {
+    FocusScope.of(context).unfocus();
     if (_formKey.currentState?.validate() ?? false) {
       FocusScope.of(context).unfocus();
       // Giriş işlemi daha sonra eklenecek.
@@ -159,63 +164,5 @@ class _LoginPageState extends State<LoginPage> {
     _usernameFocusNode.dispose();
     _passwordFocusNode.dispose();
     super.dispose();
-  }
-}
-
-class _PasswordField extends StatefulWidget {
-  const _PasswordField({
-    required this.controller,
-    required this.focusNode,
-    required this.validator,
-    required this.onSubmitted,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final FormFieldValidator<String> validator;
-  final ValueChanged<String> onSubmitted;
-
-  @override
-  State<_PasswordField> createState() => _PasswordFieldState();
-}
-
-class _PasswordFieldState extends State<_PasswordField> {
-  final _strings = const AppStrings();
-
-  bool _isPasswordHidden = true;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextFormField(
-      controller: widget.controller,
-      focusNode: widget.focusNode,
-      obscureText: _isPasswordHidden,
-      textInputAction: TextInputAction.done,
-      autofillHints: const [AutofillHints.password],
-      validator: widget.validator,
-      onFieldSubmitted: widget.onSubmitted,
-      decoration: InputDecoration(
-        hintText: _strings.password,
-        prefixIcon: const Icon(Icons.lock_outline),
-        suffixIcon: _buildVisibilityButton(),
-      ),
-    );
-  }
-
-  Widget _buildVisibilityButton() {
-    return IconButton(
-      onPressed: _togglePasswordVisibility,
-      icon: Icon(
-        _isPasswordHidden
-            ? Icons.visibility_off_outlined
-            : Icons.visibility_outlined,
-      ),
-    );
-  }
-
-  void _togglePasswordVisibility() {
-    setState(() {
-      _isPasswordHidden = !_isPasswordHidden;
-    });
   }
 }

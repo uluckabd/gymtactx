@@ -9,4 +9,5 @@ class AppColors {
   final Color secondaryText = const Color(0xFFA1A1AA);
   final Color inputBorder = const Color(0xFF555555);
   final Color disabledButton = const Color(0xFF454545);
+  final Color errorRed = const Color(0xFFFF5252);
 }

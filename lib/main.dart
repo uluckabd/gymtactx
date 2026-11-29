@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:gymtactx/features/auth/member_register_page.dart';
 
 import 'features/auth/login_page.dart';
 import 'product/constants/app_colors.dart';
@@ -23,7 +24,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: _strings.appName,
       theme: _buildTheme(),
-      home: const LoginPage(),
+      home: const MemberRegisterPage(),
     );
   }
 
@@ -39,6 +40,7 @@ class MyApp extends StatelessWidget {
       ),
 
       appBarTheme: AppBarTheme(
+        foregroundColor: _colors.neonGreen,
         backgroundColor: _colors.backgroundBlack,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         elevation: 0,
@@ -51,17 +53,22 @@ class MyApp extends StatelessWidget {
           fontWeight: FontWeight.bold,
         ),
         bodyMedium: TextStyle(color: _colors.secondaryText),
+        headlineSmall: TextStyle(
+          color: _colors.neonGreen,
+          fontWeight: FontWeight.bold,
+        ),
       ),
 
       inputDecorationTheme: InputDecorationTheme(
+        border: _buildInputBorder(_colors.inputBorder),
+        enabledBorder: _buildInputBorder(_colors.inputBorder),
+        focusedBorder: _buildInputBorder(_colors.neonGreen),
+        errorBorder: _buildInputBorder(_colors.errorRed),
+        focusedErrorBorder: _buildInputBorder(_colors.neonGreen),
         prefixIconColor: _colors.secondaryText,
         suffixIconColor: _colors.secondaryText,
 
         hintStyle: TextStyle(color: _colors.secondaryText),
-
-        border: _buildInputBorder(_colors.inputBorder),
-        enabledBorder: _buildInputBorder(_colors.inputBorder),
-        focusedBorder: _buildInputBorder(_colors.neonGreen),
       ),
 
       elevatedButtonTheme: ElevatedButtonThemeData(
