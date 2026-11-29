@@ -24,6 +24,7 @@ class _LoginPageState extends State<LoginPage> {
   final double _inputSpacing = 16;
   final double _sectionSpacing = 32;
   final double _buttonHeight = 52;
+  bool _isFormSubmitted = false;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +45,7 @@ class _LoginPageState extends State<LoginPage> {
   Widget _buildForm() {
     return Form(
       key: _formKey,
+      autovalidateMode: _validationMode,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -159,8 +161,12 @@ class _LoginPageState extends State<LoginPage> {
 
   void _handleLogin() {
     FocusScope.of(context).unfocus();
+
+    setState(() {
+      _isFormSubmitted = true;
+    });
+
     if (_formKey.currentState?.validate() ?? false) {
-      FocusScope.of(context).unfocus();
       // Giriş işlemi daha sonra eklenecek.
     }
   }
@@ -170,6 +176,13 @@ class _LoginPageState extends State<LoginPage> {
   }
   void _handleForgotPassword() {
     // Navigasyon daha sonra eklenecek.
+  }
+  AutovalidateMode get _validationMode {
+    if (_isFormSubmitted) {
+      return AutovalidateMode.onUserInteraction;
+    } else {
+      return AutovalidateMode.disabled;
+    }
   }
 
   @override
