@@ -16,12 +16,14 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
 
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _emailController = TextEditingController();
   final _firstNameController = TextEditingController();
   final _lastNameController = TextEditingController();
   final _gymCodeController = TextEditingController();
 
   final _usernameFocusNode = FocusNode();
   final _passwordFocusNode = FocusNode();
+  final _emailFocusNode = FocusNode();
   final _firstNameFocusNode = FocusNode();
   final _lastNameFocusNode = FocusNode();
 
@@ -31,6 +33,8 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
   final double _sectionSpacing = 30;
   final double _buttonHeight = 52;
   bool _isFormSubmitted = false;
+
+  final RegExp _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +101,8 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
         _buildFirstNameField(),
         SizedBox(height: _inputSpacing),
         _buildLastNameField(),
+        SizedBox(height: _inputSpacing),
+        _buildEmailField(),
       ],
     );
   }
@@ -180,6 +186,20 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
       icon: Icons.badge_outlined,
       autofillHints: const [AutofillHints.familyName],
       validator: _validateLastName,
+      onSubmitted: _focusEmailField,
+      textInputAction: TextInputAction.next,
+    );
+  }
+
+  Widget _buildEmailField() {
+    return _RegisterTextField(
+      controller: _emailController,
+      focusNode: _emailFocusNode,
+      hintText: _strings.email,
+      icon: Icons.email_outlined,
+      keyboardType: TextInputType.emailAddress,
+      autofillHints: const [AutofillHints.email],
+      validator: _validateEmail,
       textInputAction: TextInputAction.done,
     );
   }
@@ -223,6 +243,10 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
     _lastNameFocusNode.requestFocus();
   }
 
+  void _focusEmailField(String value) {
+    _emailFocusNode.requestFocus();
+  }
+
   String? _validateRequired(String? value, String errorMessage) {
     if ((value ?? '').trim().isEmpty) {
       return errorMessage;
@@ -245,6 +269,18 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
 
   String? _validateLastName(String? value) {
     return _validateRequired(value, _strings.lastNameRequired);
+  }
+
+  String? _validateEmail(String? value) {
+    final String email = (value ?? '').trim();
+
+    if (email.isEmpty) {
+      return _strings.emailRequired;
+    } else if (!_emailPattern.hasMatch(email)) {
+      return _strings.invalidEmail;
+    } else {
+      return null;
+    }
   }
 
   void _handleSave() {
@@ -273,6 +309,8 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
     _passwordFocusNode.dispose();
     _firstNameFocusNode.dispose();
     _lastNameFocusNode.dispose();
+    _emailController.dispose();
+    _emailFocusNode.dispose();
 
     super.dispose();
   }
@@ -287,6 +325,7 @@ class _RegisterTextField extends StatelessWidget {
     required this.hintText,
     required this.icon,
     required this.validator,
+    this.keyboardType = TextInputType.text,
     this.autofillHints,
     this.onSubmitted,
     this.textInputAction = TextInputAction.next,
@@ -300,10 +339,12 @@ class _RegisterTextField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onSubmitted;
   final TextInputAction textInputAction;
+  final TextInputType keyboardType;
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      keyboardType: keyboardType,
       controller: controller,
       focusNode: focusNode,
       validator: validator,

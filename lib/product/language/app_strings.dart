@@ -29,4 +29,7 @@ class AppStrings {
   final String firstNameRequired = 'İsminizi giriniz.';
   final String lastNameRequired = 'Soyisminizi giriniz.';
   final String formValidated = 'Bilgiler doğrulandı.';
+  final String email = 'E-posta';
+  final String emailRequired = 'E-posta adresinizi giriniz.';
+  final String invalidEmail = 'Geçerli bir e-posta adresi giriniz.';
 }
