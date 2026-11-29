@@ -24,7 +24,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: _strings.appName,
       theme: _buildTheme(),
-      home: const MemberRegisterPage(),
+      home: const LoginPage(),
     );
   }
 

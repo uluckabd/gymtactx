@@ -54,7 +54,9 @@ class _LoginPageState extends State<LoginPage> {
           SizedBox(height: _inputSpacing),
           _buildPasswordField(),
           SizedBox(height: _sectionSpacing),
+
           _buildLoginButton(),
+          _buildForgotPasswordButton(),
           _buildRegisterButton(),
         ],
       ),
@@ -123,6 +125,16 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  Widget _buildForgotPasswordButton() {
+    return Align(
+      alignment: Alignment.center,
+      child: TextButton(
+        onPressed: _handleForgotPassword,
+        child: Text(_strings.forgotPassword),
+      ),
+    );
+  }
+
   void _focusPasswordField(String value) {
     _passwordFocusNode.requestFocus();
   }
@@ -155,6 +167,9 @@ class _LoginPageState extends State<LoginPage> {
 
   void _handleRegister() {
     // Kayıt ekranı daha sonra bağlanacak.
+  }
+  void _handleForgotPassword() {
+    // Navigasyon daha sonra eklenecek.
   }
 
   @override

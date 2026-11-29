@@ -10,6 +10,7 @@ class AppStrings {
 
   final String usernameRequired = 'Kullanıcı adınızı giriniz.';
   final String passwordRequired = 'Şifrenizi giriniz.';
+  final String forgotPassword = 'Şifremi Unuttum?';
 
   //member_register_page
   final String registerTitle = 'Hesabını oluştur';
