@@ -1,0 +1,821 @@
+import 'dart:math' as math;
+
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+
+import '../../product/language/app_strings.dart';
+import 'model/body_measurement.dart';
+import 'widget/measurement_bottom_sheet.dart';
+
+enum _ChartPeriod { threeMonths, sixMonths, all }
+
+class ProgressPage extends StatefulWidget {
+  const ProgressPage({super.key});
+
+  @override
+  State<ProgressPage> createState() => _ProgressPageState();
+}
+
+class _ProgressPageState extends State<ProgressPage>
+    with SingleTickerProviderStateMixin {
+  final _strings = const AppStrings();
+
+  final List<BodyMeasurement> _measurements = [];
+
+  late final TabController _tabController;
+
+  final double _buttonHeight = 52;
+  final double _horizontalPadding = 24;
+  final double _verticalPadding = 12;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _tabController = TabController(
+      length: MeasurementType.values.length,
+      vsync: this,
+      initialIndex: MeasurementType.weight.index,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: _buildAppBar(),
+      body: _buildBody(),
+      bottomNavigationBar: _buildAddButton(),
+    );
+  }
+
+  AppBar _buildAppBar() {
+    return AppBar(title: Text(_strings.progressTitle), bottom: _buildTabBar());
+  }
+
+  TabBar _buildTabBar() {
+    return TabBar(
+      controller: _tabController,
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      tabs: MeasurementType.values.map((type) {
+        return Tab(text: type.title);
+      }).toList(),
+    );
+  }
+
+  Widget _buildBody() {
+    return TabBarView(
+      controller: _tabController,
+      children: MeasurementType.values.map((type) {
+        return _MeasurementView(
+          key: ValueKey(type),
+          type: type,
+          measurements: _getMeasurements(type),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildAddButton() {
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: _horizontalPadding,
+          vertical: _verticalPadding,
+        ),
+        child: SizedBox(
+          height: _buttonHeight,
+          child: ElevatedButton.icon(
+            onPressed: _handleAddMeasurement,
+            icon: const Icon(Icons.add),
+            label: Text(_strings.addMeasurement),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<BodyMeasurement> _getMeasurements(MeasurementType type) {
+    final List<BodyMeasurement> measurements = _measurements.where((
+      measurement,
+    ) {
+      return measurement.type == type;
+    }).toList();
+
+    measurements.sort((first, second) {
+      return first.date.compareTo(second.date);
+    });
+
+    return measurements;
+  }
+
+  Future<void> _handleAddMeasurement() async {
+    final MeasurementType currentType =
+        MeasurementType.values[_tabController.index];
+
+    final BodyMeasurement? measurement =
+        await showModalBottomSheet<BodyMeasurement>(
+          context: context,
+          isScrollControlled: true,
+          showDragHandle: true,
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+          builder: (context) {
+            return MeasurementBottomSheet(initialType: currentType);
+          },
+        );
+
+    if (!mounted || measurement == null) {
+      return;
+    }
+
+    _saveMeasurement(measurement);
+
+    _tabController.animateTo(measurement.type.index);
+  }
+
+  void _saveMeasurement(BodyMeasurement measurement) {
+    setState(() {
+      _measurements.removeWhere((item) {
+        return item.type == measurement.type &&
+            DateUtils.isSameDay(item.date, measurement.date);
+      });
+
+      _measurements.add(measurement);
+    });
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+}
+
+// Her ölçüm türü için kullanılan ortak sayfa
+
+class _MeasurementView extends StatefulWidget {
+  const _MeasurementView({
+    super.key,
+    required this.type,
+    required this.measurements,
+  });
+
+  final MeasurementType type;
+  final List<BodyMeasurement> measurements;
+
+  @override
+  State<_MeasurementView> createState() => _MeasurementViewState();
+}
+
+class _MeasurementViewState extends State<_MeasurementView>
+    with AutomaticKeepAliveClientMixin {
+  final _strings = const AppStrings();
+
+  final double _horizontalPadding = 24;
+  final double _verticalPadding = 20;
+  final double _sectionSpacing = 24;
+  final double _itemSpacing = 12;
+
+  _ChartPeriod _selectedPeriod = _ChartPeriod.all;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+
+    if (widget.measurements.isEmpty) {
+      return _buildEmptyState();
+    }
+
+    return _buildContent();
+  }
+
+  Widget _buildContent() {
+    return ListView(
+      padding: EdgeInsets.symmetric(
+        horizontal: _horizontalPadding,
+        vertical: _verticalPadding,
+      ),
+      children: [
+        _buildCurrentMeasurement(),
+        SizedBox(height: _sectionSpacing),
+        _buildChartCard(),
+        SizedBox(height: _sectionSpacing),
+        _buildSummary(),
+        SizedBox(height: _sectionSpacing),
+        _buildMonthlyChanges(),
+        SizedBox(height: _sectionSpacing),
+        _buildMeasurementHistory(),
+      ],
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(_horizontalPadding),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.show_chart,
+              size: 64,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            SizedBox(height: _itemSpacing),
+            Text(
+              _strings.noMeasurement,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            SizedBox(height: _itemSpacing),
+            Text(
+              _strings.noMeasurementDescription,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCurrentMeasurement() {
+    final BodyMeasurement first = widget.measurements.first;
+
+    final BodyMeasurement last = widget.measurements.last;
+
+    final double change = last.value - first.value;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          _strings.currentMeasurement,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        SizedBox(height: _itemSpacing),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                _formatMeasurement(last.value),
+                style: Theme.of(context).textTheme.headlineLarge,
+              ),
+            ),
+            _buildTotalChange(change),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTotalChange(double change) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: EdgeInsets.all(_itemSpacing),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  _getChangeIcon(change),
+                  color: Theme.of(context).colorScheme.primary,
+                  size: 20,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  _formatChange(change),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ],
+            ),
+            Text(
+              _strings.totalChange,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Grafik işlemleri
+
+  Widget _buildChartCard() {
+    final List<BodyMeasurement> measurements = _getFilteredMeasurements();
+
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: EdgeInsets.all(_itemSpacing),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _strings.progressChart,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            SizedBox(height: _itemSpacing),
+            _buildPeriodSelector(),
+            SizedBox(height: _sectionSpacing),
+            _buildChartContent(measurements),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildChartContent(List<BodyMeasurement> measurements) {
+    if (measurements.length < 2) {
+      return SizedBox(
+        height: 200,
+        child: Center(
+          child: Text(
+            _strings.insufficientMeasurements,
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+
+    return _MeasurementChart(measurements: measurements);
+  }
+
+  Widget _buildPeriodSelector() {
+    return Row(
+      children: _ChartPeriod.values.map((period) {
+        return Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: ChoiceChip(
+              label: Center(child: Text(_getPeriodTitle(period))),
+              selected: _selectedPeriod == period,
+              showCheckmark: false,
+              selectedColor: Theme.of(context).colorScheme.primary,
+              labelStyle: TextStyle(color: _getPeriodTextColor(period)),
+              onSelected: (selected) {
+                if (selected) {
+                  _handlePeriodChanged(period);
+                }
+              },
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Color _getPeriodTextColor(_ChartPeriod period) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    if (_selectedPeriod == period) {
+      return colorScheme.onPrimary;
+    } else {
+      return colorScheme.onSurface;
+    }
+  }
+
+  String _getPeriodTitle(_ChartPeriod period) {
+    switch (period) {
+      case _ChartPeriod.threeMonths:
+        return _strings.threeMonths;
+
+      case _ChartPeriod.sixMonths:
+        return _strings.sixMonths;
+
+      case _ChartPeriod.all:
+        return _strings.allMeasurements;
+    }
+  }
+
+  void _handlePeriodChanged(_ChartPeriod period) {
+    setState(() {
+      _selectedPeriod = period;
+    });
+  }
+
+  List<BodyMeasurement> _getFilteredMeasurements() {
+    if (_selectedPeriod == _ChartPeriod.all) {
+      return widget.measurements;
+    }
+
+    final DateTime now = DateTime.now();
+
+    final int monthCount = _selectedPeriod == _ChartPeriod.threeMonths ? 3 : 6;
+
+    final DateTime targetMonth = DateTime(now.year, now.month - monthCount, 1);
+
+    final int lastDayOfMonth = DateTime(
+      targetMonth.year,
+      targetMonth.month + 1,
+      0,
+    ).day;
+
+    final DateTime startDate = DateTime(
+      targetMonth.year,
+      targetMonth.month,
+      math.min(now.day, lastDayOfMonth),
+    );
+
+    return widget.measurements.where((measurement) {
+      return !measurement.date.isBefore(startDate);
+    }).toList();
+  }
+
+  // İlk ve son ölçüm
+
+  Widget _buildSummary() {
+    return Row(
+      children: [
+        Expanded(
+          child: _MeasurementSummaryCard(
+            title: _strings.firstMeasurement,
+            value: _formatMeasurement(widget.measurements.first.value),
+          ),
+        ),
+        SizedBox(width: _itemSpacing),
+        Expanded(
+          child: _MeasurementSummaryCard(
+            title: _strings.lastMeasurement,
+            value: _formatMeasurement(widget.measurements.last.value),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Aylık değişim işlemleri
+
+  Widget _buildMonthlyChanges() {
+    final List<_MonthlyChange> changes = _calculateMonthlyChanges();
+
+    if (changes.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle(_strings.monthlyChange),
+        SizedBox(height: _itemSpacing),
+        ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: changes.length,
+          itemBuilder: (context, index) {
+            return _buildMonthlyChangeItem(changes[index]);
+          },
+        ),
+      ],
+    );
+  }
+
+  List<_MonthlyChange> _calculateMonthlyChanges() {
+    final Map<DateTime, BodyMeasurement> monthlyData = {};
+
+    for (final measurement in widget.measurements) {
+      final DateTime month = DateTime(
+        measurement.date.year,
+        measurement.date.month,
+      );
+
+      monthlyData[month] = measurement;
+    }
+
+    final List<BodyMeasurement> measurements = monthlyData.values.toList();
+
+    final List<_MonthlyChange> changes = [];
+
+    for (int index = 1; index < measurements.length; index++) {
+      final BodyMeasurement previous = measurements[index - 1];
+
+      final BodyMeasurement current = measurements[index];
+
+      changes.add(_MonthlyChange(previous: previous, current: current));
+    }
+
+    return changes.reversed.toList();
+  }
+
+  Widget _buildMonthlyChangeItem(_MonthlyChange item) {
+    final double change = item.current.value - item.previous.value;
+
+    return Card(
+      margin: EdgeInsets.only(bottom: _itemSpacing),
+      child: ListTile(
+        leading: Icon(
+          _getChangeIcon(change),
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        title: Text(
+          '${_formatMonth(item.previous.date)}'
+          ' - ${_formatMonth(item.current.date)}',
+        ),
+        subtitle: Text(
+          '${_formatMeasurement(item.previous.value)}'
+          ' → ${_formatMeasurement(item.current.value)}',
+        ),
+        trailing: Text(
+          _formatChange(change),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Ölçüm geçmişi
+
+  Widget _buildMeasurementHistory() {
+    final List<BodyMeasurement> history = widget.measurements.reversed.toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle(_strings.measurementHistory),
+        SizedBox(height: _itemSpacing),
+        ListView.builder(
+          itemCount: history.length,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemBuilder: (context, index) {
+            return _buildHistoryItem(history[index]);
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHistoryItem(BodyMeasurement measurement) {
+    return Card(
+      margin: EdgeInsets.only(bottom: _itemSpacing),
+      child: ListTile(
+        leading: const Icon(Icons.calendar_today_outlined),
+        title: Text(_formatDate(measurement.date)),
+        trailing: Text(
+          _formatMeasurement(measurement.value),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Yardımcı methodlar
+
+  Widget _buildSectionTitle(String title) {
+    return Text(title, style: Theme.of(context).textTheme.titleLarge);
+  }
+
+  IconData _getChangeIcon(double change) {
+    if (change > 0) {
+      return Icons.trending_up;
+    } else if (change < 0) {
+      return Icons.trending_down;
+    } else {
+      return Icons.remove;
+    }
+  }
+
+  String _formatMeasurement(double value) {
+    return '${value.toStringAsFixed(1)} ${widget.type.unit}';
+  }
+
+  String _formatChange(double value) {
+    if (value > 0) {
+      return '+${_formatMeasurement(value)}';
+    }
+
+    return _formatMeasurement(value);
+  }
+
+  String _formatMonth(DateTime date) {
+    return '${_strings.monthNames[date.month - 1]} '
+        '${date.year}';
+  }
+
+  String _formatDate(DateTime date) {
+    final String day = date.day.toString().padLeft(2, '0');
+
+    final String month = date.month.toString().padLeft(2, '0');
+
+    return '$day.$month.${date.year}';
+  }
+}
+
+// Grafik widget'ımız
+
+class _MeasurementChart extends StatelessWidget {
+  const _MeasurementChart({required this.measurements});
+
+  final List<BodyMeasurement> measurements;
+
+  final double _chartHeight = 230;
+  final double _lineWidth = 3;
+  final double _areaOpacity = 0.15;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: _chartHeight,
+      child: LineChart(_buildChartData(context)),
+    );
+  }
+
+  LineChartData _buildChartData(BuildContext context) {
+    final Color primaryColor = Theme.of(context).colorScheme.primary;
+
+    final List<FlSpot> spots = _createSpots();
+
+    final double minValue = measurements
+        .map((measurement) => measurement.value)
+        .reduce(math.min);
+
+    final double maxValue = measurements
+        .map((measurement) => measurement.value)
+        .reduce(math.max);
+
+    final double padding = math.max((maxValue - minValue) * 0.20, 1.0);
+
+    return LineChartData(
+      minX: 0,
+      maxX: spots.last.x,
+      minY: math.max(0.0, minValue - padding),
+      maxY: maxValue + padding,
+      gridData: _buildGridData(context),
+      titlesData: _buildTitlesData(context),
+      borderData: FlBorderData(show: false),
+      lineTouchData: _buildTouchData(),
+      lineBarsData: [
+        LineChartBarData(
+          spots: spots,
+          isCurved: false,
+          color: primaryColor,
+          barWidth: _lineWidth,
+          isStrokeCapRound: true,
+          dotData: const FlDotData(show: true),
+          belowBarData: BarAreaData(
+            show: true,
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                primaryColor.withValues(alpha: _areaOpacity),
+                primaryColor.withValues(alpha: 0),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<FlSpot> _createSpots() {
+    final DateTime firstDate = measurements.first.date;
+
+    return measurements.map((measurement) {
+      final int days = _daysBetween(firstDate, measurement.date);
+
+      return FlSpot(days.toDouble(), measurement.value);
+    }).toList();
+  }
+
+  int _daysBetween(DateTime first, DateTime last) {
+    final DateTime start = DateTime.utc(first.year, first.month, first.day);
+
+    final DateTime end = DateTime.utc(last.year, last.month, last.day);
+
+    return end.difference(start).inDays;
+  }
+
+  FlGridData _buildGridData(BuildContext context) {
+    return FlGridData(
+      show: true,
+      drawVerticalLine: false,
+      getDrawingHorizontalLine: (value) {
+        return FlLine(
+          color: Theme.of(context).colorScheme.outlineVariant,
+          strokeWidth: 0.7,
+          dashArray: [4, 4],
+        );
+      },
+    );
+  }
+
+  FlTitlesData _buildTitlesData(BuildContext context) {
+    final int days = _daysBetween(
+      measurements.first.date,
+      measurements.last.date,
+    );
+
+    final double interval = math.max(1.0, (days / 4).ceilToDouble());
+
+    return FlTitlesData(
+      topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      leftTitles: AxisTitles(
+        sideTitles: SideTitles(
+          showTitles: true,
+          reservedSize: 44,
+          getTitlesWidget: (value, meta) {
+            return _buildLeftTitle(context, value);
+          },
+        ),
+      ),
+      bottomTitles: AxisTitles(
+        sideTitles: SideTitles(
+          showTitles: true,
+          reservedSize: 36,
+          interval: interval,
+          getTitlesWidget: (value, meta) {
+            return _buildBottomTitle(context, value);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLeftTitle(BuildContext context, double value) {
+    return Text(
+      value.toStringAsFixed(1),
+      style: Theme.of(context).textTheme.bodySmall,
+    );
+  }
+
+  Widget _buildBottomTitle(BuildContext context, double value) {
+    final DateTime first = measurements.first.date;
+
+    final DateTime date = DateTime(
+      first.year,
+      first.month,
+      first.day + value.round(),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(
+        '${date.day}.${date.month}',
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    );
+  }
+
+  LineTouchData _buildTouchData() {
+    return LineTouchData(
+      enabled: true,
+      touchTooltipData: LineTouchTooltipData(
+        getTooltipItems: (spots) {
+          return spots.map((spot) {
+            return LineTooltipItem(
+              '${spot.y.toStringAsFixed(1)} '
+              '${measurements.first.type.unit}',
+              const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            );
+          }).toList();
+        },
+      ),
+    );
+  }
+}
+
+// İlk ve son ölçüm kartlarımız
+
+class _MeasurementSummaryCard extends StatelessWidget {
+  const _MeasurementSummaryCard({required this.title, required this.value});
+
+  final String title;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 8),
+            Text(value, style: Theme.of(context).textTheme.headlineSmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// Aylık karşılaştırma verisi
+
+class _MonthlyChange {
+  const _MonthlyChange({required this.previous, required this.current});
+
+  final BodyMeasurement previous;
+  final BodyMeasurement current;
+}

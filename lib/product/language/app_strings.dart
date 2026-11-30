@@ -61,4 +61,61 @@ class AppStrings {
   final String demoCodeMessage = 'Test doğrulama kodu: 123456';
   final String demoResetSuccess =
       'Test başarılı. Henüz gerçek şifre değişikliği yapılmadı.';
+
+  //ölcüm
+  final String progressTitle = 'Değişimim';
+  final String height = 'Boy';
+  final String weight = 'Kilo';
+  final String waist = 'Bel';
+  final String chest = 'Göğüs';
+  final String shoulder = 'Omuz';
+  final String arm = 'Kol';
+  final String leg = 'Bacak';
+  final String hip = 'Kalça';
+
+  final String kilogram = 'kg';
+  final String centimeter = 'cm';
+
+  final String addMeasurement = 'Yeni Ölçüm Ekle';
+  final String newMeasurement = 'Yeni Ölçüm';
+  final String measurementType = 'Ölçüm türü';
+  final String measurementValue = 'Ölçüm değeri';
+  final String measurementDate = 'Ölçüm tarihi';
+
+  final String measurementRequired = 'Ölçüm değerinizi giriniz.';
+  final String invalidMeasurement = 'Geçerli bir ölçüm değeri giriniz.';
+
+  final String currentMeasurement = 'Güncel ölçüm';
+  final String totalChange = 'Toplam değişim';
+  final String firstMeasurement = 'İlk ölçüm';
+  final String lastMeasurement = 'Son ölçüm';
+  final String monthlyChange = 'Aylık değişim';
+  final String measurementHistory = 'Ölçüm geçmişi';
+  final String progressChart = 'Gelişim grafiği';
+
+  final String noMeasurement = 'Henüz ölçüm bulunmuyor.';
+  final String noMeasurementDescription =
+      'İlk ölçümünü ekleyerek gelişimini takip etmeye başla.';
+
+  final String threeMonths = '3 Ay';
+  final String sixMonths = '6 Ay';
+  final String allMeasurements = 'Tümü';
+
+  final String insufficientMeasurements =
+      'Grafiğin oluşması için en az iki ölçüm ekleyiniz.';
+
+  final List<String> monthNames = const [
+    'Ocak',
+    'Şubat',
+    'Mart',
+    'Nisan',
+    'Mayıs',
+    'Haziran',
+    'Temmuz',
+    'Ağustos',
+    'Eylül',
+    'Ekim',
+    'Kasım',
+    'Aralık',
+  ];
 }
