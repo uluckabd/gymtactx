@@ -50,4 +50,24 @@ class Achievement {
   int get progressPercentage {
     return (progress * 100).round();
   }
+
+  int get points {
+    if (!isEarned) {
+      return 0;
+    }
+
+    switch (tier) {
+      case AchievementTier.bronze:
+        return 50;
+
+      case AchievementTier.silver:
+        return 100;
+
+      case AchievementTier.gold:
+        return 250;
+
+      case AchievementTier.platinum:
+        return 500;
+    }
+  }
 }

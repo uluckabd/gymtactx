@@ -261,4 +261,35 @@ class AppStrings {
   final String transformationStartedDescription = 'İlk vücut ölçümünü kaydet.';
   final String goalHunterDescription = 'İlk kişisel hedefini tamamla.';
   final String legendDescription = '365 antrenman tamamla.';
+
+  // Profile
+
+  final String myProfile = 'Profilim';
+  final String editProfile = 'Profili Düzenle';
+  final String settings = 'Ayarlar';
+  final String athletePanel = 'Sporcu Panelim';
+  final String earnedBadges = 'Kazanılan rozet';
+  final String totalPoints = 'Toplam puan';
+  final String noGymMembership = 'Bir salona kayıtlı değil';
+
+  // Profile navigation cards
+
+  final String programCardDescription = 'Aktif antrenman planın';
+
+  final String progressCardDescription = 'Fiziksel gelişimin';
+
+  final String calendarCardDescription = 'Antrenman günlerin';
+
+  final String achievementsCardDescription = 'Rozet koleksiyonun';
+
+  final String nutritionCardDescription = 'Beslenme ve kalori takibin';
+
+  final String gymCardDescription = 'Salon bilgilerin ve üyeliğin';
+
+  final String viewProgram = 'Programı incele';
+  final String viewGym = 'Salonumu incele';
+
+  // Nutrition
+
+  final String myNutrition = 'Beslenmem';
 }
