@@ -118,4 +118,33 @@ class AppStrings {
     'Kasım',
     'Aralık',
   ];
+
+  //mygym
+
+  final String myGym = 'Salonum';
+  final String address = 'Adres';
+  final String contact = 'İletişim';
+  final String instagram = 'Instagram';
+  final String workingHours = 'Çalışma Saatleri';
+
+  final String weekdays = 'Hafta içi';
+  final String saturday = 'Cumartesi';
+  final String sunday = 'Pazar';
+
+  final String myMembership = 'Üyeliğim';
+  final String activeMembership = 'Aktif';
+  final String expiredMembership = 'Süresi doldu';
+  final String remainingDays = 'GÜN KALDI';
+  final String startDate = 'Başlangıç tarihi';
+  final String endDate = 'Bitiş tarihi';
+
+  final String gymStatistics = 'Salon İstatistikleri';
+  final String totalMembers = 'Toplam üye';
+  final String trainers = 'Antrenör';
+
+  final String membershipPackages = 'Üyelik Paketleri';
+  final String currentPackage = 'Mevcut üyelik paketin';
+  final String monthly = 'Aylık';
+  final String dailyMembership = 'günlük üyelik';
+  final String currencySymbol = '₺';
 }

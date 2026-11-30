@@ -1,0 +1,816 @@
+import 'package:flutter/material.dart';
+
+import '../../product/language/app_strings.dart';
+
+class MyGymPage extends StatelessWidget {
+  const MyGymPage({super.key});
+
+  final _strings = const AppStrings();
+
+  final double _horizontalPadding = 16;
+  final double _verticalPadding = 16;
+  final double _sectionSpacing = 24;
+  final double _itemSpacing = 12;
+
+  // Geçici salon bilgileri
+
+  final String _gymName = 'POWER FITNESS';
+  final String _gymLocation = 'Selçuklu / Konya';
+  final String _gymAddress = 'Yazır Mah. No: 24';
+  final String _gymPhone = '05XX XXX XX XX';
+  final String _gymInstagram = '@powerfitness';
+
+  final int _memberCount = 324;
+  final int _trainerCount = 8;
+
+  // Geçici üyelik bilgileri
+
+  final int _membershipMonths = 3;
+
+  DateTime get _membershipStart => DateTime(2026, 10, 19);
+  DateTime get _membershipEnd => DateTime(2027, 1, 17);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(appBar: _buildAppBar(), body: _buildBody(context));
+  }
+
+  AppBar _buildAppBar() {
+    return AppBar(title: Text(_strings.myGym));
+  }
+
+  Widget _buildBody(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(
+          horizontal: _horizontalPadding,
+          vertical: _verticalPadding,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildGymInformation(),
+            SizedBox(height: _sectionSpacing),
+            _buildMembership(context),
+            SizedBox(height: _sectionSpacing),
+            _buildGymStatistics(context),
+            SizedBox(height: _sectionSpacing),
+            _buildMembershipPackages(context),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Salon bilgileri
+
+  Widget _buildGymInformation() {
+    return _GymSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildGymHeader(),
+          SizedBox(height: _sectionSpacing),
+          _buildContactCards(),
+          const Divider(height: 32),
+          _buildWorkingHours(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGymHeader() {
+    return _GymHeader(name: _gymName, location: _gymLocation);
+  }
+
+  Widget _buildContactCards() {
+    return Row(
+      children: [
+        Expanded(
+          child: _GymContactCard(
+            icon: Icons.location_on_outlined,
+            title: _strings.address,
+            value: _gymAddress,
+            onTap: _handleAddress,
+          ),
+        ),
+        SizedBox(width: _itemSpacing),
+        Expanded(
+          child: _GymContactCard(
+            icon: Icons.phone_outlined,
+            title: _strings.contact,
+            value: _gymPhone,
+            onTap: _handlePhone,
+          ),
+        ),
+        SizedBox(width: _itemSpacing),
+        Expanded(
+          child: _GymContactCard(
+            icon: Icons.camera_alt_outlined,
+            title: _strings.instagram,
+            value: _gymInstagram,
+            onTap: _handleInstagram,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildWorkingHours() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionTitle(title: _strings.workingHours, icon: Icons.access_time),
+        SizedBox(height: _itemSpacing),
+        Row(
+          children: [
+            Expanded(
+              child: _WorkingHoursCard(
+                day: _strings.weekdays,
+                openingTime: '07:00',
+                closingTime: '23:00',
+              ),
+            ),
+            SizedBox(width: _itemSpacing),
+            Expanded(
+              child: _WorkingHoursCard(
+                day: _strings.saturday,
+                openingTime: '09:00',
+                closingTime: '22:00',
+              ),
+            ),
+            SizedBox(width: _itemSpacing),
+            Expanded(
+              child: _WorkingHoursCard(
+                day: _strings.sunday,
+                openingTime: '10:00',
+                closingTime: '20:00',
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // Üyelik bilgileri
+
+  Widget _buildMembership(BuildContext context) {
+    return Column(
+      children: [
+        _buildMembershipHeader(context),
+        SizedBox(height: _itemSpacing),
+        _GymSectionCard(
+          child: Column(
+            children: [
+              _MembershipProgress(
+                remainingDays: _remainingDays,
+                progress: _membershipProgress,
+              ),
+              SizedBox(height: _itemSpacing),
+              Text(
+                '$_membershipMonths ${_strings.monthly} '
+                '${_strings.myMembership}',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const Divider(height: 32),
+              _buildMembershipDates(),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMembershipHeader(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: _SectionTitle(title: _strings.myMembership)),
+        _MembershipStatus(isActive: _remainingDays > 0),
+      ],
+    );
+  }
+
+  Widget _buildMembershipDates() {
+    return Row(
+      children: [
+        Expanded(
+          child: _MembershipDate(
+            icon: Icons.calendar_today_outlined,
+            title: _strings.startDate,
+            date: _membershipStart,
+          ),
+        ),
+        Expanded(
+          child: _MembershipDate(
+            icon: Icons.event_available_outlined,
+            title: _strings.endDate,
+            date: _membershipEnd,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Salon istatistikleri
+
+  Widget _buildGymStatistics(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        _SectionTitle(title: _strings.gymStatistics),
+        SizedBox(height: _itemSpacing),
+        Row(
+          children: [
+            Expanded(
+              child: _GymStatisticCard(
+                icon: Icons.groups_outlined,
+                title: _strings.totalMembers,
+                value: _memberCount,
+              ),
+            ),
+            SizedBox(width: _itemSpacing),
+            Expanded(
+              child: _GymStatisticCard(
+                icon: Icons.sports_outlined,
+                title: _strings.trainers,
+                value: _trainerCount,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // Üyelik paketleri
+
+  Widget _buildMembershipPackages(BuildContext context) {
+    final List<_MembershipPackage> packages = [
+      const _MembershipPackage(months: 1, days: 30, price: 1500),
+      const _MembershipPackage(months: 3, days: 90, price: 3900),
+      const _MembershipPackage(months: 6, days: 180, price: 7200),
+      const _MembershipPackage(months: 12, days: 365, price: 12000),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SectionTitle(title: _strings.membershipPackages),
+        SizedBox(height: _itemSpacing),
+        ...packages.map(
+          (package) => Padding(
+            padding: EdgeInsets.only(bottom: _itemSpacing),
+            child: _MembershipPackageCard(package: package),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Üyelik hesaplamaları
+
+  int get _remainingDays {
+    final DateTime today = DateUtils.dateOnly(DateTime.now());
+
+    final int days = _membershipEnd.difference(today).inDays;
+
+    if (days < 0) {
+      return 0;
+    }
+
+    return days;
+  }
+
+  double get _membershipProgress {
+    final int totalDays = _membershipEnd.difference(_membershipStart).inDays;
+
+    if (totalDays <= 0) {
+      return 0;
+    }
+
+    return (_remainingDays / totalDays).clamp(0.0, 1.0).toDouble();
+  }
+
+  // Tıklama işlemleri
+
+  void _handleAddress() {
+    // Harita yönlendirmesi daha sonra eklenecek.
+  }
+
+  void _handlePhone() {
+    // Telefon arama işlemi daha sonra eklenecek.
+  }
+
+  void _handleInstagram() {
+    // Instagram yönlendirmesi daha sonra eklenecek.
+  }
+}
+
+// Sayfaya özel genel kart yapısı
+
+class _GymSectionCard extends StatelessWidget {
+  const _GymSectionCard({required this.child, this.isHighlighted = false});
+
+  final Widget child;
+  final bool isHighlighted;
+
+  final double _radius = 16;
+  final double _padding = 16;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: colorScheme.onSurface.withValues(alpha: 0.055),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(_radius),
+        side: BorderSide(
+          color: isHighlighted
+              ? colorScheme.primary
+              : colorScheme.outline.withValues(alpha: 0.25),
+        ),
+      ),
+      child: Padding(padding: EdgeInsets.all(_padding), child: child),
+    );
+  }
+}
+
+// Bölüm başlıkları
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title, this.icon});
+
+  final String title;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        if (icon != null) ...[
+          Icon(icon, color: Theme.of(context).colorScheme.primary),
+          const SizedBox(width: 8),
+        ],
+        Expanded(
+          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+        ),
+      ],
+    );
+  }
+}
+
+// Salon adı ve logosu
+
+class _GymHeader extends StatelessWidget {
+  const _GymHeader({required this.name, required this.location});
+
+  final String name;
+  final String location;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        _buildLogo(context),
+        const SizedBox(width: 16),
+        Expanded(child: _buildInformation(context)),
+      ],
+    );
+  }
+
+  Widget _buildLogo(BuildContext context) {
+    final Color primaryColor = Theme.of(context).colorScheme.primary;
+
+    return Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        color: primaryColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Icon(Icons.fitness_center, size: 36, color: primaryColor),
+    );
+  }
+
+  Widget _buildInformation(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(name, style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: 6),
+        Text(location, style: Theme.of(context).textTheme.bodyMedium),
+      ],
+    );
+  }
+}
+
+// Tıklanabilir iletişim kutuları
+
+class _GymContactCard extends StatelessWidget {
+  const _GymContactCard({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String value;
+  final VoidCallback onTap;
+
+  final double _height = 112;
+  final double _radius = 12;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Material(
+      color: colorScheme.onSurface.withValues(alpha: 0.07),
+      borderRadius: BorderRadius.circular(_radius),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(_radius),
+        child: SizedBox(
+          height: _height,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: _buildContent(context),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, size: 28, color: Theme.of(context).colorScheme.primary),
+        const SizedBox(height: 8),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.labelLarge,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
+  }
+}
+
+// Çalışma saatleri kartları
+
+class _WorkingHoursCard extends StatelessWidget {
+  const _WorkingHoursCard({
+    required this.day,
+    required this.openingTime,
+    required this.closingTime,
+  });
+
+  final String day;
+  final String openingTime;
+  final String closingTime;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      decoration: BoxDecoration(
+        color: colorScheme.onSurface.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Text(
+            day,
+            style: Theme.of(context).textTheme.bodySmall,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildTime(context, openingTime),
+                const Text(' - '),
+                _buildTime(context, closingTime),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTime(BuildContext context, String time) {
+    return Text(
+      time,
+      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    );
+  }
+}
+
+// Üyelik durum göstergesi
+
+class _MembershipStatus extends StatelessWidget {
+  const _MembershipStatus({required this.isActive});
+
+  final bool isActive;
+  final _strings = const AppStrings();
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color = _getStatusColor(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.circle, color: color, size: 8),
+          const SizedBox(width: 6),
+          Text(
+            isActive ? _strings.activeMembership : _strings.expiredMembership,
+            style: TextStyle(color: color),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _getStatusColor(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    if (isActive) {
+      return colorScheme.primary;
+    } else {
+      return colorScheme.error;
+    }
+  }
+}
+
+// Kalan üyelik süresi halkası
+
+class _MembershipProgress extends StatelessWidget {
+  const _MembershipProgress({
+    required this.remainingDays,
+    required this.progress,
+  });
+
+  final int remainingDays;
+  final double progress;
+
+  final _strings = const AppStrings();
+
+  final double _size = 160;
+  final double _strokeWidth = 10;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: _size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(child: _buildProgressIndicator(context)),
+          _buildRemainingDays(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProgressIndicator(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: progress),
+      duration: const Duration(milliseconds: 900),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) {
+        return CircularProgressIndicator(
+          value: value,
+          strokeWidth: _strokeWidth,
+          strokeCap: StrokeCap.round,
+          color: colorScheme.primary,
+          backgroundColor: colorScheme.outline.withValues(alpha: 0.25),
+        );
+      },
+    );
+  }
+
+  Widget _buildRemainingDays(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          remainingDays.toString(),
+          style: Theme.of(
+            context,
+          ).textTheme.headlineLarge?.copyWith(fontSize: 44),
+        ),
+        Text(
+          _strings.remainingDays,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+}
+
+// Üyelik başlangıç ve bitiş tarihleri
+
+class _MembershipDate extends StatelessWidget {
+  const _MembershipDate({
+    required this.icon,
+    required this.title,
+    required this.date,
+  });
+
+  final IconData icon;
+  final String title;
+  final DateTime date;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, color: Theme.of(context).colorScheme.primary),
+        const SizedBox(height: 6),
+        Text(
+          title,
+          style: Theme.of(context).textTheme.bodySmall,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 4),
+        Text(_formattedDate, style: Theme.of(context).textTheme.titleMedium),
+      ],
+    );
+  }
+
+  String get _formattedDate {
+    final String day = date.day.toString().padLeft(2, '0');
+
+    final String month = date.month.toString().padLeft(2, '0');
+
+    return '$day.$month.${date.year}';
+  }
+}
+
+// Salon istatistik kartları
+
+class _GymStatisticCard extends StatelessWidget {
+  const _GymStatisticCard({
+    required this.icon,
+    required this.title,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String title;
+  final int value;
+
+  @override
+  Widget build(BuildContext context) {
+    return _GymSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          _buildIcon(context),
+          const SizedBox(height: 12),
+          Text(
+            value.toString(),
+            style: Theme.of(context).textTheme.headlineLarge,
+          ),
+          const SizedBox(height: 4),
+          Text(title, style: Theme.of(context).textTheme.bodyMedium),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIcon(BuildContext context) {
+    final Color primaryColor = Theme.of(context).colorScheme.primary;
+
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: primaryColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, color: primaryColor, size: 26),
+    );
+  }
+}
+
+// Geçici üyelik paketi modeli
+
+class _MembershipPackage {
+  const _MembershipPackage({
+    required this.months,
+    required this.days,
+    required this.price,
+  });
+
+  final int months;
+  final int days;
+  final int price;
+}
+
+// Üyelik paketi kartı
+
+class _MembershipPackageCard extends StatelessWidget {
+  const _MembershipPackageCard({required this.package});
+
+  final _MembershipPackage package;
+
+  final _strings = const AppStrings();
+
+  @override
+  Widget build(BuildContext context) {
+    return _GymSectionCard(child: _buildPackageInformation(context));
+  }
+
+  Widget _buildPackageInformation(BuildContext context) {
+    return Row(
+      children: [
+        Icon(
+          Icons.confirmation_number_outlined,
+          color: Theme.of(context).colorScheme.primary,
+          size: 30,
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: _buildPackageDetails(context)),
+        Text(
+          '$_formattedPrice ${_strings.currencySymbol}',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPackageDetails(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${package.months} ${_strings.monthly}',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '${package.days} ${_strings.dailyMembership}',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCurrentPackageLabel(BuildContext context) {
+    final Color primaryColor = Theme.of(context).colorScheme.primary;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.check_circle_outline, color: primaryColor, size: 18),
+        const SizedBox(width: 8),
+        Text(_strings.currentPackage, style: TextStyle(color: primaryColor)),
+      ],
+    );
+  }
+
+  String get _formattedPrice {
+    final String price = package.price.toString();
+
+    return price.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (match) => '.',
+    );
+  }
+}
