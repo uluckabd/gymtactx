@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:gymtactx/features/calendar/calendar_page.dart';
 import 'package:gymtactx/features/gym/my_gym_page.dart';
 import 'package:gymtactx/features/program/program_page.dart';
 import 'features/auth/reset_password_page.dart';
@@ -26,7 +27,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: _strings.appName,
       theme: _buildTheme(),
-      home: const ProgramPage(),
+      home: const CalendarPage(),
     );
   }
 

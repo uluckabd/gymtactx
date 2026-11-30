@@ -174,4 +174,40 @@ class AppStrings {
   final String noExercises = 'Bu kategoride hareket bulunmuyor.';
   final String exerciseVideo = 'Hareket videosu';
   final String videoPlaceholder = 'Video alanı';
+
+  //takvim
+  final String myCalendar = 'Takvimim';
+  final String today = 'Bugün';
+
+  final String completedWorkout = 'Tamamlandı';
+  final String plannedWorkout = 'Planlandı';
+  final String missedWorkout = 'Yapılmadı';
+
+  final String restDay = 'Dinlenme Günü';
+  final String restDayDescription =
+      'Bugün için planlanmış antrenman bulunmuyor.';
+
+  final String estimatedDuration = 'Tahmini süre';
+  final String totalSets = 'Toplam set';
+  final String dailyProgram = 'Günün Programı';
+
+  final List<String> shortDayNames = const [
+    'Pzt',
+    'Sal',
+    'Çar',
+    'Per',
+    'Cum',
+    'Cmt',
+    'Paz',
+  ];
+
+  final List<String> dayNames = const [
+    'Pazartesi',
+    'Salı',
+    'Çarşamba',
+    'Perşembe',
+    'Cuma',
+    'Cumartesi',
+    'Pazar',
+  ];
 }
