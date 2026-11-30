@@ -210,4 +210,55 @@ class AppStrings {
     'Cumartesi',
     'Pazar',
   ];
+
+  //basarılarım
+
+  final String myAchievements = 'Başarılarım';
+  final String achievementProgress = 'BAŞARI İLERLEMEN';
+  final String badgesEarned = 'Rozet kazanıldı';
+  final String earned = 'Kazanılan';
+  final String locked = 'Kilitli';
+  final String bestStreak = 'En iyi seri';
+  final String latestAchievement = 'Son Kazanılan Rozet';
+  final String badgeCollection = 'Rozet Koleksiyonum';
+  final String achievementMotivation = 'Her antrenman seni ileri taşır.';
+
+  final String allAchievements = 'Tümü';
+  final String achievementDetail = 'Rozet Detayı';
+  final String achievementEarned = 'Bu rozeti kazandın!';
+  final String achievementLocked = 'Henüz kazanılmadı';
+  final String achievementProgressLabel = 'İlerleme';
+  final String earnedDate = 'Kazanılma tarihi';
+  final String noAchievements = 'Henüz rozet kazanılmadı.';
+  final String noMatchingAchievements = 'Bu kategoride rozet bulunmuyor.';
+
+  // Rozet isimleri
+
+  final String firstStep = 'İlk Adım';
+  final String consistent = 'İstikrarlı';
+  final String discipline = 'Disiplin';
+  final String bronzeAthlete = 'Bronz Sporcu';
+  final String silverAthlete = 'Gümüş Sporcu';
+  final String goldAthlete = 'Altın Sporcu';
+  final String newRecord = 'Yeni Rekor';
+  final String breakLimits = 'Sınırları Aş';
+  final String marathoner = 'Maratoncu';
+  final String transformationStarted = 'Değişim Başladı';
+  final String goalHunter = 'Hedef Avcısı';
+  final String legend = 'Efsane';
+
+  // Rozet kazanma şartları
+
+  final String firstStepDescription = 'İlk antrenmanını tamamla.';
+  final String consistentDescription = '7 planlı antrenmanı art arda tamamla.';
+  final String disciplineDescription = '30 planlı antrenmanı art arda tamamla.';
+  final String bronzeAthleteDescription = '25 antrenman tamamla.';
+  final String silverAthleteDescription = '50 antrenman tamamla.';
+  final String goldAthleteDescription = '100 antrenman tamamla.';
+  final String newRecordDescription = 'İlk kişisel rekorunu kır.';
+  final String breakLimitsDescription = '10 kişisel rekor kır.';
+  final String marathonerDescription = 'Toplam 50 saat antrenman yap.';
+  final String transformationStartedDescription = 'İlk vücut ölçümünü kaydet.';
+  final String goalHunterDescription = 'İlk kişisel hedefini tamamla.';
+  final String legendDescription = '365 antrenman tamamla.';
 }
