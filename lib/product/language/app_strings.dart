@@ -147,4 +147,31 @@ class AppStrings {
   final String monthly = 'Aylık';
   final String dailyMembership = 'günlük üyelik';
   final String currencySymbol = '₺';
+
+  //program
+  final String myProgram = 'Programım';
+  final String activeProgram = 'Aktif programım';
+  final String trainer = 'Antrenör';
+  final String programDuration = 'Program süresi';
+  final String week = 'Hafta';
+
+  final String strength = 'Kuvvet';
+  final String cardio = 'Kardiyo';
+  final String core = 'Core';
+  final String explosivePower = 'Patlayıcı Güç';
+  final String mobility = 'Mobilite';
+
+  final String back = 'Sırt';
+  final String biceps = 'Biceps';
+  final String triceps = 'Triceps';
+  final String forearm = 'Ön Kol';
+
+  final String exercise = 'hareket';
+  final String exercises = 'Hareketleri';
+  final String minute = 'dk';
+  final String second = 'sn';
+  final String noProgram = 'Henüz programın bulunmuyor.';
+  final String noExercises = 'Bu kategoride hareket bulunmuyor.';
+  final String exerciseVideo = 'Hareket videosu';
+  final String videoPlaceholder = 'Video alanı';
 }
