@@ -32,7 +32,6 @@ class ProfileNavigationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final double _verticalImageHeight = 110;
 
     return Card(
       margin: EdgeInsets.zero,

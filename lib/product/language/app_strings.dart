@@ -356,4 +356,134 @@ class AppStrings {
       'Hesabını silmek kalıcı bir işlemdir.';
 
   final String version = 'Sürüm';
+
+  //antreman
+  // Workout
+
+  final String workout = 'Antrenman';
+  final String todayWorkout = 'BUGÜNÜN ANTRENMANI';
+  final String trainerPlanned = 'Antrenörün tarafından planlandı';
+  final String startWorkout = 'Antrenmana Başla';
+  final String resumeWorkout = 'Antrenmana Devam Et';
+  final String workoutContent = 'Antrenman İçeriği';
+  final String lastWorkout = 'Son Antrenmanın';
+  final String workoutHistory = 'Antrenman Geçmişi';
+  final String workoutActive = 'Antrenman aktif';
+  final String workoutPaused = 'Duraklatıldı';
+  final String workoutProgress = 'Antrenman ilerlemesi';
+  final String workoutDuration = 'Antrenman süresi';
+  final String workoutVolume = 'Hacim';
+  final String totalVolume = 'Toplam hacim';
+  final String movementCount = 'Hareket';
+  final String set = 'Set';
+  final String repetition = 'Tekrar';
+  final String duration = 'Süre';
+  final String weightUnit = 'KG';
+
+  // Workout - Active
+
+  final String trainerRecommendation = 'ANTRENÖRÜNÜN ÖNERİSİ';
+  final String workoutLog = 'Antrenman Kaydın';
+  final String setCount = 'Set sayısı';
+  final String previous = 'Önceki';
+  final String done = 'Bitti';
+  final String finishWorkout = 'Bitir';
+  final String exerciseList = 'Hareket Listesi';
+  final String restTimer = 'Dinlenme Süresi';
+  final String skip = 'Atla';
+  final String workoutNote = 'Antrenman Notu';
+  final String restSettings = 'Dinlenme Ayarı';
+
+  // Workout - States
+
+  final String ongoingWorkout = 'Antrenmanın Devam Ediyor';
+  final String freeWorkout = 'Serbest Antrenman';
+  final String createFreeWorkout = 'Serbest Antrenman Oluştur';
+  final String noWorkoutProgram = 'Henüz Programın Yok';
+  final String noWorkoutProgramDescription =
+      'Antrenörün tarafından henüz bir antrenman programı oluşturulmadı.';
+  final String nextWorkout = 'Sıradaki Antrenmanın';
+  final String restDayMotivation = 'Dinlenmek de gelişimin bir parçası.';
+
+  // Workout - Summary
+
+  final String workoutSummary = 'Antrenman Özeti';
+  final String workoutFinished = 'Antrenman Bitti!';
+  final String completedSets = 'Tamamlanan set';
+  final String performedExercises = 'Çalışılan hareket';
+  final String workoutDetails = 'Antrenman Detayları';
+  final String saveWorkout = 'Antrenmanı Kaydet';
+
+  final String todayRecommendations = 'Bugün İçin Öneriler';
+  final String lightWalking = 'Hafif yürüyüş';
+  final String stretching = 'Esneme ve mobilite';
+  final String waterConsumption = 'Yeterli su tüketimi';
+  final String qualitySleep = 'Kaliteli uyku';
+
+  final String freeWorkoutDescription =
+      'Programın hazır olana kadar serbest antrenman yapabilirsin.';
+  final String editSetCount = 'Set Sayısını Düzenle';
+  final String plannedSets = 'Planlı set';
+  final String completedSetWarning = 'Tamamlanmış setler kaldırılamaz.';
+  final String invalidSetValues = 'Geçerli antrenman değerleri giriniz.';
+  final String decreaseSetCount = 'Set sayısını azalt';
+  final String increaseSetCount = 'Set sayısını artır';
+  final String completeSet = 'Seti tamamla';
+  final String undoSet = 'Seti geri al';
+  final String noPreviousRecord = '—';
+  final String kilometer = 'km';
+  final String apply = 'Uygula';
+  final String restTimeCompleted = 'Dinlenme tamamlandı';
+  final String reduceRestTime = '-15 sn';
+  final String increaseRestTime = '+15 sn';
+  final String restTimeDescription =
+      'Setler arasındaki dinlenme süreni belirle.';
+  final String workoutNoteHint = 'Antrenman hakkında notlarını yaz...';
+  final String restTimeDisabled = 'Kapalı';
+  final String completedExercises = 'Tamamlanan hareket';
+  // Workout - Finish and Summary
+
+  final String finishWorkoutConfirmation =
+      'Antrenmanı bitirmek istediğine emin misin?';
+
+  final String remainingSets = 'Tamamlanmayan set';
+
+  final String continueWorkout = 'Antrenmana Devam Et';
+
+  final String minimumCompletedSet =
+      'Antrenmanı bitirmek için en az bir set tamamlamalısın.';
+
+  final String noCompletedSets = 'Tamamlanan set bulunmuyor.';
+
+  final String workoutSaved = 'Antrenmanın kaydedildi.';
+
+  final String workoutCompletedMessage =
+      'Bugün de hedeflerine bir adım daha yaklaştın!';
+  // Workout - History
+
+  final String workoutHistoryTitle = 'ANTRENMAN GEÇMİŞİN';
+  final String totalWorkouts = 'Antrenman';
+  final String totalWorkoutDuration = 'Toplam süre';
+  final String plannedWorkoutType = 'Planlı';
+  final String freeWorkoutType = 'Serbest';
+
+  final String noWorkoutHistory = 'Henüz antrenman kaydın bulunmuyor.';
+
+  final String noWorkoutHistoryDescription =
+      'Tamamladığın antrenmanlar burada görüntülenecek.';
+
+  final String noFilteredWorkouts = 'Bu kategoride antrenman bulunmuyor.';
+
+  final String hour = 'sa';
+  // Workout - Free workout
+
+  final String workoutName = 'Antrenman Adı';
+  final String exerciseLibrary = 'Hareket Kütüphanesi';
+  final String searchExercise = 'Hareket ara...';
+  final String selectedExercises = 'Seçtiğin Hareketler';
+  final String selectedExerciseCount = 'hareket seçildi';
+  final String selectAtLeastOneExercise = 'En az bir hareket seçmelisin.';
+  final String workoutNameRequired = 'Antrenman adını giriniz.';
+  final String noMatchingExercises = 'Aramana uygun hareket bulunamadı.';
+  final String removeExercise = 'Hareketi kaldır';
 }

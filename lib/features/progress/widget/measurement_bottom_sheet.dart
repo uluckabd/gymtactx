@@ -148,13 +148,6 @@ class _MeasurementBottomSheetState extends State<MeasurementBottomSheet> {
     );
   }
 
-  RoundedRectangleBorder _buildMeasurementBorder() {
-    return RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-      side: BorderSide(color: Theme.of(context).colorScheme.outline),
-    );
-  }
-
   Widget _buildMeasurementOption(MeasurementType type) {
     return ListTile(
       title: Text(type.title),

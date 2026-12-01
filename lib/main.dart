@@ -5,6 +5,7 @@ import 'package:gymtactx/features/calendar/calendar_page.dart';
 import 'package:gymtactx/features/gym/my_gym_page.dart';
 import 'package:gymtactx/features/profile/profile_page.dart';
 import 'package:gymtactx/features/program/program_page.dart';
+import 'package:gymtactx/features/workout/workout_page.dart';
 import 'features/auth/reset_password_page.dart';
 import 'features/progress/progress_page.dart';
 import 'features/auth/login_page.dart';
@@ -29,7 +30,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: _strings.appName,
       theme: _buildTheme(),
-      home: const ProfilePage(),
+      home: const WorkoutPage(),
     );
   }
 

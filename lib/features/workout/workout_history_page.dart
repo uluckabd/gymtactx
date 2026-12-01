@@ -1,0 +1,373 @@
+import 'package:flutter/material.dart';
+
+import '../../product/language/app_strings.dart';
+import 'model/workout_history_filter.dart';
+import 'model/workout_session.dart';
+import 'widget/workout_history_card.dart';
+import 'workout_summary_page.dart';
+
+class WorkoutHistoryPage extends StatefulWidget {
+  const WorkoutHistoryPage({super.key, required this.workouts});
+
+  final List<WorkoutSession> workouts;
+
+  @override
+  State<WorkoutHistoryPage> createState() => _WorkoutHistoryPageState();
+}
+
+class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
+  final _strings = const AppStrings();
+
+  final double _padding = 16;
+  final double _spacing = 16;
+
+  final ValueNotifier<WorkoutHistoryFilter> _filter = ValueNotifier(
+    WorkoutHistoryFilter.all,
+  );
+
+  @override
+  void dispose() {
+    _filter.dispose();
+
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(appBar: _buildAppBar(), body: _buildBody());
+  }
+
+  AppBar _buildAppBar() {
+    return AppBar(title: Text(_strings.workoutHistory));
+  }
+
+  Widget _buildBody() {
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.all(_padding),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildStatistics(),
+            SizedBox(height: _spacing),
+            _buildFilters(),
+            SizedBox(height: _spacing),
+            Expanded(child: _buildHistoryList()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatistics() {
+    return _HistoryStatisticsCard(workouts: widget.workouts);
+  }
+
+  Widget _buildFilters() {
+    return ValueListenableBuilder<WorkoutHistoryFilter>(
+      valueListenable: _filter,
+      builder: (context, selectedFilter, child) {
+        return Row(
+          children: [
+            Expanded(
+              child: _buildFilterChip(
+                title: _strings.allAchievements,
+                filter: WorkoutHistoryFilter.all,
+                selectedFilter: selectedFilter,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _buildFilterChip(
+                title: _strings.plannedWorkoutType,
+                filter: WorkoutHistoryFilter.planned,
+                selectedFilter: selectedFilter,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _buildFilterChip(
+                title: _strings.freeWorkoutType,
+                filter: WorkoutHistoryFilter.free,
+                selectedFilter: selectedFilter,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildFilterChip({
+    required String title,
+    required WorkoutHistoryFilter filter,
+    required WorkoutHistoryFilter selectedFilter,
+  }) {
+    return ChoiceChip(
+      label: Center(child: Text(title)),
+      selected: selectedFilter == filter,
+      showCheckmark: false,
+      selectedColor: Theme.of(context).colorScheme.primary,
+      labelStyle: TextStyle(
+        color: selectedFilter == filter
+            ? Theme.of(context).colorScheme.onPrimary
+            : Theme.of(context).colorScheme.onSurface,
+      ),
+      shape: const StadiumBorder(),
+      onSelected: (_) {
+        _filter.value = filter;
+      },
+    );
+  }
+
+  Widget _buildHistoryList() {
+    return ValueListenableBuilder<WorkoutHistoryFilter>(
+      valueListenable: _filter,
+      builder: (context, filter, child) {
+        final workouts = _getFilteredWorkouts(filter);
+
+        if (workouts.isEmpty) {
+          return _buildEmptyState();
+        }
+
+        return ListView.builder(
+          itemCount: workouts.length,
+          itemBuilder: (context, index) {
+            final workout = workouts[index];
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (_shouldShowMonth(workouts, index))
+                  _buildMonthHeader(workout),
+
+                WorkoutHistoryCard(
+                  session: workout,
+                  onTap: () {
+                    _handleWorkoutDetail(workout);
+                  },
+                ),
+
+                SizedBox(height: _spacing),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildMonthHeader(WorkoutSession workout) {
+    final date = workout.finishedAt;
+
+    if (date == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 12),
+      child: Text(
+        '${_strings.monthNames[date.month - 1]} '
+        '${date.year}',
+        style: Theme.of(context).textTheme.titleSmall,
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    final theme = Theme.of(context);
+
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.history, size: 64, color: theme.colorScheme.primary),
+          const SizedBox(height: 20),
+          Text(
+            widget.workouts.isEmpty
+                ? _strings.noWorkoutHistory
+                : _strings.noFilteredWorkouts,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium,
+          ),
+          if (widget.workouts.isEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              _strings.noWorkoutHistoryDescription,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  List<WorkoutSession> _getFilteredWorkouts(WorkoutHistoryFilter filter) {
+    final workouts = widget.workouts.where((workout) {
+      switch (filter) {
+        case WorkoutHistoryFilter.all:
+          return true;
+
+        case WorkoutHistoryFilter.planned:
+          return !workout.isFreeWorkout;
+
+        case WorkoutHistoryFilter.free:
+          return workout.isFreeWorkout;
+      }
+    }).toList();
+
+    workouts.sort((first, second) {
+      final firstDate = first.finishedAt ?? DateTime(1970);
+
+      final secondDate = second.finishedAt ?? DateTime(1970);
+
+      return secondDate.compareTo(firstDate);
+    });
+
+    return workouts;
+  }
+
+  bool _shouldShowMonth(List<WorkoutSession> workouts, int index) {
+    if (index == 0) {
+      return true;
+    }
+
+    final current = workouts[index].finishedAt;
+    final previous = workouts[index - 1].finishedAt;
+
+    return current?.month != previous?.month || current?.year != previous?.year;
+  }
+
+  void _handleWorkoutDetail(WorkoutSession workout) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) {
+          return WorkoutSummaryPage(session: workout, isHistoryView: true);
+        },
+      ),
+    );
+  }
+}
+
+// Geçmiş istatistikleri
+
+class _HistoryStatisticsCard extends StatelessWidget {
+  const _HistoryStatisticsCard({required this.workouts});
+
+  final List<WorkoutSession> workouts;
+
+  final _strings = const AppStrings();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: theme.colorScheme.primary.withValues(alpha: 0.25),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _strings.workoutHistoryTitle,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: _HistoryStatistic(
+                  icon: Icons.fitness_center,
+                  value: '${workouts.length}',
+                  title: _strings.totalWorkouts,
+                ),
+              ),
+              Expanded(
+                child: _HistoryStatistic(
+                  icon: Icons.timer_outlined,
+                  value: _formattedDuration,
+                  title: _strings.totalWorkoutDuration,
+                ),
+              ),
+              Expanded(
+                child: _HistoryStatistic(
+                  icon: Icons.monitor_weight_outlined,
+                  value: _totalVolume.toStringAsFixed(0),
+                  title:
+                      '${_strings.workoutVolume} '
+                      '(${_strings.kilogram})',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  double get _totalVolume {
+    return workouts.fold(0.0, (total, workout) => total + workout.totalVolume);
+  }
+
+  String get _formattedDuration {
+    final minutes = workouts.fold(
+      0,
+      (total, workout) => total + workout.elapsedDuration.inMinutes,
+    );
+
+    if (minutes < 60) {
+      return '$minutes ${_strings.minute}';
+    }
+
+    return '${(minutes / 60).toStringAsFixed(1)} '
+        '${_strings.hour}';
+  }
+}
+
+class _HistoryStatistic extends StatelessWidget {
+  const _HistoryStatistic({
+    required this.icon,
+    required this.value,
+    required this.title,
+  });
+
+  final IconData icon;
+  final String value;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      children: [
+        Icon(icon, color: theme.colorScheme.primary, size: 24),
+        const SizedBox(height: 8),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+}

@@ -792,19 +792,6 @@ class _MembershipPackageCard extends StatelessWidget {
     );
   }
 
-  Widget _buildCurrentPackageLabel(BuildContext context) {
-    final Color primaryColor = Theme.of(context).colorScheme.primary;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(Icons.check_circle_outline, color: primaryColor, size: 18),
-        const SizedBox(width: 8),
-        Text(_strings.currentPackage, style: TextStyle(color: primaryColor)),
-      ],
-    );
-  }
-
   String get _formattedPrice {
     final String price = package.price.toString();
 
