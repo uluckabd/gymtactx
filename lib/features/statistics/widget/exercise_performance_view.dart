@@ -1,0 +1,350 @@
+import 'package:flutter/material.dart';
+
+import '../../../product/language/app_strings.dart';
+import '../../program/model/exercise.dart';
+import '../data/statistics_mock_data.dart';
+import '../model/exercise_performance.dart';
+import 'exercise_performance_chart.dart';
+import 'exercise_performance_summary.dart';
+import 'statistics_summary_card.dart';
+
+class ExercisePerformanceView extends StatefulWidget {
+  const ExercisePerformanceView({
+    super.key,
+    this.selectedExercise,
+    this.onExerciseChanged,
+  });
+
+  final Exercise? selectedExercise;
+  final ValueChanged<Exercise>? onExerciseChanged;
+
+  @override
+  State<ExercisePerformanceView> createState() =>
+      _ExercisePerformanceViewState();
+}
+
+class _ExercisePerformanceViewState extends State<ExercisePerformanceView>
+    with AutomaticKeepAliveClientMixin {
+  final _strings = const AppStrings();
+  final _mockData = const StatisticsMockData();
+
+  final double _padding = 16;
+  final double _sectionSpacing = 24;
+  final double _itemSpacing = 12;
+
+  late final List<Exercise> _exercises;
+  late Exercise _selectedExercise;
+
+  List<ExercisePerformance> get _performances =>
+      _mockData.getExercisePerformance(_selectedExercise);
+
+  @override
+  void initState() {
+    super.initState();
+
+    _exercises = _mockData.exercises;
+
+    _selectedExercise =
+        _findExercise(widget.selectedExercise) ?? _exercises.first;
+  }
+
+  @override
+  void didUpdateWidget(covariant ExercisePerformanceView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    final exercise = _findExercise(widget.selectedExercise);
+
+    if (exercise != null) {
+      _selectedExercise = exercise;
+    }
+  }
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(_padding),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildHeader(),
+          SizedBox(height: _sectionSpacing),
+          _buildExerciseSelector(),
+          SizedBox(height: _sectionSpacing),
+          _buildPerformanceCard(),
+          SizedBox(height: _sectionSpacing),
+          ExercisePerformanceChart(performances: _performances),
+          SizedBox(height: _sectionSpacing),
+          ExercisePerformanceSummary(performances: _performances),
+        ],
+      ),
+    );
+  }
+
+  // Sayfa başlığı
+
+  Widget _buildHeader() {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(_strings.exerciseAnalysis, style: theme.textTheme.headlineSmall),
+        const SizedBox(height: 6),
+        Text(
+          _strings.exerciseAnalysisDescription,
+          style: theme.textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+
+  // Hareket seçimi
+
+  Widget _buildExerciseSelector() {
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: _buildDecoration(),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<Exercise>(
+          value: _selectedExercise,
+          isExpanded: true,
+          dropdownColor: theme.colorScheme.surface,
+          icon: Icon(
+            Icons.keyboard_arrow_down,
+            color: theme.colorScheme.primary,
+          ),
+          items: _exercises.map((exercise) {
+            return DropdownMenuItem<Exercise>(
+              value: exercise,
+              child: Text(exercise.name),
+            );
+          }).toList(),
+          onChanged: _handleExerciseChanged,
+        ),
+      ),
+    );
+  }
+
+  Exercise? _findExercise(Exercise? exercise) {
+    if (exercise == null) {
+      return null;
+    }
+
+    for (final item in _exercises) {
+      if (item.name == exercise.name) {
+        return item;
+      }
+    }
+
+    return null;
+  }
+
+  void _handleExerciseChanged(Exercise? exercise) {
+    if (exercise == null || exercise == _selectedExercise) {
+      return;
+    }
+
+    setState(() {
+      _selectedExercise = exercise;
+    });
+
+    widget.onExerciseChanged?.call(exercise);
+  }
+
+  // Performans kartı
+
+  Widget _buildPerformanceCard() {
+    return Container(
+      padding: EdgeInsets.all(_padding),
+      decoration: _buildDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildExerciseInformation(),
+          SizedBox(height: _sectionSpacing),
+          if (_performances.isEmpty)
+            _buildEmptyState()
+          else
+            _buildPerformanceMetrics(),
+        ],
+      ),
+    );
+  }
+
+  BoxDecoration _buildDecoration() {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return BoxDecoration(
+      color: colorScheme.surface,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: colorScheme.outline),
+    );
+  }
+
+  Widget _buildExerciseInformation() {
+    final theme = Theme.of(context);
+
+    return Row(
+      children: [
+        Container(
+          width: 50,
+          height: 50,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primary.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            Icons.fitness_center,
+            color: theme.colorScheme.primary,
+            size: 26,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(_selectedExercise.name, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 4),
+              Text(
+                _selectedExercise.muscleGroup?.title ?? '',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+        Icon(
+          _strengthChange >= 0 ? Icons.trending_up : Icons.trending_down,
+          color: _strengthChange >= 0
+              ? theme.colorScheme.primary
+              : theme.colorScheme.error,
+          size: 28,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPerformanceMetrics() {
+    final estimatedOneRepMax = _estimatedOneRepMax;
+
+    return GridView(
+      shrinkWrap: true,
+      primary: false,
+      padding: EdgeInsets.zero,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: _itemSpacing,
+        mainAxisSpacing: _itemSpacing,
+        mainAxisExtent: 136,
+      ),
+      children: [
+        StatisticsSummaryCard(
+          icon: Icons.history,
+          title: _strings.firstWeight,
+          value: _formatWeight(_firstWeight),
+        ),
+        StatisticsSummaryCard(
+          icon: Icons.monitor_weight_outlined,
+          title: _strings.maximumWeight,
+          value: _formatWeight(_maximumWeight),
+        ),
+        StatisticsSummaryCard(
+          icon: Icons.trending_up,
+          title: _strings.strengthChange,
+          value: _formatPercentage(_strengthChange),
+        ),
+        StatisticsSummaryCard(
+          icon: Icons.bolt,
+          title: _strings.estimatedOneRepMax,
+          value: estimatedOneRepMax == null
+              ? '-'
+              : _formatWeight(estimatedOneRepMax),
+        ),
+      ],
+    );
+  }
+
+  // Performans hesaplamaları
+
+  double get _firstWeight {
+    if (_performances.isEmpty) {
+      return 0;
+    }
+
+    return _performances.first.maximumWeight;
+  }
+
+  double get _maximumWeight {
+    double maximum = 0;
+
+    for (final performance in _performances) {
+      if (performance.maximumWeight > maximum) {
+        maximum = performance.maximumWeight;
+      }
+    }
+
+    return maximum;
+  }
+
+  double get _strengthChange {
+    if (_performances.isEmpty || _firstWeight <= 0) {
+      return 0;
+    }
+
+    final latestWeight = _performances.last.maximumWeight;
+
+    return ((latestWeight - _firstWeight) / _firstWeight) * 100;
+  }
+
+  double? get _estimatedOneRepMax {
+    double? maximum;
+
+    for (final performance in _performances) {
+      final estimated = performance.estimatedOneRepMax;
+
+      if (estimated == null) {
+        continue;
+      }
+
+      if (maximum == null || estimated > maximum) {
+        maximum = estimated;
+      }
+    }
+
+    return maximum;
+  }
+
+  // Boş veri durumu
+
+  Widget _buildEmptyState() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Text(_strings.noStatistics, textAlign: TextAlign.center),
+    );
+  }
+
+  // Formatlama işlemleri
+
+  String _formatWeight(double weight) {
+    final value = weight == weight.roundToDouble()
+        ? weight.toStringAsFixed(0)
+        : weight.toStringAsFixed(1);
+
+    return '${value.replaceAll('.', ',')} '
+        '${_strings.kilogram}';
+  }
+
+  String _formatPercentage(double percentage) {
+    final sign = percentage > 0 ? '+' : '';
+
+    return '$sign${percentage.toStringAsFixed(1).replaceAll('.', ',')}%';
+  }
+}

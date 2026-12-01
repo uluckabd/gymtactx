@@ -493,4 +493,77 @@ class AppStrings {
   final String lightTheme = 'Açık tema';
   final String activeTheme = 'Aktif tema';
   final String themePreview = 'Tema ön izlemesi';
+
+  //istatistik
+  // Statistics - General
+
+  final String statistics = 'İstatistikler';
+  final String overview = 'Genel Bakış';
+  final String performance = 'Performans';
+  final String records = 'Rekorlar';
+
+  final String weekly = 'Haftalık';
+  final String yearly = 'Yıllık';
+  final String allTime = 'Tümü';
+
+  final String yourPerformance = 'Performansın';
+  final String statisticsDescription = 'Antrenman verilerini keşfet.';
+
+  final String totalRepetitions = 'Toplam tekrar';
+  final String averageWorkoutDuration = 'Ort. antrenman';
+
+  // Statistics - Analysis
+
+  final String workoutAnalysis = 'Antrenman Analizi';
+  final String muscleDistribution = 'Kas Grubu Dağılımı';
+  final String showAllMuscleGroups = 'Tüm kas gruplarını göster';
+
+  final String showLess = 'Daha az göster';
+  final String frequentExercises = 'En Çok Yaptığın Hareketler';
+
+  final String times = 'kez';
+  final String previousPeriod = 'Önceki dönem';
+
+  // Statistics - Performance
+
+  final String exerciseAnalysis = 'Hareket Analizi';
+  final String exerciseAnalysisDescription =
+      'Kuvvet gelişimini hareket bazında incele.';
+
+  final String firstWeight = 'İlk ağırlık';
+  final String maximumWeight = 'Maks. ağırlık';
+  final String strengthChange = 'Kuvvet değişimi';
+  final String estimatedOneRepMax = 'Tahmini 1RM';
+  final String oneRepMax = '1RM';
+
+  final String performanceChart = 'Performans Grafiği';
+  final String performanceSummary = 'Performans Özeti';
+
+  final String bestSet = 'En iyi set';
+  final String highestSetVolume = 'En yüksek set hacmi';
+  final String highestWorkoutVolume = 'En yüksek antrenman hacmi';
+
+  final String firstRecord = 'İlk kayıt';
+  final String lastRecord = 'Son kayıt';
+
+  // Statistics - Personal records
+
+  final String personalRecords = 'Kişisel Rekorların';
+  final String personalRecordsDescription = 'Kendi sınırlarını ne kadar aştın?';
+
+  final String exercisesWithRecords = 'Rekor bulunan hareket';
+
+  final String newRecordsThisMonth = 'Bu ay yeni rekor';
+
+  final String allTimeBest = 'Tüm Zamanların En İyileri';
+
+  final String previousRecord = 'Önceki rekor';
+  final String currentRecord = 'Güncel rekor';
+
+  final String noStatistics = 'Henüz yeterli antrenman verisi bulunmuyor.';
+
+  final String noPersonalRecords = 'Henüz kişisel rekorun bulunmuyor.';
+  final String muscleGroup = 'Kas grubu';
+  final String muscleGroupDetails = 'Kas Grubu Detayları';
+  final String noMuscleStatistics = 'Henüz kas grubu verisi bulunmuyor.';
 }

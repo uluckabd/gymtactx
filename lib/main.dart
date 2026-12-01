@@ -5,6 +5,7 @@ import 'features/workout/workout_page.dart';
 import 'product/language/app_strings.dart';
 import 'product/theme/theme_controller.dart';
 import 'product/theme/theme_scope.dart';
+import 'features/statistics/statistics_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -39,7 +40,7 @@ class _MyAppState extends State<MyApp> {
             debugShowCheckedModeBanner: false,
             title: _strings.appName,
             theme: _themeController.themeData,
-            home: const ProfilePage(),
+            home: const StatisticsPage(),
           );
         },
       ),

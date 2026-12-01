@@ -1,0 +1,379 @@
+import 'dart:math' as math;
+
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+
+import '../../../product/language/app_strings.dart';
+import '../model/workout_chart_metric.dart';
+import '../model/workout_chart_point.dart';
+import '../model/workout_statistics.dart';
+
+class WorkoutAnalysisChart extends StatefulWidget {
+  const WorkoutAnalysisChart({
+    super.key,
+    required this.points,
+    required this.statistics,
+  });
+
+  final List<WorkoutChartPoint> points;
+  final WorkoutStatistics statistics;
+
+  @override
+  State<WorkoutAnalysisChart> createState() => _WorkoutAnalysisChartState();
+}
+
+class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
+  final _strings = const AppStrings();
+
+  final double _padding = 16;
+  final double _spacing = 16;
+  final double _chartHeight = 210;
+
+  WorkoutChartMetric _selectedMetric = WorkoutChartMetric.volume;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(_padding),
+      decoration: _buildDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildTitle(),
+          SizedBox(height: _spacing),
+          _buildMetricSelector(),
+          SizedBox(height: _spacing),
+          _buildTotalValue(),
+          _buildPeriodComparison(),
+          SizedBox(height: _spacing),
+          _buildChart(),
+        ],
+      ),
+    );
+  }
+
+  BoxDecoration _buildDecoration() {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return BoxDecoration(
+      color: colorScheme.surface,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: colorScheme.outline),
+    );
+  }
+
+  Widget _buildTitle() {
+    return Text(
+      _strings.workoutAnalysis,
+      style: Theme.of(context).textTheme.titleMedium,
+    );
+  }
+
+  // Grafik türü seçimi
+
+  Widget _buildMetricSelector() {
+    return Row(
+      children: WorkoutChartMetric.values.map((metric) {
+        return Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: _buildMetricButton(metric),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildMetricButton(WorkoutChartMetric metric) {
+    final theme = Theme.of(context);
+    final isSelected = metric == _selectedMetric;
+
+    return Material(
+      color: isSelected
+          ? theme.colorScheme.primary
+          : theme.scaffoldBackgroundColor,
+      borderRadius: BorderRadius.circular(8),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _handleMetricChanged(metric),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              metric.title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: isSelected
+                    ? theme.colorScheme.onPrimary
+                    : theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _handleMetricChanged(WorkoutChartMetric metric) {
+    if (_selectedMetric == metric) {
+      return;
+    }
+
+    setState(() {
+      _selectedMetric = metric;
+    });
+  }
+
+  // Toplam değer
+
+  Widget _buildTotalValue() {
+    final theme = Theme.of(context);
+
+    return Text(
+      '${_formatNumber(_totalValue)} '
+      '${_selectedMetric.unit}',
+      style: theme.textTheme.headlineSmall?.copyWith(
+        color: theme.colorScheme.primary,
+        fontWeight: FontWeight.bold,
+      ),
+    );
+  }
+
+  double get _totalValue {
+    final statistics = widget.statistics;
+
+    switch (_selectedMetric) {
+      case WorkoutChartMetric.volume:
+        return statistics.totalVolume;
+
+      case WorkoutChartMetric.sets:
+        return statistics.completedSetCount.toDouble();
+
+      case WorkoutChartMetric.repetitions:
+        return statistics.totalRepetitions.toDouble();
+
+      case WorkoutChartMetric.duration:
+        return statistics.totalDuration.inMinutes.toDouble();
+    }
+  }
+
+  // Önceki dönem karşılaştırması
+
+  Widget _buildPeriodComparison() {
+    final percentage = widget.statistics.volumeChangePercentage;
+
+    if (_selectedMetric != WorkoutChartMetric.volume || percentage == null) {
+      return const SizedBox.shrink();
+    }
+
+    final theme = Theme.of(context);
+    final isPositive = percentage >= 0;
+
+    final color = isPositive
+        ? theme.colorScheme.primary
+        : theme.colorScheme.error;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          Icon(
+            isPositive ? Icons.trending_up : Icons.trending_down,
+            size: 18,
+            color: color,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              '${_strings.previousPeriod}: '
+              '${isPositive ? '+' : ''}'
+              '${percentage.toStringAsFixed(1)}%',
+              style: theme.textTheme.bodySmall?.copyWith(color: color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Sütun grafiği
+
+  Widget _buildChart() {
+    if (widget.points.isEmpty ||
+        widget.points.every((point) => _getValue(point) == 0)) {
+      return SizedBox(
+        height: _chartHeight,
+        child: Center(
+          child: Text(_strings.noStatistics, textAlign: TextAlign.center),
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: _chartHeight,
+      child: BarChart(
+        BarChartData(
+          minY: 0,
+          maxY: _maxY,
+          alignment: BarChartAlignment.spaceAround,
+          barGroups: _buildBarGroups(),
+          titlesData: _buildTitles(),
+          gridData: _buildGrid(),
+          borderData: FlBorderData(show: false),
+          barTouchData: _buildTouchData(),
+        ),
+        duration: const Duration(milliseconds: 250),
+      ),
+    );
+  }
+
+  List<BarChartGroupData> _buildBarGroups() {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return List.generate(widget.points.length, (index) {
+      final point = widget.points[index];
+
+      return BarChartGroupData(
+        x: index,
+        barRods: [
+          BarChartRodData(
+            toY: _getValue(point),
+            color: colorScheme.primary,
+            width: _barWidth,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
+          ),
+        ],
+      );
+    });
+  }
+
+  double get _barWidth {
+    if (widget.points.length > 8) {
+      return 12;
+    }
+
+    if (widget.points.length > 4) {
+      return 20;
+    }
+
+    return 28;
+  }
+
+  double _getValue(WorkoutChartPoint point) {
+    switch (_selectedMetric) {
+      case WorkoutChartMetric.volume:
+        return point.volume;
+
+      case WorkoutChartMetric.sets:
+        return point.completedSets.toDouble();
+
+      case WorkoutChartMetric.repetitions:
+        return point.repetitions.toDouble();
+
+      case WorkoutChartMetric.duration:
+        return point.durationMinutes.toDouble();
+    }
+  }
+
+  double get _maxY {
+    final maximum = widget.points.fold<double>(0.0, (current, point) {
+      return math.max(current, _getValue(point));
+    });
+
+    return maximum > 0 ? maximum * 1.25 : 1.0;
+  }
+
+  // Grafik eksenleri
+
+  FlTitlesData _buildTitles() {
+    return FlTitlesData(
+      topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      bottomTitles: AxisTitles(
+        sideTitles: SideTitles(
+          showTitles: true,
+          reservedSize: 30,
+          interval: 1,
+          getTitlesWidget: _buildBottomTitle,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomTitle(double value, TitleMeta meta) {
+    final index = value.round();
+
+    if (value != index.toDouble() ||
+        index < 0 ||
+        index >= widget.points.length) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Text(
+        widget.points[index].label,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10),
+      ),
+    );
+  }
+
+  FlGridData _buildGrid() {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return FlGridData(
+      show: true,
+      drawVerticalLine: false,
+      horizontalInterval: _maxY / 4,
+      getDrawingHorizontalLine: (value) {
+        return FlLine(
+          color: colorScheme.outline,
+          strokeWidth: 1,
+          dashArray: [4, 4],
+        );
+      },
+    );
+  }
+
+  // Grafik etkileşimi
+
+  BarTouchData _buildTouchData() {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return BarTouchData(
+      enabled: true,
+      handleBuiltInTouches: true,
+      touchTooltipData: BarTouchTooltipData(
+        getTooltipColor: (group) {
+          return colorScheme.primary;
+        },
+        fitInsideHorizontally: true,
+        fitInsideVertically: true,
+        getTooltipItem: (group, groupIndex, rod, rodIndex) {
+          final point = widget.points[groupIndex];
+
+          return BarTooltipItem(
+            '${point.label}\n'
+            '${_formatNumber(rod.toY)} '
+            '${_selectedMetric.unit}',
+            TextStyle(
+              color: colorScheme.onPrimary,
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  String _formatNumber(num value) {
+    return value.round().toString().replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (match) => '.',
+    );
+  }
+}
