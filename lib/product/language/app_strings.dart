@@ -486,4 +486,11 @@ class AppStrings {
   final String workoutNameRequired = 'Antrenman adını giriniz.';
   final String noMatchingExercises = 'Aramana uygun hareket bulunamadı.';
   final String removeExercise = 'Hareketi kaldır';
+  //renk modları
+  final String carbonWhite = 'Carbon White';
+  final String selectTheme = 'Uygulama temasını seç';
+  final String darkTheme = 'Koyu tema';
+  final String lightTheme = 'Açık tema';
+  final String activeTheme = 'Aktif tema';
+  final String themePreview = 'Tema ön izlemesi';
 }

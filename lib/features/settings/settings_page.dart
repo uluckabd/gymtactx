@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../product/language/app_strings.dart';
+import '../../product/theme/app_theme_type.dart';
+import '../../product/theme/theme_scope.dart';
 import '../profile/model/user_profile.dart';
+import 'appearance_page.dart';
 import 'model/settings_item.dart';
 import 'widget/settings_section.dart';
 
@@ -37,7 +40,7 @@ class SettingsPage extends StatelessWidget {
             SizedBox(height: _sectionSpacing),
             _buildAccountSection(),
             SizedBox(height: _sectionSpacing),
-            _buildPreferencesSection(),
+            _buildPreferencesSection(context),
             SizedBox(height: _sectionSpacing),
             _buildSupportSection(),
             SizedBox(height: _sectionSpacing),
@@ -89,7 +92,7 @@ class SettingsPage extends StatelessWidget {
 
   // Uygulama tercihleri
 
-  Widget _buildPreferencesSection() {
+  Widget _buildPreferencesSection(BuildContext context) {
     return SettingsSection(
       title: _strings.appPreferences,
       items: [
@@ -114,8 +117,8 @@ class SettingsPage extends StatelessWidget {
         SettingsItem(
           title: _strings.appearance,
           icon: Icons.palette_outlined,
-          value: _strings.neonLime,
-          onTap: _handleAppearance,
+          value: _currentThemeName(context),
+          onTap: () => _handleAppearance(context),
         ),
       ],
     );
@@ -230,8 +233,25 @@ class SettingsPage extends StatelessWidget {
     // Ölçü birimi seçimi.
   }
 
-  void _handleAppearance() {
-    // Görünüm ve renk teması seçimi.
+  void _handleAppearance(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (context) => const AppearancePage()),
+    );
+  }
+
+  String _currentThemeName(BuildContext context) {
+    final theme = ThemeScope.of(context).currentTheme;
+
+    switch (theme) {
+      case AppThemeType.neonLime:
+        return _strings.neonLime;
+      case AppThemeType.electricBlue:
+        return _strings.electricBlue;
+      case AppThemeType.cyberPurple:
+        return _strings.cyberPurple;
+      case AppThemeType.carbonWhite:
+        return _strings.carbonWhite;
+    }
   }
 
   void _handleHelpCenter() {
