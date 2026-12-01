@@ -6,6 +6,13 @@ import '../achievements/model/achievement.dart';
 import 'model/user_profile.dart';
 import 'widget/profile_information_card.dart';
 import 'widget/profile_navigation_card.dart';
+import '../program/program_page.dart';
+import '../progress/progress_page.dart';
+import '../calendar/calendar_page.dart';
+import '../achievements/achievements_page.dart';
+import '../nutrition/nutrition_page.dart';
+import '../gym/my_gym_page.dart';
+import '../settings/settings_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -205,35 +212,35 @@ class _ProfilePageState extends State<ProfilePage> {
   // Yönlendirme işlemleri
 
   void _handleProgram() {
-    // Programım sayfasına yönlendirme.
+    _navigateTo(const ProgramPage());
   }
 
   void _handleProgress() {
-    // Değişimim sayfasına yönlendirme.
+    _navigateTo(const ProgressPage());
   }
 
   void _handleCalendar() {
-    // Takvimim sayfasına yönlendirme.
+    _navigateTo(const CalendarPage());
   }
 
   void _handleAchievements() {
-    // Başarılarım sayfasına yönlendirme.
+    _navigateTo(const AchievementsPage());
   }
 
   void _handleNutrition() {
-    // Beslenmem sayfasına yönlendirme.
+    _navigateTo(const NutritionPage());
   }
 
   void _handleGym() {
-    // Salonum sayfasına yönlendirme.
+    _navigateTo(const MyGymPage());
   }
 
   void _handleSettings() {
-    // Ayarlar sayfasına yönlendirme.
+    _navigateTo(SettingsPage(profile: _profile));
   }
 
   void _handleEditProfile() {
-    // Profil düzenleme işlemi.
+    // Profil düzenleme işlemi daha sonra bağlanacak.
   }
 
   // Geçici kullanıcı verileri
@@ -246,6 +253,12 @@ class _ProfilePageState extends State<ProfilePage> {
       gymName: 'Power Fitness',
       achievements: _createSampleAchievements(),
     );
+  }
+
+  void _navigateTo(Widget page) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (context) => page));
   }
 
   // Geçici başarı verileri

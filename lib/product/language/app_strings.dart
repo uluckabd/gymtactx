@@ -292,4 +292,68 @@ class AppStrings {
   // Nutrition
 
   final String myNutrition = 'Beslenmem';
+
+  //ayarlar
+  // Settings - Categories
+
+  final String myAccount = 'Hesabım';
+  final String appPreferences = 'Uygulama Tercihleri';
+  final String supportAndInformation = 'Destek ve Bilgi';
+
+  // Settings - Account
+
+  final String personalDetails = 'Kişisel Bilgiler';
+  final String personalDetailsDescription = 'Profil bilgilerini düzenle';
+
+  final String changePassword = 'Şifre Değiştir';
+  final String changePasswordDescription = 'Hesabının güvenliğini sağla';
+
+  final String privacyAndSecurity = 'Gizlilik ve Güvenlik';
+  final String privacyAndSecurityDescription = 'Verilerini ve izinlerini yönet';
+
+  // Settings - Preferences
+
+  final String notifications = 'Bildirimler';
+  final String notificationDescription = 'Bildirim tercihlerini yönet';
+
+  final String appLanguage = 'Uygulama Dili';
+  final String measurementUnits = 'Ölçü Birimleri';
+  final String appearance = 'Görünüm';
+
+  final String turkish = 'Türkçe';
+  final String english = 'English';
+  final String metricUnits = 'kg / cm';
+  final String imperialUnits = 'lb / in';
+
+  // Settings - Appearance
+
+  final String neonLime = 'Neon Lime';
+  final String electricBlue = 'Electric Blue';
+  final String crimsonRed = 'Crimson Red';
+  final String cyberPurple = 'Cyber Purple';
+  final String fireOrange = 'Fire Orange';
+  final String arcticWhite = 'Arctic White';
+
+  // Settings - Support
+
+  final String helpCenter = 'Yardım Merkezi';
+  final String sendFeedback = 'Geri Bildirim Gönder';
+  final String privacyPolicy = 'Gizlilik Politikası';
+  final String termsOfUse = 'Kullanım Koşulları';
+  final String aboutApp = 'Uygulama Hakkında';
+
+  // Settings - Account actions
+
+  final String logout = 'Çıkış Yap';
+  final String deleteAccount = 'Hesabımı Sil';
+  final String cancel = 'Vazgeç';
+  final String confirm = 'Onayla';
+
+  final String logoutConfirmation =
+      'Hesabından çıkış yapmak istediğine emin misin?';
+
+  final String deleteAccountConfirmation =
+      'Hesabını silmek kalıcı bir işlemdir.';
+
+  final String version = 'Sürüm';
 }
