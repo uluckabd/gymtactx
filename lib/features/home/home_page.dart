@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/home/controller/gym_feedback_controller.dart';
 import 'package:gymtactx/features/home/model/gym_feedback.dart';
+import 'package:gymtactx/features/home/view/gym_feedback_history_page.dart';
+import 'package:gymtactx/features/home/view/gym_feedback_page.dart';
 import 'package:gymtactx/features/home/widget/gym_conditions_card.dart';
 import 'package:gymtactx/features/home/widget/gym_feedback_card.dart';
 import 'package:gymtactx/features/home/widget/gym_occupancy_forecast_card.dart';
@@ -95,6 +97,7 @@ class _HomePageState extends State<HomePage>
                 ]),
               ),
             ),
+            const SliverToBoxAdapter(child: SizedBox(height: 50)),
           ],
         ),
       ),

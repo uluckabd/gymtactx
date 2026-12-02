@@ -59,7 +59,12 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _buildBody() {
     return SafeArea(
       child: SingleChildScrollView(
-        padding: EdgeInsets.all(_horizontalPadding),
+        padding: EdgeInsets.fromLTRB(
+          _horizontalPadding,
+          _horizontalPadding,
+          _horizontalPadding,
+          _horizontalPadding + 50,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

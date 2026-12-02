@@ -13,9 +13,9 @@ class AppBottomNavigationBar extends StatelessWidget {
   final NavigationTab selectedTab;
   final ValueChanged<NavigationTab> onTabSelected;
 
-  static const double _barHeight = 82;
-  static const double _buttonSize = 66;
-  static const double _buttonElevation = 39;
+  static const double _barHeight = 56;
+  static const double _buttonSize = 54;
+  static const double _buttonElevation = 28;
   static const double _horizontalPadding = 12;
 
   @override
@@ -25,7 +25,7 @@ class AppBottomNavigationBar extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
         child: SizedBox(
-          height: _barHeight + _buttonElevation + 8,
+          height: _barHeight + _buttonElevation,
           child: Stack(
             alignment: Alignment.topCenter,
             children: [
@@ -47,7 +47,7 @@ class AppBottomNavigationBar extends StatelessWidget {
     return Positioned(
       left: 0,
       right: 0,
-      bottom: 8,
+      bottom: 0,
       height: _barHeight,
       child: CustomPaint(
         painter: _NavigationBarPainter(
@@ -64,7 +64,7 @@ class AppBottomNavigationBar extends StatelessWidget {
     return Positioned(
       left: 0,
       right: 0,
-      bottom: 8,
+      bottom: 0,
       height: _barHeight,
       child: Row(
         children: [
@@ -113,10 +113,10 @@ class AppBottomNavigationBar extends StatelessWidget {
             boxShadow: [
               BoxShadow(
                 color: theme.colorScheme.primary.withValues(
-                  alpha: isSelected ? 0.30 : 0.12,
+                  alpha: isSelected ? 0.20 : 0.08,
                 ),
-                blurRadius: isSelected ? 18 : 8,
-                offset: const Offset(0, 4),
+                blurRadius: isSelected ? 10 : 5,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -130,7 +130,7 @@ class AppBottomNavigationBar extends StatelessWidget {
               },
               child: Icon(
                 Icons.fitness_center_rounded,
-                size: 30,
+                size: 25,
                 color: theme.colorScheme.onPrimary,
               ),
             ),
@@ -140,7 +140,7 @@ class AppBottomNavigationBar extends StatelessWidget {
     );
   }
 
-  // Antrenman yazısı ve seçili durum noktası
+  // Antrenman yazısı
 
   Widget _buildWorkoutLabel(BuildContext context) {
     final theme = Theme.of(context);
@@ -167,19 +167,7 @@ class AppBottomNavigationBar extends StatelessWidget {
                   : theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 5),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: 5,
-            height: 5,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isSelected
-                  ? theme.colorScheme.primary
-                  : Colors.transparent,
-            ),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 7),
         ],
       ),
     );
@@ -202,18 +190,18 @@ class _NavigationBarPainter extends CustomPainter {
     final double center = size.width / 2;
     final double height = size.height;
 
-    const double cornerRadius = 24;
-    const double notchWidth = 50;
-    const double notchDepth = 35;
+    const double cornerRadius = 18;
+    const double notchWidth = 40;
+    const double notchDepth = 30;
 
     final Path path = Path()
       ..moveTo(cornerRadius, 0)
       // Sol üst kenar
       ..lineTo(center - notchWidth, 0)
       // Sol kavis
-      ..cubicTo(center - 34, 0, center - 42, notchDepth, center, notchDepth)
+      ..cubicTo(center - 27, 0, center - 34, notchDepth, center, notchDepth)
       // Sağ kavis
-      ..cubicTo(center + 42, notchDepth, center + 34, 0, center + notchWidth, 0)
+      ..cubicTo(center + 34, notchDepth, center + 27, 0, center + notchWidth, 0)
       // Sağ üst köşe
       ..lineTo(size.width - cornerRadius, 0)
       ..quadraticBezierTo(size.width, 0, size.width, cornerRadius)

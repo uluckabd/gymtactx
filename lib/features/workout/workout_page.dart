@@ -104,7 +104,12 @@ class _WorkoutPageState extends State<WorkoutPage> {
   Widget _buildBody() {
     return SafeArea(
       child: SingleChildScrollView(
-        padding: EdgeInsets.all(_padding),
+        padding: EdgeInsets.fromLTRB(
+          _padding,
+          _padding,
+          _padding,
+          _padding + 50,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

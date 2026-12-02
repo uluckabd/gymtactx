@@ -37,7 +37,7 @@ class _StatisticsOverviewState extends State<StatisticsOverview>
     super.build(context);
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(_padding),
+      padding: EdgeInsets.fromLTRB(_padding, _padding, _padding, _padding + 50),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -31,10 +31,22 @@ class _MainPageState extends State<MainPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _buildPageContent(),
-      bottomNavigationBar: AppBottomNavigationBar(
-        selectedTab: _selectedTab,
-        onTabSelected: _selectTab,
+      body: SafeArea(
+        top: false,
+        child: Stack(
+          children: [
+            Positioned.fill(child: _buildPageContent()),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: AppBottomNavigationBar(
+                selectedTab: _selectedTab,
+                onTabSelected: _selectTab,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

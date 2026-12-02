@@ -41,7 +41,7 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
     super.build(context);
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(_padding),
+      padding: EdgeInsets.fromLTRB(_padding, _padding, _padding, _padding + 50),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -243,18 +243,25 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
       return _buildEmptyState();
     }
 
-    return Column(
-      children: records.map((record) {
-        return Padding(
-          padding: EdgeInsets.only(bottom: _itemSpacing),
-          child: _PersonalRecordCard(
-            record: record,
-            onTap: () {
-              widget.onRecordSelected(record.exercise);
-            },
-          ),
+    return ListView.separated(
+      shrinkWrap: true,
+      primary: false,
+      padding: EdgeInsets.zero,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: records.length,
+      separatorBuilder: (context, index) {
+        return SizedBox(height: _itemSpacing);
+      },
+      itemBuilder: (context, index) {
+        final record = records[index];
+
+        return _PersonalRecordCard(
+          record: record,
+          onTap: () {
+            widget.onRecordSelected(record.exercise);
+          },
         );
-      }).toList(),
+      },
     );
   }
 

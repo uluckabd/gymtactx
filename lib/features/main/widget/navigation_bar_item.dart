@@ -29,16 +29,16 @@ class NavigationBarItem extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Icon(
                 isSelected ? tab.selectedIcon : tab.icon,
                 color: itemColor,
-                size: 24,
+                size: 22,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 3),
               Text(
                 tab.title,
                 maxLines: 1,
@@ -49,18 +49,7 @@ class NavigationBarItem extends StatelessWidget {
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 ),
               ),
-              const SizedBox(height: 5),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 5,
-                height: 5,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isSelected
-                      ? theme.colorScheme.primary
-                      : Colors.transparent,
-                ),
-              ),
+              const SizedBox(height: 7),
             ],
           ),
         ),

@@ -24,22 +24,31 @@ class FitnessGuideCard extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final displayedArticles = articles.take(3).toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildHeader(context),
         const SizedBox(height: 12),
-        ...articles
-            .take(3)
-            .map(
-              (article) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: FitnessArticleCard(
-                  article: article,
-                  onTap: () => onArticleSelected(article),
-                ),
-              ),
-            ),
+        ListView.separated(
+          shrinkWrap: true,
+          primary: false,
+          padding: EdgeInsets.zero,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: displayedArticles.length,
+          separatorBuilder: (context, index) {
+            return const SizedBox(height: 10);
+          },
+          itemBuilder: (context, index) {
+            final article = displayedArticles[index];
+
+            return FitnessArticleCard(
+              article: article,
+              onTap: () => onArticleSelected(article),
+            );
+          },
+        ),
       ],
     );
   }
