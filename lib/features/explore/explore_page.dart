@@ -1,22 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/explore/model/fitness_article.dart';
-import 'package:gymtactx/features/explore/model/workout_template.dart';
-import 'package:gymtactx/features/explore/view/calculators_page.dart';
-import 'package:gymtactx/features/explore/view/exercise_library_page.dart';
-import 'package:gymtactx/features/explore/view/favorites_page.dart';
-import 'package:gymtactx/features/explore/view/fitness_article_detail_page.dart';
-import 'package:gymtactx/features/explore/view/fitness_guide_page.dart';
-import 'package:gymtactx/features/explore/view/workout_template_detail_page.dart';
-import 'package:gymtactx/features/explore/view/workout_templates_page.dart';
-import 'package:gymtactx/features/explore/widget/fitness_guide_card.dart';
-import 'package:gymtactx/features/explore/widget/popular_programs_card.dart';
 
 import '../../product/language/app_strings.dart';
-import 'data/explore_mock_data.dart';
-import 'widget/explore_categories.dart';
-import 'widget/gym_announcements_card.dart';
 import '../program/model/exercise.dart';
+import 'data/explore_mock_data.dart';
+import 'model/exercise_detail.dart';
+import 'model/explore_search_result.dart';
+import 'model/fitness_article.dart';
+import 'model/workout_template.dart';
+import 'service/explore_search_service.dart';
+import 'view/calculators_page.dart';
+import 'view/exercise_detail_page.dart';
+import 'view/exercise_library_page.dart';
+import 'view/favorites_page.dart';
+import 'view/fitness_article_detail_page.dart';
+import 'view/fitness_guide_page.dart';
+import 'view/workout_template_detail_page.dart';
+import 'view/workout_templates_page.dart';
+import 'widget/explore_categories.dart';
+import 'widget/explore_search_results.dart';
+import 'widget/fitness_guide_card.dart';
+import 'widget/gym_announcements_card.dart';
 import 'widget/muscle_groups_card.dart';
+import 'widget/popular_programs_card.dart';
 
 class ExplorePage extends StatefulWidget {
   const ExplorePage({super.key, this.gymId = ExploreMockData.demoGymId});
@@ -29,8 +34,11 @@ class ExplorePage extends StatefulWidget {
 
 class _ExplorePageState extends State<ExplorePage>
     with AutomaticKeepAliveClientMixin {
-  final ExploreMockData _mockData = const ExploreMockData();
   final AppStrings _strings = const AppStrings();
+
+  final ExploreMockData _mockData = const ExploreMockData();
+
+  final ExploreSearchService _searchService = const ExploreSearchService();
 
   final TextEditingController _searchController = TextEditingController();
 
@@ -38,6 +46,10 @@ class _ExplorePageState extends State<ExplorePage>
   final double _sectionSpacing = 24;
 
   String _searchQuery = '';
+
+  List<ExploreSearchResult> _searchResults = [];
+
+  bool get _isSearching => _searchQuery.trim().isNotEmpty;
 
   @override
   bool get wantKeepAlive => true;
@@ -56,6 +68,7 @@ class _ExplorePageState extends State<ExplorePage>
       appBar: _buildAppBar(),
       body: SafeArea(
         child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: EdgeInsets.all(_pagePadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,37 +77,21 @@ class _ExplorePageState extends State<ExplorePage>
               const SizedBox(height: 20),
               _buildSearchField(),
               SizedBox(height: _sectionSpacing),
-              _buildGymNewsSection(),
-              SizedBox(height: _sectionSpacing),
-              ExploreCategories(
-                onExercisesTap: _openExerciseLibrary,
-                onProgramsTap: _openPrograms,
-                onFitnessGuideTap: _openFitnessGuide,
-                onCalculatorsTap: _openCalculators,
-              ),
-              SizedBox(height: _sectionSpacing),
-              MuscleGroupsCard(
-                onMuscleGroupSelected: _openMuscleExercises,
-                onSeeAllTap: _openExerciseLibrary,
-              ),
-              SizedBox(height: _sectionSpacing),
-              PopularProgramsCard(
-                programs: _mockData.getPopularPrograms(),
-                onProgramSelected: _openProgramDetail,
-                onSeeAllTap: _openPrograms,
-              ),
-              SizedBox(height: _sectionSpacing),
-              FitnessGuideCard(
-                articles: _mockData.getFitnessArticles(),
-                onArticleSelected: _openArticleDetail,
-                onSeeAllTap: _openFitnessGuide,
-              ),
+              if (_isSearching)
+                ExploreSearchResults(
+                  results: _searchResults,
+                  onResultSelected: _openSearchResult,
+                )
+              else
+                _buildExploreContent(),
             ],
           ),
         ),
       ),
     );
   }
+
+  // AppBar
 
   AppBar _buildAppBar() {
     final theme = Theme.of(context);
@@ -115,6 +112,8 @@ class _ExplorePageState extends State<ExplorePage>
       ],
     );
   }
+
+  // Başlık
 
   Widget _buildHeader() {
     final theme = Theme.of(context);
@@ -139,11 +138,16 @@ class _ExplorePageState extends State<ExplorePage>
     );
   }
 
+  // Arama çubuğu
+
   Widget _buildSearchField() {
     return TextField(
       controller: _searchController,
       textInputAction: TextInputAction.search,
       onChanged: _onSearchChanged,
+      onSubmitted: (_) {
+        FocusScope.of(context).unfocus();
+      },
       decoration: InputDecoration(
         hintText: _strings.exploreSearchHint,
         prefixIcon: const Icon(Icons.search_rounded),
@@ -157,6 +161,43 @@ class _ExplorePageState extends State<ExplorePage>
     );
   }
 
+  // Normal Keşfet ekranı
+
+  Widget _buildExploreContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildGymNewsSection(),
+        SizedBox(height: _sectionSpacing),
+        ExploreCategories(
+          onExercisesTap: _openExerciseLibrary,
+          onProgramsTap: _openPrograms,
+          onFitnessGuideTap: _openFitnessGuide,
+          onCalculatorsTap: _openCalculators,
+        ),
+        SizedBox(height: _sectionSpacing),
+        MuscleGroupsCard(
+          onMuscleGroupSelected: _openMuscleExercises,
+          onSeeAllTap: _openExerciseLibrary,
+        ),
+        SizedBox(height: _sectionSpacing),
+        PopularProgramsCard(
+          programs: _mockData.getPopularPrograms(),
+          onProgramSelected: _openProgramDetail,
+          onSeeAllTap: _openPrograms,
+        ),
+        SizedBox(height: _sectionSpacing),
+        FitnessGuideCard(
+          articles: _mockData.getFitnessArticles(),
+          onArticleSelected: _openArticleDetail,
+          onSeeAllTap: _openFitnessGuide,
+        ),
+      ],
+    );
+  }
+
+  // Salon haberleri
+
   Widget _buildGymNewsSection() {
     return GymAnnouncementsCard(
       announcements: _mockData.getGymAnnouncements(widget.gymId),
@@ -165,22 +206,49 @@ class _ExplorePageState extends State<ExplorePage>
     );
   }
 
+  // Arama işlemleri
+
   void _onSearchChanged(String value) {
     setState(() {
       _searchQuery = value;
+      _searchResults = _searchService.search(value);
     });
   }
 
   void _clearSearch() {
     _searchController.clear();
     _onSearchChanged('');
+
+    FocusScope.of(context).unfocus();
   }
+
+  void _openSearchResult(ExploreSearchResult result) {
+    FocusScope.of(context).unfocus();
+
+    switch (result.type) {
+      case ExploreSearchType.exercise:
+        _openExerciseDetail(result.exercise!);
+        break;
+
+      case ExploreSearchType.program:
+        _openProgramDetail(result.program!);
+        break;
+
+      case ExploreSearchType.article:
+        _openArticleDetail(result.article!);
+        break;
+    }
+  }
+
+  // Favoriler
 
   void _openFavorites() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (context) => const FavoritesPage()),
     );
   }
+
+  // Hareket kütüphanesi
 
   void _openExerciseLibrary() {
     Navigator.of(context).push(
@@ -199,6 +267,16 @@ class _ExplorePageState extends State<ExplorePage>
     );
   }
 
+  void _openExerciseDetail(ExerciseDetail detail) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => ExerciseDetailPage(detail: detail),
+      ),
+    );
+  }
+
+  // Hazır programlar
+
   void _openPrograms() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -215,6 +293,8 @@ class _ExplorePageState extends State<ExplorePage>
     );
   }
 
+  // Fitness rehberi
+
   void _openFitnessGuide() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (context) => const FitnessGuidePage()),
@@ -228,6 +308,8 @@ class _ExplorePageState extends State<ExplorePage>
       ),
     );
   }
+
+  // Hesaplayıcılar
 
   void _openCalculators() {
     Navigator.of(context).push(

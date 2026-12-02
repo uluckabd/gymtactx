@@ -800,4 +800,185 @@ class AppStrings {
   final String resultsFound = 'sonuç bulundu';
   final String searchAgain = 'Farklı bir kelimeyle tekrar ara.';
   final String noResultsFound = 'Sonuç bulunamadı.';
+
+  // Home
+
+  final String home = 'Ana Sayfa';
+  final String greeting = 'Merhaba';
+  final String athlete = 'Sporcu';
+  //final String notifications = 'Bildirimler';
+
+  final String homeMotivation = 'Bugün daha güçlü olmak için yeni bir fırsat.';
+
+  final String demoData = 'Demo veri';
+
+  // Gym occupancy
+
+  final String liveGymOccupancy = 'Anlık salon yoğunluğu';
+  final String occupancy = 'Doluluk';
+  final String capacity = 'Kapasite';
+  final String person = 'kişi';
+
+  final String gymOpen = 'Açık';
+  final String gymClosed = 'Kapalı';
+
+  final String lowOccupancy = 'Düşük yoğunluk';
+  final String mediumOccupancy = 'Orta yoğunluk';
+  final String highOccupancy = 'Yüksek yoğunluk';
+
+  final String quiet = 'Sakin';
+  final String moderate = 'Orta';
+  final String busy = 'Yoğun';
+
+  // Occupancy forecast
+
+  final String occupancyForecast = 'Yoğunluk Tahmini';
+  final String occupancyForecastDescription = 'Günlere ve saatlere göre';
+
+  final String smartSuggestion = 'Akıllı öneri';
+  final String gymtactAi = 'GymTactX AI';
+
+  // Live usage
+
+  final String liveUsage = 'Anlık Kullanım';
+
+  final String liveUsageDescription = 'Salondaki mevcut antrenmanlar';
+
+  final String liveExercisesDescription = 'Şu anda en çok yapılan hareketler';
+
+  final String liveEquipmentDescription =
+      'Şu anda en yoğun kullanılan ekipmanlar';
+
+  final String activeExercise = 'Aktif hareket';
+  final String fullyOccupied = 'Tamamen dolu';
+  final String availableEquipment = 'ekipman müsait';
+
+  final String noLiveUsage = 'Şu anda kullanım verisi bulunmuyor.';
+
+  // Smart progress
+
+  final String smartProgressAnalysis = 'Akıllı Gelişim Analizi';
+
+  final String lastFourWeeks = 'Son 4 hafta';
+  final String positiveProgress = 'Olumlu gelişim';
+
+  final String progressWarning = 'Dikkat edilmesi gerekenler';
+
+  final String insufficientAnalysisData =
+      'Analiz için henüz yeterli antrenman verisi yok.';
+
+  // Gym conditions
+
+  final String gymConditions = 'Salon Koşulları';
+  final String temperature = 'Sıcaklık';
+  final String humidity = 'Nem oranı';
+  final String airQuality = 'Hava kalitesi';
+  final String lastCleaning = 'Son temizlik';
+  final String normal = 'Normal';
+  final String good = 'İyi';
+
+  final String ventilationActive = 'Havalandırma aktif';
+
+  final String cleaningCompleted = 'Temizlik tamamlandı';
+
+  // Gym feedback
+
+  final String improveYourGym = 'Salonunu İyileştir';
+
+  final String improveYourGymDescription =
+      'Daha iyi bir salon deneyimi için görüşlerini paylaş.';
+
+  final String brokenEquipment = 'Arızalı ekipman';
+  final String cleaningIssue = 'Temizlik sorunu';
+  final String ventilationIssue = 'Havalandırma';
+  final String securityIssue = 'Güvenlik sorunu';
+  final String equipmentRequest = 'Ekipman talebi';
+  final String otherSuggestions = 'Diğer öneriler';
+
+  final String reportIssue = 'Sorun bildir';
+  //final String sendFeedback = 'Bildirimi gönder';
+
+  final String feedbackDescriptionHint = 'Yaşadığın sorunu açıkla...';
+
+  final String feedbackTitle = 'Bildirim başlığı';
+  final String feedbackHistory = 'Bildirimlerim';
+  final String lastFeedback = 'Son Bildirimim';
+
+  final String feedbackPending = 'Beklemede';
+  final String feedbackInReview = 'İnceleniyor';
+  final String feedbackResolved = 'Çözüldü';
+  final String feedbackRejected = 'Reddedildi';
+
+  final String feedbackCreated = 'Bildirimin oluşturuldu.';
+
+  final String noFeedback = 'Henüz bir sorun bildirimin bulunmuyor.';
+
+  final String managementResponse = 'Salon yönetiminin yanıtı';
+
+  final String noGymData = 'Salon bilgilerine şu anda ulaşılamıyor.';
+  final String lastUpdated = 'Son güncelleme';
+  final String estimatedData = 'Tahmini veri';
+  final String noOccupancyForecast = 'Henüz yoğunluk tahmini bulunmuyor.';
+
+  final String forecastDemoData = 'Demo tahmin verileri';
+  final String expectedPeople = 'Tahmini kişi sayısı';
+  final String quietestHour = 'Tahmini en sakin saat';
+  final String forecastSuggestionSuffix =
+      'civarında salonun daha sakin olması bekleniyor.';
+  final String liveUsageDemoData = 'Demo kullanım verileri';
+
+  final String equipmentUnavailable = 'Kullanım dışı';
+
+  final String noActiveExercises = 'Şu anda aktif hareket bulunmuyor.';
+
+  final String noEquipmentUsage = 'Henüz ekipman kullanım verisi bulunmuyor.';
+  // Smart progress analysis
+
+  final String progressAnalysisDemoData = 'Demo analiz verileri';
+
+  final String performanceChange = 'Performans değişimi';
+
+  final String neutralProgress = 'Performans değerlendirmesi';
+
+  final String analysisWeek = 'hafta';
+  // Gym conditions
+
+  final String gymConditionsDemoData = 'Demo salon koşulları verileri';
+
+  final String noConditionData = 'Veri bulunmuyor';
+
+  final String poorAirQuality = 'Düşük';
+  final String moderateAirQuality = 'Orta';
+
+  final String ventilationInactive = 'Havalandırma kapalı';
+
+  final String minutesAgo = 'dk önce';
+  final String hoursAgo = 'sa önce';
+  final String daysAgo = 'gün önce';
+
+  final String temperatureUnit = '°C';
+  // Gym feedback pages
+
+  final String feedbackTitleHint = 'Sorunu kısaca özetle';
+
+  final String feedbackDescription = 'Açıklama';
+
+  final String feedbackTitleRequired = 'Lütfen bir başlık girin.';
+
+  final String feedbackDescriptionRequired = 'Lütfen bildiriminizi açıklayın.';
+
+  final String feedbackDemoNotice =
+      'Demo modunda oluşturulan bildirimler '
+      'salon yönetimine gönderilmez.';
+
+  final String feedbackSavedLocally = 'Bildirimin demo olarak kaydedildi.';
+
+  final String totalFeedbacks = 'Toplam bildirim';
+  final String openFeedbacks = 'Açık bildirim';
+
+  final String noFilteredFeedbacks = 'Bu durumda bildirim bulunmuyor.';
+
+  final String feedbackAccountRequired =
+      'Bildirim oluşturmak için salon üyeliği '
+      've kullanıcı hesabı gereklidir.';
 }
