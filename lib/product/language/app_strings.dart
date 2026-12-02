@@ -981,4 +981,10 @@ class AppStrings {
   final String feedbackAccountRequired =
       'Bildirim oluşturmak için salon üyeliği '
       've kullanıcı hesabı gereklidir.';
+
+  final String home = 'Ana Sayfa';
+  final String statistics = 'İstatistikler';
+  final String workout = 'Antrenman';
+  final String explore = 'Keşfet';
+  final String profile = 'Profilim';
 }
