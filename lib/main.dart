@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/explore/explore_page.dart';
 import 'package:gymtactx/features/profile/profile_page.dart';
 
 import 'features/workout/workout_page.dart';
@@ -40,7 +41,7 @@ class _MyAppState extends State<MyApp> {
             debugShowCheckedModeBanner: false,
             title: _strings.appName,
             theme: _themeController.themeData,
-            home: const StatisticsPage(),
+            home: const ExplorePage(),
           );
         },
       ),

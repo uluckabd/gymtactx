@@ -566,4 +566,238 @@ class AppStrings {
   final String muscleGroup = 'Kas grubu';
   final String muscleGroupDetails = 'Kas Grubu Detayları';
   final String noMuscleStatistics = 'Henüz kas grubu verisi bulunmuyor.';
+
+  //keşfet
+  // Explore - General
+
+  final String explore = 'Keşfet';
+  final String exploreTitle = 'Sınırlarını keşfet.';
+  final String exploreDescription = 'Öğren, geliş ve daha güçlü ol.';
+
+  final String exploreSearchHint = 'Hareket, program veya bilgi ara...';
+
+  final String categories = 'Kategoriler';
+  final String seeAll = 'Tümünü gör';
+  final String favorites = 'Favoriler';
+  final String addToFavorites = 'Favorilere ekle';
+  final String removeFromFavorites = 'Favorilerden çıkar';
+
+  // Explore - Gym announcements
+
+  final String gymNews = 'Salonumdan Haberler';
+  final String gymAnnouncements = 'Salon Haberleri';
+  final String readNews = 'Haberi oku';
+
+  final String announcement = 'Duyuru';
+  final String equipment = 'Ekipman';
+  final String event = 'Etkinlik';
+  final String maintenance = 'Bakım';
+  final String campaign = 'Kampanya';
+  final String importantAnnouncement = 'Önemli duyuru';
+
+  // final String noGymMembership = 'Henüz bir salona bağlı değilsin.';
+
+  final String noGymMembershipDescription =
+      'Salon üyeliğini bağladığında güncel haberleri '
+      'burada görebilirsin.';
+
+  final String noGymAnnouncements = 'Henüz yayımlanmış bir duyuru bulunmuyor.';
+
+  // Explore - Exercise library
+
+  // final String exercises = 'Hareketler';
+  //final String exerciseLibrary = 'Hareket Kütüphanesi';
+  final String exerciseSearchHint = 'Hareket ara...';
+
+  final String muscleGroups = 'Kas Grupları';
+  final String primaryMuscles = 'Birincil kaslar';
+  final String secondaryMuscles = 'İkincil kaslar';
+
+  final String exerciseInstructions = 'Uygulama tekniği';
+  final String commonMistakes = 'Sık yapılan hatalar';
+  final String alternativeExercises = 'Alternatif hareketler';
+
+  final String beginner = 'Başlangıç';
+  final String intermediate = 'Orta seviye';
+  final String advanced = 'İleri seviye';
+
+  final String barbell = 'Barbell';
+  final String dumbbell = 'Dumbbell';
+  final String machine = 'Makine';
+  final String cable = 'Kablo';
+  final String bodyWeight = 'Vücut ağırlığı';
+  final String resistanceBand = 'Direnç bandı';
+
+  // Explore - Workout templates
+
+  final String readyPrograms = 'Hazır Antrenman Programları';
+  final String popularPrograms = 'Popüler Programlar';
+  final String programDescription = 'Program açıklaması';
+  //final String programDuration = 'Program süresi';
+  final String programContent = 'Program içeriği';
+  final String daysPerWeek = 'gün / hafta';
+
+  final String muscleGain = 'Kas geliştirme';
+  final String fatLoss = 'Yağ yakımı';
+  final String strengthGain = 'Kuvvet geliştirme';
+  final String generalFitness = 'Genel fitness';
+
+  // Explore - Fitness guide
+
+  final String fitnessGuide = 'Fitness Rehberi';
+  final String fitnessGuideDescription = 'Öğren ve geliş';
+
+  final String nutrition = 'Beslenme';
+  final String recovery = 'Toparlanma';
+  final String trainingTechniques = 'Antrenman teknikleri';
+  final String readingTime = 'Okuma süresi';
+
+  // Explore - Calculators
+
+  final String calculators = 'Hesaplayıcılar';
+  final String fitnessTools = 'Fitness araçları';
+  final String calorieCalculator = 'Günlük kalori';
+  final String bmiCalculator = 'Vücut kitle indeksi';
+  final String macroCalculator = 'Makro besin';
+  final String oneRepMaxCalculator = 'Tahmini 1RM';
+
+  // Explore - Empty states
+
+  final String noFavorites = 'Henüz kaydedilen içerik bulunmuyor.';
+
+  final String noSearchResults = 'Aramana uygun içerik bulunamadı.';
+  // Exercise library
+
+  final String exerciseLibraryTitle = 'Yeni hareketler keşfet.';
+
+  final String exerciseLibraryDescription =
+      'Hedeflerine uygun egzersizleri bul.';
+
+  final String filters = 'Filtreler';
+  final String clearFilters = 'Temizle';
+  final String difficultyLevel = 'Zorluk seviyesi';
+  final String exercisesFound = 'hareket bulundu';
+
+  final String noExercisesFound = 'Aramana uygun hareket bulunamadı.';
+  final String exerciseDetail = 'Hareket Detayı';
+  final String workingMuscles = 'Çalışan Kaslar';
+  final String exerciseDescription = 'Hareket açıklaması';
+  final String exerciseMediaUnavailable = 'Hareket görseli henüz eklenmedi.';
+  // Workout templates
+
+  final String workoutTemplatesTitle = 'Hedefine uygun programı bul.';
+
+  final String workoutTemplatesDescription =
+      'Seviyene uygun antrenman programlarını keşfet.';
+
+  final String programSearchHint = 'Program ara...';
+  // final String viewProgram = 'Programı incele';
+  final String programDetail = 'Program Detayı';
+  final String programsFound = 'program bulundu';
+  final String workoutDays = 'Antrenman Günleri';
+  final String programGoal = 'Program hedefi';
+  // final String week = 'hafta';
+  final String workoutDay = 'Gün';
+  final String restTime = 'Dinlenme';
+  //final String second = 'sn';
+
+  final String noProgramsFound = 'Aramana uygun program bulunamadı.';
+  // Fitness guide
+
+  final String fitnessGuideTitle = 'Bilgiyle güçlen.';
+  final String fitnessGuideSubtitle = 'Öğren, uygula ve geliş.';
+
+  final String articleSearchHint = 'Makale ara...';
+  final String articleDetail = 'Makale Detayı';
+  final String articles = 'Makaleler';
+  final String articlesFound = 'makale bulundu';
+  final String readArticle = 'Makaleyi oku';
+  final String minuteRead = 'dk okuma';
+  final String sources = 'Kaynaklar';
+
+  final String noArticlesFound = 'Aramana uygun makale bulunamadı.';
+  // Fitness calculators
+
+  final String calculatorsTitle = 'Hedeflerini hesapla.';
+  final String calculatorsDescription =
+      'Fitness yolculuğunu verilerle destekle.';
+
+  final String calorieCalculatorDescription =
+      'Günlük enerji ihtiyacını hesapla.';
+
+  final String bmiCalculatorDescription = 'Vücut kitle indeksini hesapla.';
+
+  final String macroCalculatorDescription = 'Besin dağılımını hesapla.';
+
+  final String oneRepMaxCalculatorDescription = 'Maksimum kuvvetini tahmin et.';
+
+  final String calculate = 'Hesapla';
+  final String calculationResult = 'Hesaplama Sonucu';
+
+  final String invalidCalculatorInput = 'Lütfen geçerli bir değer gir.';
+
+  final String activityLevel = 'Aktivite seviyesi';
+  final String sedentary = 'Hareketsiz';
+  final String lightlyActive = 'Az aktif';
+  final String moderatelyActive = 'Orta aktif';
+  final String veryActive = 'Çok aktif';
+  final String extraActive = 'Çok yoğun aktif';
+
+  final String restingEnergy = 'Dinlenme enerji ihtiyacı';
+  final String dailyEnergy = 'Günlük enerji ihtiyacı';
+  final String dailyCalories = 'Günlük kalori';
+
+  final String protein = 'Protein';
+  final String carbohydrate = 'Karbonhidrat';
+  final String fat = 'Yağ';
+
+  final String gram = 'g';
+  final String kcal = 'kcal';
+  final String bmiUnit = 'kg/m²';
+  //final String centimeter = 'cm';
+  final String male = 'Erkek';
+  final String female = 'Kadın';
+  final String age = 'Yaş';
+
+  final String liftedWeight = 'Kaldırılan ağırlık';
+
+  final String calculatorDisclaimer =
+      'Bu değerler tahminidir ve kişisel sağlık '
+      'veya beslenme önerisi değildir.';
+
+  final String adultCalculatorNotice =
+      'Kalori ve BMI hesaplayıcıları yetişkinlere yöneliktir.';
+
+  final String bmiNotice = 'BMI, kas ve yağ kütlesini birbirinden ayıramaz.';
+
+  final String oneRepMaxNotice =
+      'Bu hesaplama 1-10 tekrar aralığı için tahmin '
+      'üretir. Maksimum ağırlık denemesi önerisi değildir.';
+
+  final String formulaSex = 'Cinsiyet (formül seçimi)';
+  // Explore favorites
+
+  final String favoritesTitle = 'Kaydedilen içerikler';
+
+  final String favoritesDescription =
+      'Favori içeriklerine tek bir yerden ulaş.';
+
+  final String savedExercises = 'Hareketler';
+  final String savedPrograms = 'Programlar';
+  final String savedArticles = 'Makaleler';
+
+  final String noFavoriteExercises =
+      'Henüz favorilere eklenen hareket bulunmuyor.';
+
+  final String noFavoritePrograms =
+      'Henüz favorilere eklenen program bulunmuyor.';
+
+  final String noFavoriteArticles =
+      'Henüz favorilere eklenen makale bulunmuyor.';
+  // Explore search
+
+  final String searchResults = 'Arama Sonuçları';
+  final String resultsFound = 'sonuç bulundu';
+  final String searchAgain = 'Farklı bir kelimeyle tekrar ara.';
+  final String noResultsFound = 'Sonuç bulunamadı.';
 }
