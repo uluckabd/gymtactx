@@ -1,4 +1,8 @@
+import '../../../product/animation/app_animation_curve.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../../program/model/exercise.dart';
@@ -71,15 +75,35 @@ class _ExercisePerformanceViewState extends State<ExercisePerformanceView>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildHeader(),
+          FadeSlideAnimation(child: _buildHeader()),
+
           SizedBox(height: _sectionSpacing),
-          _buildExerciseSelector(),
+
+          FadeSlideAnimation(
+            delay: const Duration(milliseconds: 100),
+            child: _buildExerciseSelector(),
+          ),
+
           SizedBox(height: _sectionSpacing),
-          _buildPerformanceCard(),
+
+          FadeSlideAnimation(
+            delay: const Duration(milliseconds: 200),
+            child: _buildPerformanceCard(),
+          ),
+
           SizedBox(height: _sectionSpacing),
-          ExercisePerformanceChart(performances: _performances),
+
+          FadeSlideAnimation(
+            delay: const Duration(milliseconds: 300),
+            child: ExercisePerformanceChart(performances: _performances),
+          ),
+
           SizedBox(height: _sectionSpacing),
-          ExercisePerformanceSummary(performances: _performances),
+
+          FadeSlideAnimation(
+            delay: const Duration(milliseconds: 400),
+            child: ExercisePerformanceSummary(performances: _performances),
+          ),
         ],
       ),
     );
@@ -108,25 +132,28 @@ class _ExercisePerformanceViewState extends State<ExercisePerformanceView>
   Widget _buildExerciseSelector() {
     final theme = Theme.of(context);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: _buildDecoration(),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<Exercise>(
-          value: _selectedExercise,
-          isExpanded: true,
-          dropdownColor: theme.colorScheme.surface,
-          icon: Icon(
-            Icons.keyboard_arrow_down,
-            color: theme.colorScheme.primary,
+    return ScaleTapAnimation(
+      pressedScale: 0.97,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: _buildDecoration(),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<Exercise>(
+            value: _selectedExercise,
+            isExpanded: true,
+            dropdownColor: theme.colorScheme.surface,
+            icon: Icon(
+              Icons.keyboard_arrow_down,
+              color: theme.colorScheme.primary,
+            ),
+            items: _exercises.map((exercise) {
+              return DropdownMenuItem<Exercise>(
+                value: exercise,
+                child: Text(exercise.name),
+              );
+            }).toList(),
+            onChanged: _handleExerciseChanged,
           ),
-          items: _exercises.map((exercise) {
-            return DropdownMenuItem<Exercise>(
-              value: exercise,
-              child: Text(exercise.name),
-            );
-          }).toList(),
-          onChanged: _handleExerciseChanged,
         ),
       ),
     );
@@ -191,6 +218,12 @@ class _ExercisePerformanceViewState extends State<ExercisePerformanceView>
   Widget _buildExerciseInformation() {
     final theme = Theme.of(context);
 
+    final Duration duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppAnimationDuration.normal;
+
+    final bool isPositive = _strengthChange >= 0;
+
     return Row(
       children: [
         Container(
@@ -206,35 +239,96 @@ class _ExercisePerformanceViewState extends State<ExercisePerformanceView>
             size: 26,
           ),
         ),
+
         const SizedBox(width: 12),
+
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(_selectedExercise.name, style: theme.textTheme.titleMedium),
-              const SizedBox(height: 4),
-              Text(
-                _selectedExercise.muscleGroup?.title ?? '',
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
+          child: AnimatedSwitcher(
+            duration: duration,
+            switchInCurve: AppAnimationCurve.entrance,
+            switchOutCurve: AppAnimationCurve.exit,
+            layoutBuilder: (currentChild, previousChildren) {
+              return Stack(
+                alignment: Alignment.centerLeft,
+                children: [
+                  ...previousChildren,
+                  if (currentChild != null) currentChild,
+                ],
+              );
+            },
+            child: Column(
+              key: ValueKey(_selectedExercise.name),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _selectedExercise.name,
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _selectedExercise.muscleGroup?.title ?? '',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
           ),
         ),
-        Icon(
-          _strengthChange >= 0 ? Icons.trending_up : Icons.trending_down,
-          color: _strengthChange >= 0
-              ? theme.colorScheme.primary
-              : theme.colorScheme.error,
-          size: 28,
+
+        AnimatedSwitcher(
+          duration: duration,
+          child: Icon(
+            isPositive ? Icons.trending_up : Icons.trending_down,
+            key: ValueKey(isPositive),
+            color: isPositive
+                ? theme.colorScheme.primary
+                : theme.colorScheme.error,
+            size: 28,
+          ),
         ),
       ],
     );
   }
 
   Widget _buildPerformanceMetrics() {
-    final estimatedOneRepMax = _estimatedOneRepMax;
+    final double? estimatedOneRepMax = _estimatedOneRepMax;
 
-    return GridView(
+    final List<Widget> cards = [
+      StatisticsSummaryCard(
+        icon: Icons.history,
+        title: _strings.firstWeight,
+        value: _formatWeight(_firstWeight),
+        numericValue: _firstWeight,
+        valueFormatter: _formatWeight,
+      ),
+
+      StatisticsSummaryCard(
+        icon: Icons.monitor_weight_outlined,
+        title: _strings.maximumWeight,
+        value: _formatWeight(_maximumWeight),
+        numericValue: _maximumWeight,
+        valueFormatter: _formatWeight,
+      ),
+
+      StatisticsSummaryCard(
+        icon: Icons.trending_up,
+        title: _strings.strengthChange,
+        value: _formatPercentage(_strengthChange),
+        numericValue: _strengthChange,
+        valueFormatter: _formatPercentage,
+      ),
+
+      StatisticsSummaryCard(
+        icon: Icons.bolt,
+        title: _strings.estimatedOneRepMax,
+        value: estimatedOneRepMax == null
+            ? '-'
+            : _formatWeight(estimatedOneRepMax),
+        numericValue: estimatedOneRepMax,
+        valueFormatter: _formatWeight,
+      ),
+    ];
+
+    return GridView.builder(
       shrinkWrap: true,
       primary: false,
       padding: EdgeInsets.zero,
@@ -245,33 +339,15 @@ class _ExercisePerformanceViewState extends State<ExercisePerformanceView>
         mainAxisSpacing: _itemSpacing,
         mainAxisExtent: 136,
       ),
-      children: [
-        StatisticsSummaryCard(
-          icon: Icons.history,
-          title: _strings.firstWeight,
-          value: _formatWeight(_firstWeight),
-        ),
-        StatisticsSummaryCard(
-          icon: Icons.monitor_weight_outlined,
-          title: _strings.maximumWeight,
-          value: _formatWeight(_maximumWeight),
-        ),
-        StatisticsSummaryCard(
-          icon: Icons.trending_up,
-          title: _strings.strengthChange,
-          value: _formatPercentage(_strengthChange),
-        ),
-        StatisticsSummaryCard(
-          icon: Icons.bolt,
-          title: _strings.estimatedOneRepMax,
-          value: estimatedOneRepMax == null
-              ? '-'
-              : _formatWeight(estimatedOneRepMax),
-        ),
-      ],
+      itemCount: cards.length,
+      itemBuilder: (context, index) {
+        return FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * index,
+          child: cards[index],
+        );
+      },
     );
   }
-
   // Performans hesaplamaları
 
   double get _firstWeight {

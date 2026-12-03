@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../product/animation/app_animation_duration.dart';
+import '../../product/animation/app_animation_curve.dart';
+import '../../product/animation/fade_slide_animation.dart';
 import '../../product/language/app_strings.dart';
 import '../program/model/exercise.dart';
 import 'widget/exercise_performance_view.dart';
@@ -29,7 +32,11 @@ class _StatisticsPageState extends State<StatisticsPage>
   void initState() {
     super.initState();
 
-    _tabController = TabController(length: _tabCount, vsync: this);
+    _tabController = TabController(
+      length: _tabCount,
+      vsync: this,
+      animationDuration: AppAnimationDuration.pageTransition,
+    );
   }
 
   @override
@@ -58,36 +65,39 @@ class _StatisticsPageState extends State<StatisticsPage>
 
     return PreferredSize(
       preferredSize: Size.fromHeight(_tabHeight + 16),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: _padding, vertical: 8),
-        child: Container(
-          height: _tabHeight,
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: colorScheme.outline),
-          ),
-          child: TabBar(
-            controller: _tabController,
-            dividerColor: Colors.transparent,
-            indicatorSize: TabBarIndicatorSize.tab,
-            indicator: BoxDecoration(
-              color: colorScheme.primary,
-              borderRadius: BorderRadius.circular(8),
+      child: FadeSlideAnimation(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: _padding, vertical: 8),
+          child: Container(
+            height: _tabHeight,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: colorScheme.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: colorScheme.outline),
             ),
-            labelColor: colorScheme.onPrimary,
-            unselectedLabelColor: colorScheme.onSurfaceVariant,
-            labelPadding: EdgeInsets.zero,
-            labelStyle: const TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
+            child: TabBar(
+              controller: _tabController,
+              dividerColor: Colors.transparent,
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicatorAnimation: TabIndicatorAnimation.linear,
+              indicator: BoxDecoration(
+                color: colorScheme.primary,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              labelColor: colorScheme.onPrimary,
+              unselectedLabelColor: colorScheme.onSurfaceVariant,
+              labelPadding: EdgeInsets.zero,
+              labelStyle: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+              tabs: [
+                Tab(text: _strings.overview),
+                Tab(text: _strings.performance),
+                Tab(text: _strings.records),
+              ],
             ),
-            tabs: [
-              Tab(text: _strings.overview),
-              Tab(text: _strings.performance),
-              Tab(text: _strings.records),
-            ],
           ),
         ),
       ),
@@ -100,10 +110,12 @@ class _StatisticsPageState extends State<StatisticsPage>
         controller: _tabController,
         children: [
           const StatisticsOverview(),
+
           ExercisePerformanceView(
             selectedExercise: _selectedRecordExercise,
             onExerciseChanged: _handleExerciseChanged,
           ),
+
           PersonalRecordsView(onRecordSelected: _handleRecordSelected),
         ],
       ),
@@ -119,6 +131,12 @@ class _StatisticsPageState extends State<StatisticsPage>
   void _handleRecordSelected(Exercise exercise) {
     _handleExerciseChanged(exercise);
 
-    _tabController.animateTo(1);
+    _tabController.animateTo(
+      1,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppAnimationDuration.pageTransition,
+      curve: AppAnimationCurve.smooth,
+    );
   }
 }

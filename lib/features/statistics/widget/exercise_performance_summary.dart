@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../model/exercise_performance.dart';
@@ -63,40 +65,55 @@ class ExercisePerformanceSummary extends StatelessWidget {
   Widget _buildSummary(BuildContext context) {
     final bestSet = _bestSet;
 
-    return Column(
-      children: [
-        _SummaryItem(
-          icon: Icons.fitness_center,
-          title: _strings.bestSet,
-          value:
-              '${_formatWeight(bestSet.bestSetWeight)}'
-              ' × ${bestSet.bestSetRepetitions}',
-        ),
-        const Divider(height: 26),
-        _SummaryItem(
-          icon: Icons.layers_outlined,
-          title: _strings.highestSetVolume,
-          value: _formatWeight(_highestSetVolume),
-        ),
-        const Divider(height: 26),
-        _SummaryItem(
-          icon: Icons.bar_chart,
-          title: _strings.highestWorkoutVolume,
-          value: _formatWeight(_highestWorkoutVolume),
-        ),
-        const Divider(height: 26),
-        _SummaryItem(
-          icon: Icons.calendar_today_outlined,
-          title: _strings.firstRecord,
-          value: _formatDate(_firstRecordDate),
-        ),
-        const Divider(height: 26),
-        _SummaryItem(
-          icon: Icons.event_available_outlined,
-          title: _strings.lastRecord,
-          value: _formatDate(_lastRecordDate),
-        ),
-      ],
+    final List<Widget> items = [
+      _SummaryItem(
+        icon: Icons.fitness_center,
+        title: _strings.bestSet,
+        value:
+            '${_formatWeight(bestSet.bestSetWeight)}'
+            ' × ${bestSet.bestSetRepetitions}',
+      ),
+      _SummaryItem(
+        icon: Icons.layers_outlined,
+        title: _strings.highestSetVolume,
+        value: _formatWeight(_highestSetVolume),
+        numericValue: _highestSetVolume,
+        valueFormatter: _formatWeight,
+      ),
+      _SummaryItem(
+        icon: Icons.bar_chart,
+        title: _strings.highestWorkoutVolume,
+        value: _formatWeight(_highestWorkoutVolume),
+        numericValue: _highestWorkoutVolume,
+        valueFormatter: _formatWeight,
+      ),
+      _SummaryItem(
+        icon: Icons.calendar_today_outlined,
+        title: _strings.firstRecord,
+        value: _formatDate(_firstRecordDate),
+      ),
+      _SummaryItem(
+        icon: Icons.event_available_outlined,
+        title: _strings.lastRecord,
+        value: _formatDate(_lastRecordDate),
+      ),
+    ];
+
+    return ListView.separated(
+      shrinkWrap: true,
+      primary: false,
+      padding: EdgeInsets.zero,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: items.length,
+      separatorBuilder: (context, index) {
+        return const Divider(height: 26);
+      },
+      itemBuilder: (context, index) {
+        return FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * index,
+          child: items[index],
+        );
+      },
     );
   }
 
@@ -203,11 +220,16 @@ class _SummaryItem extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.value,
+    this.numericValue,
+    this.valueFormatter,
   });
 
   final IconData icon;
   final String title;
   final String value;
+
+  final double? numericValue;
+  final String Function(double)? valueFormatter;
 
   @override
   Widget build(BuildContext context) {
@@ -219,17 +241,62 @@ class _SummaryItem extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(child: Text(title, style: theme.textTheme.bodySmall)),
         const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurface,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
+        Flexible(child: _buildAnimatedValue(context)),
       ],
+    );
+  }
+
+  Widget _buildAnimatedValue(BuildContext context) {
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    final number = numericValue;
+    final formatter = valueFormatter;
+
+    if (animationsDisabled) {
+      return _buildValueText(context, value);
+    }
+
+    if (number != null && formatter != null) {
+      return TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: number),
+        duration: AppAnimationDuration.progress,
+        curve: AppAnimationCurve.entrance,
+        builder: (context, animatedValue, child) {
+          return _buildValueText(context, formatter(animatedValue));
+        },
+      );
+    }
+
+    return AnimatedSwitcher(
+      duration: AppAnimationDuration.normal,
+      switchInCurve: AppAnimationCurve.entrance,
+      switchOutCurve: AppAnimationCurve.exit,
+      layoutBuilder: (currentChild, previousChildren) {
+        return Stack(
+          alignment: Alignment.centerRight,
+          children: [
+            ...previousChildren,
+            if (currentChild != null) currentChild,
+          ],
+        );
+      },
+      child: KeyedSubtree(
+        key: ValueKey(value),
+        child: _buildValueText(context, value),
+      ),
+    );
+  }
+
+  Widget _buildValueText(BuildContext context, String text) {
+    final theme = Theme.of(context);
+
+    return Text(
+      text,
+      textAlign: TextAlign.end,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurface,
+        fontWeight: FontWeight.w600,
+      ),
     );
   }
 }

@@ -1,6 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/notifications/controller/notification_controller.dart';
+
+import '../../product/animation/app_page_transition.dart';
+import '../../product/animation/fade_slide_animation.dart';
+import '../../product/animation/scale_tap_animation.dart';
 import '../../product/language/app_strings.dart';
 import '../../product/widgets/app_password_field.dart';
+import '../main/main_page.dart';
+import 'member_register_page.dart';
+import 'reset_password_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -24,7 +32,9 @@ class _LoginPageState extends State<LoginPage> {
   final double _inputSpacing = 16;
   final double _sectionSpacing = 32;
   final double _buttonHeight = 52;
+
   bool _isFormSubmitted = false;
+  bool _isNavigating = false;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +52,8 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  // Giriş formu
+
   Widget _buildForm() {
     return Form(
       key: _formKey,
@@ -50,20 +62,44 @@ class _LoginPageState extends State<LoginPage> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildHeader(),
-          SizedBox(height: _sectionSpacing),
-          _buildUsernameField(),
-          SizedBox(height: _inputSpacing),
-          _buildPasswordField(),
+          FadeSlideAnimation(child: _buildHeader()),
+
           SizedBox(height: _sectionSpacing),
 
-          _buildLoginButton(),
-          _buildForgotPasswordButton(),
-          _buildRegisterButton(),
+          FadeSlideAnimation(
+            delay: const Duration(milliseconds: 100),
+            child: _buildUsernameField(),
+          ),
+
+          SizedBox(height: _inputSpacing),
+
+          FadeSlideAnimation(
+            delay: const Duration(milliseconds: 200),
+            child: _buildPasswordField(),
+          ),
+
+          SizedBox(height: _sectionSpacing),
+
+          FadeSlideAnimation(
+            delay: const Duration(milliseconds: 300),
+            child: _buildLoginButton(),
+          ),
+
+          FadeSlideAnimation(
+            delay: const Duration(milliseconds: 350),
+            child: _buildForgotPasswordButton(),
+          ),
+
+          FadeSlideAnimation(
+            delay: const Duration(milliseconds: 400),
+            child: _buildRegisterButton(),
+          ),
         ],
       ),
     );
   }
+
+  // Başlık
 
   Widget _buildHeader() {
     return Column(
@@ -83,6 +119,8 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  // Kullanıcı adı
+
   Widget _buildUsernameField() {
     return TextFormField(
       controller: _usernameController,
@@ -98,6 +136,8 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  // Şifre
+
   Widget _buildPasswordField() {
     return AppPasswordField(
       controller: _passwordController,
@@ -110,34 +150,50 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  // Giriş butonu
+
   Widget _buildLoginButton() {
-    return SizedBox(
-      height: _buttonHeight,
-      child: ElevatedButton(
-        onPressed: _handleLogin,
-        child: Text(_strings.login),
+    return ScaleTapAnimation(
+      enabled: !_isNavigating,
+      child: SizedBox(
+        height: _buttonHeight,
+        child: ElevatedButton(
+          onPressed: _isNavigating ? null : _handleLogin,
+          child: Text(_strings.login),
+        ),
       ),
     );
   }
+
+  // Kayıt butonu
 
   Widget _buildRegisterButton() {
     return Center(
-      child: TextButton(
-        onPressed: _handleRegister,
-        child: Text(_strings.register),
+      child: ScaleTapAnimation(
+        enabled: !_isNavigating,
+        child: TextButton(
+          onPressed: _isNavigating ? null : _handleRegister,
+          child: Text(_strings.register),
+        ),
       ),
     );
   }
 
+  // Şifremi unuttum butonu
+
   Widget _buildForgotPasswordButton() {
-    return Align(
-      alignment: Alignment.center,
-      child: TextButton(
-        onPressed: _handleForgotPassword,
-        child: Text(_strings.forgotPassword),
+    return Center(
+      child: ScaleTapAnimation(
+        enabled: !_isNavigating,
+        child: TextButton(
+          onPressed: _isNavigating ? null : _handleForgotPassword,
+          child: Text(_strings.forgotPassword),
+        ),
       ),
     );
   }
+
+  // Klavye işlemleri
 
   void _focusPasswordField(String value) {
     _passwordFocusNode.requestFocus();
@@ -147,10 +203,13 @@ class _LoginPageState extends State<LoginPage> {
     _handleLogin();
   }
 
+  // Form doğrulama
+
   String? _validateUsername(String? value) {
     if ((value ?? '').trim().isEmpty) {
       return _strings.usernameRequired;
     }
+
     return null;
   }
 
@@ -158,41 +217,122 @@ class _LoginPageState extends State<LoginPage> {
     if ((value ?? '').trim().isEmpty) {
       return _strings.passwordRequired;
     }
+
     return null;
   }
 
+  // Giriş işlemi
+
   void _handleLogin() {
+    if (_isNavigating) {
+      return;
+    }
+
     FocusScope.of(context).unfocus();
 
     setState(() {
       _isFormSubmitted = true;
     });
 
-    if (_formKey.currentState?.validate() ?? false) {
-      // Giriş işlemi daha sonra eklenecek.
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
+    setState(() {
+      _isNavigating = true;
+    });
+
+    void _openMainPage() {
+      NotificationController.instance.initializeDemoNotifications();
+
+      Navigator.of(context).pushReplacement(
+        AppPageTransition<void>(
+          page: const MainPage(),
+          beginOffset: const Offset(0, 0.04),
+        ),
+      );
     }
   }
 
-  void _handleRegister() {
-    // Kayıt ekranı daha sonra bağlanacak.
+  // Ana sayfaya geçiş
+
+  void _openMainPage() {
+    Navigator.of(context).pushReplacement(
+      AppPageTransition<void>(
+        page: const MainPage(),
+        beginOffset: const Offset(0, 0.04),
+      ),
+    );
   }
-  void _handleForgotPassword() {
-    // Navigasyon daha sonra eklenecek.
-  }
-  AutovalidateMode get _validationMode {
-    if (_isFormSubmitted) {
-      return AutovalidateMode.onUserInteraction;
-    } else {
-      return AutovalidateMode.disabled;
+
+  // Kayıt ekranına geçiş
+
+  Future<void> _handleRegister() async {
+    if (_isNavigating) {
+      return;
     }
+
+    FocusScope.of(context).unfocus();
+
+    setState(() {
+      _isNavigating = true;
+    });
+
+    try {
+      await Navigator.of(
+        context,
+      ).push(AppPageTransition<void>(page: const MemberRegisterPage()));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isNavigating = false;
+        });
+      }
+    }
+  }
+
+  // Şifre sıfırlama ekranına geçiş
+
+  Future<void> _handleForgotPassword() async {
+    if (_isNavigating) {
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+
+    setState(() {
+      _isNavigating = true;
+    });
+
+    try {
+      await Navigator.of(
+        context,
+      ).push(AppPageTransition<void>(page: const ResetPasswordPage()));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isNavigating = false;
+        });
+      }
+    }
+  }
+
+  // Doğrulama modu
+
+  AutovalidateMode get _validationMode {
+    return _isFormSubmitted
+        ? AutovalidateMode.onUserInteraction
+        : AutovalidateMode.disabled;
   }
 
   @override
   void dispose() {
     _usernameController.dispose();
     _passwordController.dispose();
+
     _usernameFocusNode.dispose();
     _passwordFocusNode.dispose();
+
     super.dispose();
   }
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 import '../../product/language/app_strings.dart';
 import '../../product/widgets/app_password_field.dart';
 
@@ -92,26 +94,56 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildSectionTitle(_strings.personalInformation),
+        FadeSlideAnimation(
+          child: _buildSectionTitle(_strings.personalInformation),
+        ),
+
         SizedBox(height: _inputSpacing),
-        _buildUsernameField(),
+
+        FadeSlideAnimation(
+          delay: const Duration(milliseconds: 60),
+          child: _buildUsernameField(),
+        ),
+
         SizedBox(height: _inputSpacing),
-        _buildPasswordField(),
+
+        FadeSlideAnimation(
+          delay: const Duration(milliseconds: 120),
+          child: _buildPasswordField(),
+        ),
+
         SizedBox(height: _inputSpacing),
-        _buildFirstNameField(),
+
+        FadeSlideAnimation(
+          delay: const Duration(milliseconds: 180),
+          child: _buildFirstNameField(),
+        ),
+
         SizedBox(height: _inputSpacing),
-        _buildLastNameField(),
+
+        FadeSlideAnimation(
+          delay: const Duration(milliseconds: 240),
+          child: _buildLastNameField(),
+        ),
+
         SizedBox(height: _inputSpacing),
-        _buildEmailField(),
+
+        FadeSlideAnimation(
+          delay: const Duration(milliseconds: 300),
+          child: _buildEmailField(),
+        ),
       ],
     );
   }
 
   Widget _buildSectionDivider() {
-    return Divider(
-      color: Theme.of(context).colorScheme.primary,
-      height: _sectionSpacing,
-      thickness: 1,
+    return FadeSlideAnimation(
+      delay: const Duration(milliseconds: 330),
+      child: Divider(
+        color: Theme.of(context).colorScheme.primary,
+        height: _sectionSpacing,
+        thickness: 1,
+      ),
     );
   }
 
@@ -119,11 +151,24 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildGymSectionTitle(),
+        FadeSlideAnimation(
+          delay: const Duration(milliseconds: 360),
+          child: _buildGymSectionTitle(),
+        ),
+
         SizedBox(height: _inputSpacing),
-        const _GymSelectionFields(),
+
+        const FadeSlideAnimation(
+          delay: Duration(milliseconds: 420),
+          child: _GymSelectionFields(),
+        ),
+
         SizedBox(height: _inputSpacing),
-        _buildGymCodeField(),
+
+        FadeSlideAnimation(
+          delay: const Duration(milliseconds: 480),
+          child: _buildGymCodeField(),
+        ),
       ],
     );
   }
@@ -220,11 +265,16 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
           horizontal: _horizontalPadding,
           vertical: _verticalPadding,
         ),
-        child: SizedBox(
-          height: _buttonHeight,
-          child: ElevatedButton(
-            onPressed: _handleSave,
-            child: Text(_strings.save),
+        child: FadeSlideAnimation(
+          delay: const Duration(milliseconds: 540),
+          child: ScaleTapAnimation(
+            child: SizedBox(
+              height: _buttonHeight,
+              child: ElevatedButton(
+                onPressed: _handleSave,
+                child: Text(_strings.save),
+              ),
+            ),
           ),
         ),
       ),

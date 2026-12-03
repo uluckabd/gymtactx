@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/auth/login_page.dart';
 import 'package:gymtactx/features/explore/explore_page.dart';
 import 'package:gymtactx/features/main/main_page.dart';
 import 'package:gymtactx/features/profile/profile_page.dart';
+import 'package:gymtactx/features/splash/splash_page.dart';
 
 import 'features/workout/workout_page.dart';
 import 'product/language/app_strings.dart';
@@ -42,7 +44,7 @@ class _MyAppState extends State<MyApp> {
             debugShowCheckedModeBanner: false,
             title: _strings.appName,
             theme: _themeController.themeData,
-            home: const MainPage(),
+            home: const SplashPage(nextPage: LoginPage()),
           );
         },
       ),

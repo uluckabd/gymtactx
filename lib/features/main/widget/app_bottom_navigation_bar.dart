@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../model/navigation_tab.dart';
 import 'navigation_bar_item.dart';
@@ -97,41 +100,57 @@ class AppBottomNavigationBar extends StatelessWidget {
 
     final bool isSelected = selectedTab == NavigationTab.workout;
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return Positioned(
       top: 0,
       child: Semantics(
         button: true,
         selected: isSelected,
         label: NavigationTab.workout.title,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: _buttonSize,
-          height: _buttonSize,
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: theme.colorScheme.primary.withValues(
-                  alpha: isSelected ? 0.20 : 0.08,
+        child: ScaleTapAnimation(
+          pressedScale: 0.93,
+          child: AnimatedContainer(
+            duration: animationsDisabled
+                ? Duration.zero
+                : AppAnimationDuration.navigation,
+            curve: AppAnimationCurve.smooth,
+            width: _buttonSize,
+            height: _buttonSize,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: theme.colorScheme.primary.withValues(
+                    alpha: isSelected ? 0.35 : 0.08,
+                  ),
+                  blurRadius: isSelected ? 16 : 5,
+                  spreadRadius: isSelected ? 1 : 0,
+                  offset: const Offset(0, 2),
                 ),
-                blurRadius: isSelected ? 10 : 5,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Material(
-            color: Colors.transparent,
-            shape: const CircleBorder(),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () {
-                onTabSelected(NavigationTab.workout);
-              },
-              child: Icon(
-                Icons.fitness_center_rounded,
-                size: 25,
-                color: theme.colorScheme.onPrimary,
+              ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  onTabSelected(NavigationTab.workout);
+                },
+                child: AnimatedScale(
+                  scale: isSelected ? 1.10 : 1.0,
+                  duration: animationsDisabled
+                      ? Duration.zero
+                      : AppAnimationDuration.navigation,
+                  curve: AppAnimationCurve.smooth,
+                  child: Icon(
+                    Icons.fitness_center_rounded,
+                    size: 25,
+                    color: theme.colorScheme.onPrimary,
+                  ),
+                ),
               ),
             ),
           ),
@@ -155,16 +174,22 @@ class AppBottomNavigationBar extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Text(
-            NavigationTab.workout.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelSmall?.copyWith(
+          AnimatedDefaultTextStyle(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppAnimationDuration.navigation,
+            curve: AppAnimationCurve.standard,
+            style: (theme.textTheme.labelSmall ?? const TextStyle()).copyWith(
               fontSize: 10,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               color: isSelected
                   ? theme.colorScheme.primary
                   : theme.colorScheme.onSurfaceVariant,
+            ),
+            child: Text(
+              NavigationTab.workout.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           const SizedBox(height: 7),

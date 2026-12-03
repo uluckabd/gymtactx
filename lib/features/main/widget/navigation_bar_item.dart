@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/scale_tap_animation.dart';
 import '../model/navigation_tab.dart';
 
 class NavigationBarItem extends StatelessWidget {
@@ -14,6 +17,9 @@ class NavigationBarItem extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
+  final double _iconSize = 22;
+  final double _selectedScale = 1.13;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -21,6 +27,8 @@ class NavigationBarItem extends StatelessWidget {
     final Color itemColor = isSelected
         ? theme.colorScheme.primary
         : theme.colorScheme.onSurfaceVariant;
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Semantics(
       button: true,
@@ -33,27 +41,66 @@ class NavigationBarItem extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Icon(
-                isSelected ? tab.selectedIcon : tab.icon,
-                color: itemColor,
-                size: 22,
-              ),
+              _buildAnimatedIcon(itemColor, animationsDisabled),
               const SizedBox(height: 3),
-              Text(
-                tab.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: itemColor,
-                  fontSize: 10,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                ),
-              ),
+              _buildAnimatedLabel(context, itemColor, animationsDisabled),
               const SizedBox(height: 7),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  // Animasyonlu navigasyon ikonu
+
+  Widget _buildAnimatedIcon(Color itemColor, bool animationsDisabled) {
+    return ScaleTapAnimation(
+      pressedScale: 0.93,
+      child: AnimatedScale(
+        scale: isSelected ? _selectedScale : 1.0,
+        duration: animationsDisabled
+            ? Duration.zero
+            : AppAnimationDuration.navigation,
+        curve: AppAnimationCurve.smooth,
+        child: TweenAnimationBuilder<Color?>(
+          tween: ColorTween(end: itemColor),
+          duration: animationsDisabled
+              ? Duration.zero
+              : AppAnimationDuration.navigation,
+          curve: AppAnimationCurve.standard,
+          builder: (context, color, child) {
+            return Icon(
+              isSelected ? tab.selectedIcon : tab.icon,
+              color: color,
+              size: _iconSize,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  // Animasyonlu navigasyon yazısı
+
+  Widget _buildAnimatedLabel(
+    BuildContext context,
+    Color itemColor,
+    bool animationsDisabled,
+  ) {
+    final theme = Theme.of(context);
+
+    return AnimatedDefaultTextStyle(
+      duration: animationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.navigation,
+      curve: AppAnimationCurve.standard,
+      style: (theme.textTheme.labelSmall ?? const TextStyle()).copyWith(
+        color: itemColor,
+        fontSize: 10,
+        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+      ),
+      child: Text(tab.title, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
   }
 }

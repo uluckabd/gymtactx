@@ -3,6 +3,9 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/scale_tap_animation.dart';
 import '../../../product/language/app_strings.dart';
 import '../model/exercise_chart_metric.dart';
 import '../model/exercise_performance.dart';
@@ -25,6 +28,10 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
   final double _chartHeight = 220;
 
   ExerciseChartMetric _selectedMetric = ExerciseChartMetric.weight;
+
+  Duration _motionDuration(Duration duration) {
+    return MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,27 +87,34 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
 
   Widget _buildMetricButton(ExerciseChartMetric metric) {
     final theme = Theme.of(context);
-    final isSelected = metric == _selectedMetric;
+    final bool isSelected = metric == _selectedMetric;
+    final Duration duration = _motionDuration(AppAnimationDuration.navigation);
 
-    return Material(
-      color: isSelected
-          ? theme.colorScheme.primary
-          : theme.scaffoldBackgroundColor,
-      borderRadius: BorderRadius.circular(8),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _handleMetricChanged(metric),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              metric.title,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: isSelected
-                    ? theme.colorScheme.onPrimary
-                    : theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
+    return ScaleTapAnimation(
+      pressedScale: 0.95,
+      child: Material(
+        color: isSelected
+            ? theme.colorScheme.primary
+            : theme.scaffoldBackgroundColor,
+        animationDuration: duration,
+        borderRadius: BorderRadius.circular(8),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _handleMetricChanged(metric),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: AnimatedDefaultTextStyle(
+                duration: duration,
+                curve: AppAnimationCurve.standard,
+                style: (theme.textTheme.bodySmall ?? const TextStyle()).copyWith(
+                  color: isSelected
+                      ? theme.colorScheme.onPrimary
+                      : theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+                child: Text(metric.title),
               ),
             ),
           ),
@@ -110,9 +124,7 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
   }
 
   void _handleMetricChanged(ExerciseChartMetric metric) {
-    if (_selectedMetric == metric) {
-      return;
-    }
+    if (_selectedMetric == metric) return;
 
     setState(() {
       _selectedMetric = metric;
@@ -122,17 +134,35 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
   // Son performans değeri
 
   Widget _buildCurrentValue() {
-    final theme = Theme.of(context);
-
-    final value = widget.performances.isEmpty
+    final double? value = widget.performances.isEmpty
         ? null
         : _getValue(widget.performances.last);
 
+    if (value == null) return _buildValueText('-');
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    if (animationsDisabled) {
+      return _buildValueText('${_formatNumber(value)} ${_selectedMetric.unit}');
+    }
+
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(_selectedMetric),
+      tween: Tween<double>(begin: 0, end: value),
+      duration: AppAnimationDuration.progress,
+      curve: AppAnimationCurve.entrance,
+      builder: (context, animatedValue, child) {
+        return _buildValueText(
+          '${_formatNumber(animatedValue)} ${_selectedMetric.unit}',
+        );
+      },
+    );
+  }
+
+  Widget _buildValueText(String value) {
+    final theme = Theme.of(context);
+
     return Text(
-      value == null
-          ? '-'
-          : '${_formatNumber(value)} '
-                '${_selectedMetric.unit}',
+      value,
       style: theme.textTheme.headlineSmall?.copyWith(
         color: theme.colorScheme.primary,
         fontWeight: FontWeight.bold,
@@ -144,13 +174,10 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
     switch (_selectedMetric) {
       case ExerciseChartMetric.weight:
         return performance.maximumWeight;
-
       case ExerciseChartMetric.volume:
         return performance.totalVolume;
-
       case ExerciseChartMetric.repetitions:
         return performance.totalRepetitions.toDouble();
-
       case ExerciseChartMetric.oneRepMax:
         return performance.estimatedOneRepMax;
     }
@@ -180,7 +207,10 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
           borderData: FlBorderData(show: false),
           lineTouchData: _buildTouchData(),
         ),
-        duration: const Duration(milliseconds: 250),
+        // Farklı birimlerdeki değerleri birbirine karıştırma.
+        key: ValueKey(_selectedMetric),
+        duration: _motionDuration(AppAnimationDuration.chart),
+        curve: AppAnimationCurve.entrance,
       ),
     );
   }
@@ -190,9 +220,7 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
       final performance = widget.performances[index];
       final value = _getValue(performance);
 
-      if (value == null) {
-        return FlSpot.nullSpot;
-      }
+      if (value == null) return FlSpot.nullSpot;
 
       return FlSpot(index.toDouble(), value);
     });
@@ -305,26 +333,27 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
 
   LineTouchData _buildTouchData() {
     final colorScheme = Theme.of(context).colorScheme;
+    final performances = widget.performances;
+    final String unit = _selectedMetric.unit;
 
     return LineTouchData(
       enabled: true,
       handleBuiltInTouches: true,
       touchTooltipData: LineTouchTooltipData(
-        getTooltipColor: (spot) {
-          return colorScheme.primary;
-        },
+        getTooltipColor: (spot) => colorScheme.primary,
         fitInsideHorizontally: true,
         fitInsideVertically: true,
         getTooltipItems: (spots) {
           return spots.map((spot) {
-            final index = spot.x.toInt();
+            if (!spot.x.isFinite || !spot.y.isFinite) return null;
+            final int index = spot.x.round();
+            if (index < 0 || index >= performances.length) return null;
 
-            final performance = widget.performances[index];
+            final performance = performances[index];
 
             return LineTooltipItem(
               '${_formatFullDate(performance.date)}\n'
-              '${_formatNumber(spot.y)} '
-              '${_selectedMetric.unit}',
+              '${_formatNumber(spot.y)} $unit',
               TextStyle(
                 color: colorScheme.onPrimary,
                 fontWeight: FontWeight.bold,

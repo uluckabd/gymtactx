@@ -1,4 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/gym/my_gym_page.dart';
+import 'package:gymtactx/features/home/data/home_mock_data.dart';
+import 'package:gymtactx/features/home/view/gym_feedback_history_page.dart';
+import 'package:gymtactx/features/notifications/model/app_notification.dart';
+import 'package:gymtactx/features/notifications/model/notification_type.dart';
+import 'package:gymtactx/features/notifications/notifications_page.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
 
 import '../home/home_page.dart';
 import '../statistics/statistics_page.dart';
@@ -16,7 +24,10 @@ class MainPage extends StatefulWidget {
   State<MainPage> createState() => _MainPageState();
 }
 
-class _MainPageState extends State<MainPage> {
+class _MainPageState extends State<MainPage>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _tabAnimationController;
+  late final Animation<double> _tabFadeAnimation;
   NavigationTab _selectedTab = NavigationTab.home;
 
   final Map<NavigationTab, Widget> _pages = {};
@@ -26,6 +37,19 @@ class _MainPageState extends State<MainPage> {
     super.initState();
 
     _pages[NavigationTab.home] = _createPage(NavigationTab.home);
+
+    _tabAnimationController = AnimationController(
+      vsync: this,
+      duration: AppAnimationDuration.navigation,
+      value: 1,
+    );
+
+    _tabFadeAnimation = _tabAnimationController.drive(
+      Tween<double>(
+        begin: 0.65,
+        end: 1.0,
+      ).chain(CurveTween(curve: AppAnimationCurve.entrance)),
+    );
   }
 
   @override
@@ -54,16 +78,19 @@ class _MainPageState extends State<MainPage> {
   // Sayfa durumlarını koruma
 
   Widget _buildPageContent() {
-    return IndexedStack(
-      index: _selectedTab.index,
-      children: List.generate(NavigationTab.values.length, (index) {
-        final NavigationTab tab = NavigationTab.values[index];
+    return FadeTransition(
+      opacity: _tabFadeAnimation,
+      child: IndexedStack(
+        index: _selectedTab.index,
+        children: List.generate(NavigationTab.values.length, (index) {
+          final NavigationTab tab = NavigationTab.values[index];
 
-        return TickerMode(
-          enabled: _selectedTab == tab,
-          child: _pages[tab] ?? const SizedBox.shrink(),
-        );
-      }),
+          return TickerMode(
+            enabled: _selectedTab == tab,
+            child: _pages[tab] ?? const SizedBox.shrink(),
+          );
+        }),
+      ),
     );
   }
 
@@ -96,7 +123,9 @@ class _MainPageState extends State<MainPage> {
   // Sekme değiştirme
 
   void _selectTab(NavigationTab tab) {
-    if (_selectedTab == tab) return;
+    if (_selectedTab == tab) {
+      return;
+    }
 
     FocusManager.instance.primaryFocus?.unfocus();
 
@@ -105,9 +134,88 @@ class _MainPageState extends State<MainPage> {
 
       _selectedTab = tab;
     });
+
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _tabAnimationController.value = 1;
+    } else {
+      _tabAnimationController.forward(from: 0);
+    }
   }
 
   // Bildirimler modülünde tamamlanacak
 
-  void _openNotifications() {}
+  void _openNotifications() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => NotificationsPage(
+          onNotificationSelected: (notification) {
+            _handleNotificationSelected(notification);
+          },
+        ),
+      ),
+    );
+  }
+
+  void _handleNotificationSelected(AppNotification notification) {
+    switch (notification.type) {
+      case NotificationType.gymAnnouncement:
+      case NotificationType.campaign:
+        Navigator.of(context).pop();
+        _selectTab(NavigationTab.explore);
+        break;
+
+      case NotificationType.workout:
+        Navigator.of(context).pop();
+        _selectTab(NavigationTab.workout);
+        break;
+
+      case NotificationType.personalRecord:
+        Navigator.of(context).pop();
+        _selectTab(NavigationTab.statistics);
+        break;
+
+      case NotificationType.aiAnalysis:
+        Navigator.of(context).pop();
+        _selectTab(NavigationTab.home);
+        break;
+
+      case NotificationType.membership:
+        Navigator.of(context).pop();
+        _selectTab(NavigationTab.profile);
+        _openMyGym();
+        break;
+
+      case NotificationType.gymFeedback:
+        Navigator.of(context).pop();
+        _selectTab(NavigationTab.home);
+        _openGymFeedbackHistory();
+        break;
+
+      case NotificationType.system:
+        break;
+    }
+  }
+
+  void _openGymFeedbackHistory() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => GymFeedbackHistoryPage(
+          gymId: HomeMockData.demoGymId,
+          memberId: HomeMockData.demoMemberId,
+        ),
+      ),
+    );
+  }
+
+  void _openMyGym() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (context) => const MyGymPage()));
+  }
+
+  @override
+  void dispose() {
+    _tabAnimationController.dispose();
+    super.dispose();
+  }
 }

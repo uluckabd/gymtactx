@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../../program/model/exercise.dart';
@@ -60,15 +63,26 @@ class FrequentExercisesCard extends StatelessWidget {
   }
 
   Widget _buildExerciseList() {
-    return Column(
-      children: List.generate(exercises.length, (index) {
-        return Column(
-          children: [
-            _FrequentExerciseItem(exercise: exercises[index], rank: index + 1),
-            if (index < exercises.length - 1) const Divider(height: 24),
-          ],
+    return ListView.separated(
+      shrinkWrap: true,
+      primary: false,
+      padding: EdgeInsets.zero,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: exercises.length,
+      separatorBuilder: (context, index) {
+        return const Divider(height: 24);
+      },
+      itemBuilder: (context, index) {
+        final FrequentExercise exercise = exercises[index];
+
+        final int delayIndex = index > 4 ? 4 : index;
+
+        return FadeSlideAnimation(
+          key: ValueKey(exercise.exercise.name),
+          delay: AppAnimationDuration.staggerInterval * delayIndex,
+          child: _FrequentExerciseItem(exercise: exercise, rank: index + 1),
         );
-      }),
+      },
     );
   }
 
@@ -110,11 +124,19 @@ class _FrequentExerciseItem extends StatelessWidget {
   Widget _buildRank(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Text(
-      rank.toString().padLeft(2, '0'),
-      style: theme.textTheme.titleLarge?.copyWith(
-        color: theme.colorScheme.primary,
-        fontWeight: FontWeight.bold,
+    return AnimatedSwitcher(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppAnimationDuration.counter,
+      switchInCurve: AppAnimationCurve.entrance,
+      switchOutCurve: AppAnimationCurve.exit,
+      child: Text(
+        rank.toString().padLeft(2, '0'),
+        key: ValueKey(rank),
+        style: theme.textTheme.titleLarge?.copyWith(
+          color: theme.colorScheme.primary,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
@@ -160,12 +182,26 @@ class _FrequentExerciseItem extends StatelessWidget {
   Widget _buildWorkoutCount(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Text(
-      '${exercise.workoutCount} ${_strings.times}',
-      style: theme.textTheme.bodyMedium?.copyWith(
-        color: theme.colorScheme.primary,
-        fontWeight: FontWeight.w600,
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(
+        begin: animationsDisabled ? exercise.workoutCount.toDouble() : 0,
+        end: exercise.workoutCount.toDouble(),
       ),
+      duration: animationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.progress,
+      curve: AppAnimationCurve.entrance,
+      builder: (context, value, child) {
+        return Text(
+          '${value.round()} ${_strings.times}',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.primary,
+            fontWeight: FontWeight.w600,
+          ),
+        );
+      },
     );
   }
 }

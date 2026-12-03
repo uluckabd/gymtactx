@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../model/gym_occupancy.dart';
@@ -85,9 +87,10 @@ class GymOccupancyCard extends StatelessWidget {
   }
 
   // Anlık kişi sayısı
-
   Widget _buildOccupancyInformation(BuildContext context, GymOccupancy data) {
     final theme = Theme.of(context);
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,28 +101,43 @@ class GymOccupancyCard extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
+
         const SizedBox(height: 8),
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: '${data.currentPeople}',
-                style: theme.textTheme.displaySmall?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              TextSpan(
-                text: data.capacity > 0
-                    ? ' / ${data.capacity} ${_strings.person}'
-                    : ' ${_strings.person}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
+
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(
+            begin: animationsDisabled ? data.currentPeople.toDouble() : 0,
+            end: data.currentPeople.toDouble(),
           ),
+          duration: animationsDisabled
+              ? Duration.zero
+              : AppAnimationDuration.progress,
+          curve: AppAnimationCurve.entrance,
+          builder: (context, value, child) {
+            return Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${value.round()}',
+                    style: theme.textTheme.displaySmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  TextSpan(
+                    text: data.capacity > 0
+                        ? ' / ${data.capacity} ${_strings.person}'
+                        : ' ${_strings.person}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
+
         if (data.capacity > 0) ...[
           const SizedBox(height: 8),
           _buildOccupancyLevel(context, data),
@@ -147,11 +165,20 @@ class GymOccupancyCard extends StatelessWidget {
   Widget _buildOccupancyIndicator(BuildContext context, GymOccupancy data) {
     final theme = Theme.of(context);
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: data.progressValue),
-      duration: const Duration(milliseconds: 900),
-      curve: Curves.easeOutCubic,
+      tween: Tween<double>(
+        begin: animationsDisabled ? data.occupancyPercentage.toDouble() : 0,
+        end: data.occupancyPercentage.toDouble(),
+      ),
+      duration: animationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.progress,
+      curve: AppAnimationCurve.entrance,
       builder: (context, value, child) {
+        final double progress = (value / 100).clamp(0.0, 1.0).toDouble();
+
         return SizedBox(
           width: _indicatorSize,
           height: _indicatorSize,
@@ -162,7 +189,7 @@ class GymOccupancyCard extends StatelessWidget {
                 width: _indicatorSize,
                 height: _indicatorSize,
                 child: CircularProgressIndicator(
-                  value: value,
+                  value: progress,
                   strokeWidth: 8,
                   strokeCap: StrokeCap.round,
                   backgroundColor: theme.colorScheme.outline.withValues(
@@ -177,7 +204,7 @@ class GymOccupancyCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    '%${value >= 1 ? data.occupancyPercentage : (value * 100).round()}',
+                    '%${value.round()}',
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),

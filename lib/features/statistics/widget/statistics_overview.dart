@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../data/statistics_mock_data.dart';
@@ -41,21 +44,38 @@ class _StatisticsOverviewState extends State<StatisticsOverview>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildHeader(),
+          FadeSlideAnimation(child: _buildHeader()),
+
           SizedBox(height: _sectionSpacing),
+
           _buildSummaryCards(),
+
           SizedBox(height: _sectionSpacing),
-          WorkoutAnalysisChart(
-            points: _mockData.getChartPoints(_selectedPeriod),
-            statistics: _statistics,
+
+          FadeSlideAnimation(
+            delay: const Duration(milliseconds: 400),
+            child: WorkoutAnalysisChart(
+              points: _mockData.getChartPoints(_selectedPeriod),
+              statistics: _statistics,
+            ),
           ),
+
           SizedBox(height: _sectionSpacing),
-          MuscleDistributionCard(
-            statistics: _mockData.getMuscleStatistics(_selectedPeriod),
+
+          FadeSlideAnimation(
+            delay: const Duration(milliseconds: 500),
+            child: MuscleDistributionCard(
+              statistics: _mockData.getMuscleStatistics(_selectedPeriod),
+            ),
           ),
+
           SizedBox(height: _sectionSpacing),
-          FrequentExercisesCard(
-            exercises: _mockData.getFrequentExercises(_selectedPeriod),
+
+          FadeSlideAnimation(
+            delay: const Duration(milliseconds: 600),
+            child: FrequentExercisesCard(
+              exercises: _mockData.getFrequentExercises(_selectedPeriod),
+            ),
           ),
         ],
       ),
@@ -96,31 +116,34 @@ class _StatisticsOverviewState extends State<StatisticsOverview>
   Widget _buildPeriodSelector() {
     final theme = Theme.of(context);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: theme.colorScheme.outline),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<StatisticsPeriod>(
-          value: _selectedPeriod,
-          dropdownColor: theme.colorScheme.surface,
-          icon: Icon(
-            Icons.keyboard_arrow_down,
-            color: theme.colorScheme.primary,
+    return ScaleTapAnimation(
+      pressedScale: 0.96,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: theme.colorScheme.outline),
+        ),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<StatisticsPeriod>(
+            value: _selectedPeriod,
+            dropdownColor: theme.colorScheme.surface,
+            icon: Icon(
+              Icons.keyboard_arrow_down,
+              color: theme.colorScheme.primary,
+            ),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurface,
+            ),
+            items: StatisticsPeriod.values.map((period) {
+              return DropdownMenuItem<StatisticsPeriod>(
+                value: period,
+                child: Text(period.title),
+              );
+            }).toList(),
+            onChanged: _handlePeriodChanged,
           ),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurface,
-          ),
-          items: StatisticsPeriod.values.map((period) {
-            return DropdownMenuItem<StatisticsPeriod>(
-              value: period,
-              child: Text(period.title),
-            );
-          }).toList(),
-          onChanged: _handlePeriodChanged,
         ),
       ),
     );
@@ -141,7 +164,66 @@ class _StatisticsOverviewState extends State<StatisticsOverview>
   Widget _buildSummaryCards() {
     final statistics = _statistics;
 
-    return GridView(
+    final List<Widget> cards = [
+      StatisticsSummaryCard(
+        icon: Icons.fitness_center,
+        title: _strings.totalWorkouts,
+        value: _formatNumber(statistics.workoutCount),
+        numericValue: statistics.workoutCount,
+        valueFormatter: _formatNumber,
+      ),
+
+      StatisticsSummaryCard(
+        icon: Icons.timer_outlined,
+        title: _strings.totalWorkoutDuration,
+        value: _formatDuration(statistics.totalDuration),
+        numericValue: statistics.totalDuration.inMinutes,
+        valueFormatter: (value) {
+          return _formatDuration(Duration(minutes: value.round()));
+        },
+      ),
+
+      StatisticsSummaryCard(
+        icon: Icons.monitor_weight_outlined,
+        title: _strings.totalVolume,
+        value:
+            '${_formatNumber(statistics.totalVolume)} '
+            '${_strings.kilogram}',
+        numericValue: statistics.totalVolume,
+        valueFormatter: (value) {
+          return '${_formatNumber(value)} '
+              '${_strings.kilogram}';
+        },
+      ),
+
+      StatisticsSummaryCard(
+        icon: Icons.layers_outlined,
+        title: _strings.completedSets,
+        value: _formatNumber(statistics.completedSetCount),
+        numericValue: statistics.completedSetCount,
+        valueFormatter: _formatNumber,
+      ),
+
+      StatisticsSummaryCard(
+        icon: Icons.repeat,
+        title: _strings.totalRepetitions,
+        value: _formatNumber(statistics.totalRepetitions),
+        numericValue: statistics.totalRepetitions,
+        valueFormatter: _formatNumber,
+      ),
+
+      StatisticsSummaryCard(
+        icon: Icons.access_time,
+        title: _strings.averageWorkoutDuration,
+        value: _formatDuration(statistics.averageWorkoutDuration),
+        numericValue: statistics.averageWorkoutDuration.inMinutes,
+        valueFormatter: (value) {
+          return _formatDuration(Duration(minutes: value.round()));
+        },
+      ),
+    ];
+
+    return GridView.builder(
       shrinkWrap: true,
       primary: false,
       padding: EdgeInsets.zero,
@@ -152,40 +234,13 @@ class _StatisticsOverviewState extends State<StatisticsOverview>
         mainAxisSpacing: _itemSpacing,
         mainAxisExtent: 136,
       ),
-      children: [
-        StatisticsSummaryCard(
-          icon: Icons.fitness_center,
-          title: _strings.totalWorkouts,
-          value: _formatNumber(statistics.workoutCount),
-        ),
-        StatisticsSummaryCard(
-          icon: Icons.timer_outlined,
-          title: _strings.totalWorkoutDuration,
-          value: _formatDuration(statistics.totalDuration),
-        ),
-        StatisticsSummaryCard(
-          icon: Icons.monitor_weight_outlined,
-          title: _strings.totalVolume,
-          value:
-              '${_formatNumber(statistics.totalVolume)} '
-              '${_strings.kilogram}',
-        ),
-        StatisticsSummaryCard(
-          icon: Icons.layers_outlined,
-          title: _strings.completedSets,
-          value: _formatNumber(statistics.completedSetCount),
-        ),
-        StatisticsSummaryCard(
-          icon: Icons.repeat,
-          title: _strings.totalRepetitions,
-          value: _formatNumber(statistics.totalRepetitions),
-        ),
-        StatisticsSummaryCard(
-          icon: Icons.access_time,
-          title: _strings.averageWorkoutDuration,
-          value: _formatDuration(statistics.averageWorkoutDuration),
-        ),
-      ],
+      itemCount: cards.length,
+      itemBuilder: (context, index) {
+        return FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * (index + 1),
+          child: cards[index],
+        );
+      },
     );
   }
 

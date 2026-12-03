@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/fade_slide_animation.dart';
 import '../../../product/language/app_strings.dart';
 import '../model/gym_occupancy.dart';
 import '../model/live_equipment_usage.dart';
@@ -195,16 +198,27 @@ class _LiveUsageCardState extends State<LiveUsageCard> {
         primary: false,
         padding: EdgeInsets.zero,
         itemCount: exercises.length,
+        findChildIndexCallback: (key) {
+          final index = exercises.indexWhere(
+            (usage) => ValueKey(usage.exerciseId) == key,
+          );
+          return index < 0 ? null : index;
+        },
         itemBuilder: (context, index) {
           final LiveExerciseUsage usage = exercises[index];
 
           return Padding(
             key: ValueKey(usage.exerciseId),
             padding: const EdgeInsets.only(bottom: 16),
-            child: _LiveExerciseUsageItem(
-              usage: usage,
-              rank: index + 1,
-              totalPeople: widget.totalPeople,
+            child: FadeSlideAnimation(
+              delay:
+                  AppAnimationDuration.staggerInterval *
+                  index.clamp(0, 4).toInt(),
+              child: _LiveExerciseUsageItem(
+                usage: usage,
+                rank: index + 1,
+                totalPeople: widget.totalPeople,
+              ),
             ),
           );
         },
@@ -228,13 +242,24 @@ class _LiveUsageCardState extends State<LiveUsageCard> {
         primary: false,
         padding: EdgeInsets.zero,
         itemCount: equipment.length,
+        findChildIndexCallback: (key) {
+          final index = equipment.indexWhere(
+            (usage) => ValueKey(usage.equipmentId) == key,
+          );
+          return index < 0 ? null : index;
+        },
         itemBuilder: (context, index) {
           final LiveEquipmentUsage usage = equipment[index];
 
           return Padding(
             key: ValueKey(usage.equipmentId),
             padding: const EdgeInsets.only(bottom: 16),
-            child: _LiveEquipmentUsageItem(usage: usage),
+            child: FadeSlideAnimation(
+              delay:
+                  AppAnimationDuration.staggerInterval *
+                  index.clamp(0, 4).toInt(),
+              child: _LiveEquipmentUsageItem(usage: usage),
+            ),
           );
         },
       ),
@@ -462,24 +487,36 @@ class _LiveExerciseUsageItem extends StatelessWidget {
   Widget _buildPeopleCount(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: '${usage.activePeople}',
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          TextSpan(
-            text: ' ${_strings.person}',
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(
+        begin: animationsDisabled ? usage.activePeople.toDouble() : 0,
+        end: usage.activePeople.toDouble(),
       ),
+      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.chart,
+      curve: AppAnimationCurve.entrance,
+      builder: (context, value, child) {
+        return Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: '${value.round()}',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              TextSpan(
+                text: ' ${_strings.person}',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -552,9 +589,23 @@ class _LiveEquipmentUsageItem extends StatelessWidget {
   Widget _buildEquipmentCount(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Text(
-      '${usage.occupiedCount}/${usage.operationalCount}',
-      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(
+        begin: animationsDisabled ? usage.occupiedCount.toDouble() : 0,
+        end: usage.occupiedCount.toDouble(),
+      ),
+      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.chart,
+      curve: AppAnimationCurve.entrance,
+      builder: (context, value, child) {
+        return Text(
+          '${value.round()}/${usage.operationalCount}',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        );
+      },
     );
   }
 
@@ -655,10 +706,13 @@ class _AnimatedUsageProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final double target = value.clamp(0.0, 1.0).toDouble();
+
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: value.clamp(0.0, 1.0).toDouble()),
-      duration: const Duration(milliseconds: 600),
-      curve: Curves.easeOutCubic,
+      tween: Tween<double>(begin: animationsDisabled ? target : 0, end: target),
+      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.chart,
+      curve: AppAnimationCurve.entrance,
       builder: (context, progress, child) {
         return ClipRRect(
           borderRadius: BorderRadius.circular(10),

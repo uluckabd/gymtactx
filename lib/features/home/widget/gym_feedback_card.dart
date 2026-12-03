@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
+import '../../../product/animation/fade_slide_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../controller/gym_feedback_controller.dart';
@@ -57,10 +62,22 @@ class GymFeedbackCard extends StatelessWidget {
               _buildHistoryHeader(context),
               const SizedBox(height: 12),
 
-              if (latestFeedback != null)
-                GymFeedbackItem(feedback: latestFeedback)
-              else
-                _buildEmptyState(context),
+              AnimatedSwitcher(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : AppAnimationDuration.notification,
+                switchInCurve: AppAnimationCurve.entrance,
+                switchOutCurve: AppAnimationCurve.exit,
+                child: latestFeedback != null
+                    ? GymFeedbackItem(
+                        key: ObjectKey(latestFeedback),
+                        feedback: latestFeedback,
+                      )
+                    : KeyedSubtree(
+                        key: const ValueKey('empty_feedback'),
+                        child: _buildEmptyState(context),
+                      ),
+              ),
             ],
           );
         },
@@ -121,9 +138,16 @@ class GymFeedbackCard extends StatelessWidget {
       itemBuilder: (context, index) {
         final GymFeedbackCategory category = GymFeedbackCategory.values[index];
 
-        return _FeedbackCategoryCard(
-          category: category,
-          onTap: () => onCategorySelected(category),
+        return FadeSlideAnimation(
+          key: ValueKey(category),
+          delay: AppAnimationDuration.staggerInterval * index,
+          child: ScaleTapAnimation(
+            pressedScale: 0.95,
+            child: _FeedbackCategoryCard(
+              category: category,
+              onTap: () => onCategorySelected(category),
+            ),
+          ),
         );
       },
     );
@@ -142,7 +166,12 @@ class GymFeedbackCard extends StatelessWidget {
             ),
           ),
         ),
-        TextButton(onPressed: onHistoryTap, child: Text(_strings.seeAll)),
+        ScaleTapAnimation(
+          child: TextButton(
+            onPressed: onHistoryTap,
+            child: Text(_strings.seeAll),
+          ),
+        ),
       ],
     );
   }

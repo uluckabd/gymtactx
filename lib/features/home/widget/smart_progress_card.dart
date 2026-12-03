@@ -1,5 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../model/smart_progress_analysis.dart';
@@ -130,8 +133,9 @@ class SmartProgressCard extends StatelessWidget {
 
   Widget _buildMetricHeader(BuildContext context, SmartProgressAnalysis data) {
     final theme = Theme.of(context);
-
     final Color changeColor = _getChangeColor(context, data);
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,19 +146,44 @@ class SmartProgressCard extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
+
         const SizedBox(height: 8),
+
         Row(
           children: [
             Expanded(
-              child: Text(
-                _formatPercentage(data.changePercentage),
-                style: theme.textTheme.displaySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: changeColor,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(
+                  begin: animationsDisabled ? data.changePercentage : 0,
+                  end: data.changePercentage,
                 ),
+                duration: animationsDisabled
+                    ? Duration.zero
+                    : AppAnimationDuration.progress,
+                curve: AppAnimationCurve.entrance,
+                builder: (context, value, child) {
+                  return Text(
+                    _formatPercentage(value),
+                    style: theme.textTheme.displaySmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: changeColor,
+                    ),
+                  );
+                },
               ),
             ),
-            Icon(_getTrendIcon(data), color: changeColor, size: 34),
+
+            AnimatedSwitcher(
+              duration: animationsDisabled
+                  ? Duration.zero
+                  : AppAnimationDuration.normal,
+              child: Icon(
+                _getTrendIcon(data),
+                key: ValueKey(_getTrendIcon(data)),
+                color: changeColor,
+                size: 34,
+              ),
+            ),
           ],
         ),
       ],
@@ -284,8 +313,10 @@ class SmartProgressCard extends StatelessWidget {
           // Dokunma özelliği
           lineTouchData: _buildTouchData(context, data, points),
         ),
-        duration: const Duration(milliseconds: 600),
-        curve: Curves.easeOutCubic,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : AppAnimationDuration.chart,
+        curve: AppAnimationCurve.entrance,
       ),
     );
   }
@@ -398,9 +429,14 @@ class SmartProgressCard extends StatelessWidget {
         padding: EdgeInsets.zero,
         itemCount: insights.length,
         itemBuilder: (context, index) {
+          final int delayIndex = index > 4 ? 4 : index;
+
           return Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: _ProgressInsightItem(insight: insights[index]),
+            child: FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * delayIndex,
+              child: _ProgressInsightItem(insight: insights[index]),
+            ),
           );
         },
       ),

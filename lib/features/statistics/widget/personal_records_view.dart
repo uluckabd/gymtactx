@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../../program/model/exercise.dart';
@@ -45,12 +49,27 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildSummaryCard(),
+          FadeSlideAnimation(child: _buildSummaryCard()),
+
           SizedBox(height: _sectionSpacing),
-          _buildMuscleGroupFilter(),
+
+          FadeSlideAnimation(
+            delay: const Duration(milliseconds: 100),
+            child: ScaleTapAnimation(
+              pressedScale: 0.97,
+              child: _buildMuscleGroupFilter(),
+            ),
+          ),
+
           SizedBox(height: _sectionSpacing),
-          _buildRecordsTitle(),
+
+          FadeSlideAnimation(
+            delay: const Duration(milliseconds: 200),
+            child: _buildRecordsTitle(),
+          ),
+
           SizedBox(height: _itemSpacing),
+
           _buildRecordsList(),
         ],
       ),
@@ -117,10 +136,23 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
             color: theme.colorScheme.primary.withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(
-            Icons.emoji_events_outlined,
-            color: theme.colorScheme.primary,
-            size: 32,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(
+              begin: MediaQuery.disableAnimationsOf(context) ? 1.0 : 0.65,
+              end: 1.0,
+            ),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppAnimationDuration.achievement,
+            curve: AppAnimationCurve.softBounce,
+            builder: (context, scale, child) {
+              return Transform.scale(scale: scale, child: child);
+            },
+            child: Icon(
+              Icons.emoji_events_outlined,
+              color: theme.colorScheme.primary,
+              size: 32,
+            ),
           ),
         ),
         const SizedBox(width: 14),
@@ -167,14 +199,28 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
   Widget _buildSummaryMetric({required int value, required String title}) {
     final theme = Theme.of(context);
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return Column(
       children: [
-        Text(
-          '$value',
-          style: theme.textTheme.headlineMedium?.copyWith(
-            color: theme.colorScheme.primary,
-            fontWeight: FontWeight.bold,
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(
+            begin: animationsDisabled ? value.toDouble() : 0,
+            end: value.toDouble(),
           ),
+          duration: animationsDisabled
+              ? Duration.zero
+              : AppAnimationDuration.progress,
+          curve: AppAnimationCurve.entrance,
+          builder: (context, animatedValue, child) {
+            return Text(
+              '${animatedValue.round()}',
+              style: theme.textTheme.headlineMedium?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            );
+          },
         ),
         const SizedBox(height: 6),
         Text(
@@ -254,12 +300,20 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
       },
       itemBuilder: (context, index) {
         final record = records[index];
+        final int delayIndex = index > 4 ? 4 : index;
 
-        return _PersonalRecordCard(
-          record: record,
-          onTap: () {
-            widget.onRecordSelected(record.exercise);
-          },
+        return FadeSlideAnimation(
+          key: ValueKey(record.exercise.name),
+          delay: AppAnimationDuration.staggerInterval * delayIndex,
+          child: ScaleTapAnimation(
+            pressedScale: 0.97,
+            child: _PersonalRecordCard(
+              record: record,
+              onTap: () {
+                widget.onRecordSelected(record.exercise);
+              },
+            ),
+          ),
         );
       },
     );
@@ -414,20 +468,36 @@ class _PersonalRecordCard extends StatelessWidget {
   Widget _buildCurrentRecord(BuildContext context) {
     final theme = Theme.of(context);
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(_strings.currentRecord, style: theme.textTheme.bodySmall),
+
         const SizedBox(height: 6),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            _formatWeight(record.currentWeight),
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.bold,
-            ),
+
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(
+            begin: animationsDisabled ? record.currentWeight : 0,
+            end: record.currentWeight,
           ),
+          duration: animationsDisabled
+              ? Duration.zero
+              : AppAnimationDuration.progress,
+          curve: AppAnimationCurve.entrance,
+          builder: (context, value, child) {
+            return FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                _formatWeight(value),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            );
+          },
         ),
       ],
     );
@@ -442,17 +512,29 @@ class _PersonalRecordCard extends StatelessWidget {
 
     final theme = Theme.of(context);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        '+${_formatWeight(improvement)}',
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: theme.colorScheme.primary,
-          fontWeight: FontWeight.bold,
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.75, end: 1.0),
+      duration: animationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.achievement,
+      curve: AppAnimationCurve.softBounce,
+      builder: (context, scale, child) {
+        return Transform.scale(scale: scale, child: child);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.primary.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          '+${_formatWeight(improvement)}',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.primary,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );

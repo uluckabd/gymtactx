@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../product/language/app_strings.dart';
 import '../../product/widgets/app_password_field.dart';
@@ -43,8 +47,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   final double _sectionSpacing = 24;
   final double _buttonHeight = 52;
 
-  final Duration _animationDuration = const Duration(milliseconds: 350);
-
+  final Duration _animationDuration = AppAnimationDuration.pageTransition;
   final int _codeLength = 6;
   final int _resendDuration = 60;
   final String _demoCode = '123456';
@@ -244,16 +247,20 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   // Sayfaya özel ortak butonlar
 
   Widget _buildActionButton(String title, VoidCallback onPressed) {
-    return SizedBox(
-      height: _buttonHeight,
-      width: double.infinity,
-      child: ElevatedButton(onPressed: onPressed, child: Text(title)),
+    return ScaleTapAnimation(
+      child: SizedBox(
+        height: _buttonHeight,
+        width: double.infinity,
+        child: ElevatedButton(onPressed: onPressed, child: Text(title)),
+      ),
     );
   }
 
   Widget _buildTextButton(String title, VoidCallback onPressed) {
     return Center(
-      child: TextButton(onPressed: onPressed, child: Text(title)),
+      child: ScaleTapAnimation(
+        child: TextButton(onPressed: onPressed, child: Text(title)),
+      ),
     );
   }
 
@@ -334,7 +341,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
       await _pageController.animateToPage(
         step.index,
         duration: _animationDuration,
-        curve: Curves.easeInOut,
+        curve: AppAnimationCurve.smooth,
       );
     } finally {
       _isChangingStep = false;
@@ -442,7 +449,9 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   }
 
   void _handleBackToLogin() {
-    // Navigasyon daha sonra eklenecek.
+    FocusScope.of(context).unfocus();
+
+    Navigator.of(context).pop();
   }
 
   // Geri sayım işlemleri
@@ -596,9 +605,14 @@ class _ResetStepContent extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildHeader(context),
+            FadeSlideAnimation(child: _buildHeader(context)),
+
             SizedBox(height: _sectionSpacing),
-            child,
+
+            FadeSlideAnimation(
+              delay: const Duration(milliseconds: 120),
+              child: child,
+            ),
           ],
         ),
       ),
@@ -737,15 +751,21 @@ class _VerificationCodeField extends StatelessWidget {
     return Expanded(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: _cellSpacing),
-        child: Container(
+        child: AnimatedContainer(
+          duration: AppAnimationDuration.fast,
+          curve: AppAnimationCurve.standard,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(_cellRadius),
             border: Border.all(color: _getBorderColor(context, index)),
           ),
-          child: Text(
-            _getDigit(index),
-            style: Theme.of(context).textTheme.headlineSmall,
+          child: AnimatedSwitcher(
+            duration: AppAnimationDuration.counter,
+            child: Text(
+              _getDigit(index),
+              key: ValueKey(_getDigit(index)),
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
           ),
         ),
       ),

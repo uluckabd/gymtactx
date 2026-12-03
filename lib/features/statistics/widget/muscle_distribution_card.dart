@@ -1,5 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../../program/model/exercise.dart';
@@ -157,7 +160,10 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
             startDegreeOffset: -90,
             pieTouchData: _buildTouchData(),
           ),
-          duration: const Duration(milliseconds: 250),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.slow,
+          curve: AppAnimationCurve.entrance,
         ),
         IgnorePointer(child: _buildChartCenter()),
       ],
@@ -181,26 +187,48 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
     final theme = Theme.of(context);
     final selected = _selectedStatistics;
 
+    final int total = selected?.completedSetCount ?? _totalSets;
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return SizedBox(
       width: 80,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              '${selected?.completedSetCount ?? _totalSets}',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                color: theme.colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-              ),
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(
+              begin: animationsDisabled ? total.toDouble() : 0,
+              end: total.toDouble(),
             ),
+            duration: animationsDisabled
+                ? Duration.zero
+                : AppAnimationDuration.progress,
+            curve: AppAnimationCurve.entrance,
+            builder: (context, value, child) {
+              return FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${value.round()}',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              );
+            },
           ),
-          Text(
-            selected?.muscleGroup.title ?? _strings.totalSets,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+          AnimatedSwitcher(
+            duration: animationsDisabled
+                ? Duration.zero
+                : AppAnimationDuration.normal,
+            child: Text(
+              selected?.muscleGroup.title ?? _strings.totalSets,
+              key: ValueKey(_selectedMuscleGroup),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+            ),
           ),
         ],
       ),
@@ -307,24 +335,38 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
         ? _sortedStatistics
         : _sortedStatistics.take(3).toList();
 
-    return Column(
-      children: statistics.map((item) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: _buildMuscleDetail(item),
-        );
-      }).toList(),
+    return AnimatedSize(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppAnimationDuration.slow,
+      curve: AppAnimationCurve.smooth,
+      alignment: Alignment.topCenter,
+      child: Column(
+        children: statistics.map((item) {
+          return Padding(
+            key: ValueKey(item.muscleGroup),
+            padding: const EdgeInsets.only(bottom: 16),
+            child: _buildMuscleDetail(item),
+          );
+        }).toList(),
+      ),
     );
   }
 
   Widget _buildMuscleDetail(MuscleStatistics item) {
     final theme = Theme.of(context);
 
-    final maximumSets = _sortedStatistics.first.completedSetCount;
+    final int maximumSets = _sortedStatistics.first.completedSetCount;
 
-    final progress = maximumSets > 0
+    final double progress = maximumSets > 0
         ? (item.completedSetCount / maximumSets).clamp(0.0, 1.0).toDouble()
         : 0.0;
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    final Duration duration = animationsDisabled
+        ? Duration.zero
+        : AppAnimationDuration.chart;
 
     return Column(
       children: [
@@ -338,21 +380,45 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
                 ),
               ),
             ),
-            Text(
-              '${item.completedSetCount} ${_strings.set}',
-              style: theme.textTheme.bodySmall,
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(
+                begin: animationsDisabled
+                    ? item.completedSetCount.toDouble()
+                    : 0,
+                end: item.completedSetCount.toDouble(),
+              ),
+              duration: duration,
+              curve: AppAnimationCurve.entrance,
+              builder: (context, value, child) {
+                return Text(
+                  '${value.round()} ${_strings.set}',
+                  style: theme.textTheme.bodySmall,
+                );
+              },
             ),
           ],
         ),
+
         const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: LinearProgressIndicator(
-            value: progress,
-            minHeight: 6,
-            color: _getMuscleColor(item.muscleGroup),
-            backgroundColor: theme.colorScheme.outline,
+
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(
+            begin: animationsDisabled ? progress : 0,
+            end: progress,
           ),
+          duration: duration,
+          curve: AppAnimationCurve.entrance,
+          builder: (context, value, child) {
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: value,
+                minHeight: 6,
+                color: _getMuscleColor(item.muscleGroup),
+                backgroundColor: theme.colorScheme.outline,
+              ),
+            );
+          },
         ),
       ],
     );
@@ -365,26 +431,32 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
       return const SizedBox.shrink();
     }
 
-    return TextButton(
-      onPressed: () {
-        setState(() {
-          _showAll = !_showAll;
-        });
-      },
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Flexible(
-            child: Text(
-              _showAll ? _strings.showLess : _strings.showAllMuscleGroups,
+    return ScaleTapAnimation(
+      child: TextButton(
+        onPressed: () {
+          setState(() {
+            _showAll = !_showAll;
+          });
+        },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Text(
+                _showAll ? _strings.showLess : _strings.showAllMuscleGroups,
+              ),
             ),
-          ),
-          const SizedBox(width: 4),
-          Icon(
-            _showAll ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-            size: 20,
-          ),
-        ],
+            const SizedBox(width: 4),
+            AnimatedRotation(
+              turns: _showAll ? 0.5 : 0,
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : AppAnimationDuration.normal,
+              curve: AppAnimationCurve.smooth,
+              child: const Icon(Icons.keyboard_arrow_down, size: 20),
+            ),
+          ],
+        ),
       ),
     );
   }

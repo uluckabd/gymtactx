@@ -1,6 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_animation_duration.dart';
 import '../../../product/language/app_strings.dart';
 import '../model/gym_occupancy.dart';
 import '../model/gym_occupancy_forecast.dart';
@@ -166,71 +168,96 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
   // Saatlik yoğunluk grafiği
 
   Widget _buildChart(List<HourlyOccupancyForecast> forecasts) {
-    final theme = Theme.of(context);
-
     final List<HourlyOccupancyForecast> sortedForecasts = [...forecasts]
       ..sort((a, b) => a.hour.compareTo(b.hour));
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return SizedBox(
       height: _chartHeight,
-      child: BarChart(
-        BarChartData(
-          minY: 0,
-          maxY: 100,
-          alignment: BarChartAlignment.spaceAround,
-          barGroups: _buildBarGroups(sortedForecasts),
-
-          // Grafik çizgileri
-          gridData: FlGridData(
-            show: true,
-            drawVerticalLine: false,
-            horizontalInterval: 25,
-            getDrawingHorizontalLine: (value) {
-              return FlLine(
-                color: theme.colorScheme.outline.withValues(alpha: 0.45),
-                strokeWidth: 1,
-                dashArray: [4, 4],
-              );
-            },
-          ),
-
-          // Grafik kenarlıkları
-          borderData: FlBorderData(show: false),
-
-          // Grafik başlıkları
-          titlesData: FlTitlesData(
-            topTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false),
-            ),
-            rightTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false),
-            ),
-            leftTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                interval: 25,
-                reservedSize: 38,
-                getTitlesWidget: _buildLeftTitle,
-              ),
-            ),
-            bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                interval: 1,
-                reservedSize: 30,
-                getTitlesWidget: (value, meta) {
-                  return _buildBottomTitle(value, sortedForecasts);
-                },
-              ),
-            ),
-          ),
-
-          // Sütuna dokunulduğunda
-          barTouchData: _buildBarTouchData(sortedForecasts),
-        ),
-        duration: const Duration(milliseconds: 450),
-        curve: Curves.easeOutCubic,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.0, end: 1.0),
+        duration: animationsDisabled
+            ? Duration.zero
+            : AppAnimationDuration.chart,
+        curve: AppAnimationCurve.entrance,
+        builder: (context, progress, child) {
+          return _buildBarChart(
+            sortedForecasts,
+            progress: animationsDisabled ? 1.0 : progress,
+            animationsDisabled: animationsDisabled,
+          );
+        },
       ),
+    );
+  }
+
+  Widget _buildBarChart(
+    List<HourlyOccupancyForecast> sortedForecasts, {
+    required double progress,
+    required bool animationsDisabled,
+  }) {
+    final theme = Theme.of(context);
+
+    return BarChart(
+      BarChartData(
+        minY: 0,
+        maxY: 100,
+        alignment: BarChartAlignment.spaceAround,
+        barGroups: _buildBarGroups(sortedForecasts, progress),
+
+        // Grafik çizgileri
+        gridData: FlGridData(
+          show: true,
+          drawVerticalLine: false,
+          horizontalInterval: 25,
+          getDrawingHorizontalLine: (value) {
+            return FlLine(
+              color: theme.colorScheme.outline.withValues(alpha: 0.45),
+              strokeWidth: 1,
+              dashArray: [4, 4],
+            );
+          },
+        ),
+
+        // Grafik kenarlıkları
+        borderData: FlBorderData(show: false),
+
+        // Grafik başlıkları
+        titlesData: FlTitlesData(
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              interval: 25,
+              reservedSize: 38,
+              getTitlesWidget: _buildLeftTitle,
+            ),
+          ),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              interval: 1,
+              reservedSize: 30,
+              getTitlesWidget: (value, meta) {
+                return _buildBottomTitle(value, sortedForecasts);
+              },
+            ),
+          ),
+        ),
+
+        // Sütuna dokunulduğunda
+        barTouchData: _buildBarTouchData(sortedForecasts),
+      ),
+      duration: animationsDisabled || progress < 1.0
+          ? Duration.zero
+          : AppAnimationDuration.chart,
+      curve: AppAnimationCurve.entrance,
     );
   }
 
@@ -238,6 +265,7 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
 
   List<BarChartGroupData> _buildBarGroups(
     List<HourlyOccupancyForecast> forecasts,
+    double progress,
   ) {
     return List.generate(forecasts.length, (index) {
       final HourlyOccupancyForecast forecast = forecasts[index];
@@ -246,7 +274,9 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
         x: index,
         barRods: [
           BarChartRodData(
-            toY: forecast.occupancyPercentage.clamp(0.0, 100.0).toDouble(),
+            toY:
+                forecast.occupancyPercentage.clamp(0.0, 100.0).toDouble() *
+                progress,
             width: 18,
             color: _getOccupancyColor(forecast.level),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),

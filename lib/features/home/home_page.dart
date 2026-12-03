@@ -8,6 +8,9 @@ import 'package:gymtactx/features/home/widget/gym_feedback_card.dart';
 import 'package:gymtactx/features/home/widget/gym_occupancy_forecast_card.dart';
 import 'package:gymtactx/features/home/widget/live_usage_card.dart';
 import 'package:gymtactx/features/home/widget/smart_progress_card.dart';
+import 'package:gymtactx/features/notifications/widget/notification_bell.dart';
+import '../../product/animation/fade_slide_animation.dart';
+import '../../product/animation/app_animation_duration.dart';
 
 import '../../product/language/app_strings.dart';
 import 'data/home_mock_data.dart';
@@ -67,40 +70,91 @@ class _HomePageState extends State<HomePage>
               padding: EdgeInsets.all(_pagePadding),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
-                  _buildHomeHeader(),
+                  _buildAnimatedSection(
+                    id: 'header',
+                    index: 0,
+                    child: _buildHomeHeader(),
+                  ),
+
                   SizedBox(height: _sectionSpacing),
 
                   if (_hasGymMembership) ...[
-                    _buildGymOccupancySection(),
+                    _buildAnimatedSection(
+                      id: 'occupancy',
+                      index: 1,
+                      child: _buildGymOccupancySection(),
+                    ),
+
                     SizedBox(height: _sectionSpacing),
 
-                    _buildOccupancyForecastSection(),
+                    _buildAnimatedSection(
+                      id: 'forecast',
+                      index: 2,
+                      child: _buildOccupancyForecastSection(),
+                    ),
+
                     SizedBox(height: _sectionSpacing),
 
-                    _buildLiveUsageSection(),
+                    _buildAnimatedSection(
+                      id: 'live_usage',
+                      index: 3,
+                      child: _buildLiveUsageSection(),
+                    ),
+
                     SizedBox(height: _sectionSpacing),
                   ] else ...[
-                    _buildNoGymMembership(),
+                    _buildAnimatedSection(
+                      id: 'no_membership',
+                      index: 1,
+                      child: _buildNoGymMembership(),
+                    ),
+
                     SizedBox(height: _sectionSpacing),
                   ],
 
-                  _buildSmartProgressSection(),
+                  _buildAnimatedSection(
+                    id: 'smart_progress',
+                    index: _hasGymMembership ? 4 : 2,
+                    child: _buildSmartProgressSection(),
+                  ),
 
                   if (_hasGymMembership) ...[
                     SizedBox(height: _sectionSpacing),
 
-                    _buildGymConditionsSection(),
+                    _buildAnimatedSection(
+                      id: 'gym_conditions',
+                      index: 5,
+                      child: _buildGymConditionsSection(),
+                    ),
+
                     SizedBox(height: _sectionSpacing),
 
-                    _buildGymFeedbackSection(),
+                    _buildAnimatedSection(
+                      id: 'gym_feedback',
+                      index: 6,
+                      child: _buildGymFeedbackSection(),
+                    ),
                   ],
                 ]),
               ),
             ),
+
             const SliverToBoxAdapter(child: SizedBox(height: 50)),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildAnimatedSection({
+    required String id,
+    required int index,
+    required Widget child,
+  }) {
+    return _HomeAnimatedSection(
+      key: ValueKey(id),
+      delay: AppAnimationDuration.staggerInterval * index,
+      child: child,
     );
   }
 
@@ -211,15 +265,7 @@ class _HomePageState extends State<HomePage>
       title: _buildAppTitle(),
       centerTitle: true,
       actions: [
-        IconButton(
-          tooltip: _strings.notifications,
-          onPressed: widget.onNotificationsTap,
-          icon: Icon(
-            Icons.notifications_none_rounded,
-            size: 27,
-            color: theme.colorScheme.primary,
-          ),
-        ),
+        NotificationBell(onTap: widget.onNotificationsTap),
         const SizedBox(width: 6),
       ],
     );
@@ -386,5 +432,32 @@ class _HomeSectionPlaceholder extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _HomeAnimatedSection extends StatefulWidget {
+  const _HomeAnimatedSection({
+    super.key,
+    required this.child,
+    required this.delay,
+  });
+
+  final Widget child;
+  final Duration delay;
+
+  @override
+  State<_HomeAnimatedSection> createState() => _HomeAnimatedSectionState();
+}
+
+class _HomeAnimatedSectionState extends State<_HomeAnimatedSection>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+
+    return FadeSlideAnimation(delay: widget.delay, child: widget.child);
   }
 }

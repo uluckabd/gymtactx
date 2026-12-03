@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../model/workout_chart_metric.dart';
@@ -86,28 +89,38 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
 
   Widget _buildMetricButton(WorkoutChartMetric metric) {
     final theme = Theme.of(context);
-    final isSelected = metric == _selectedMetric;
+    final bool isSelected = metric == _selectedMetric;
 
-    return Material(
-      color: isSelected
-          ? theme.colorScheme.primary
-          : theme.scaffoldBackgroundColor,
-      borderRadius: BorderRadius.circular(8),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _handleMetricChanged(metric),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              metric.title,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: isSelected
-                    ? theme.colorScheme.onPrimary
-                    : theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
+    final Duration duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppAnimationDuration.navigation;
+
+    return ScaleTapAnimation(
+      pressedScale: 0.95,
+      child: Material(
+        color: isSelected
+            ? theme.colorScheme.primary
+            : theme.scaffoldBackgroundColor,
+        animationDuration: duration,
+        borderRadius: BorderRadius.circular(8),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _handleMetricChanged(metric),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: AnimatedDefaultTextStyle(
+                duration: duration,
+                curve: AppAnimationCurve.standard,
+                style: (theme.textTheme.bodySmall ?? const TextStyle())
+                    .copyWith(
+                      color: isSelected
+                          ? theme.colorScheme.onPrimary
+                          : theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                child: Text(metric.title, textAlign: TextAlign.center),
               ),
             ),
           ),
@@ -131,13 +144,28 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
   Widget _buildTotalValue() {
     final theme = Theme.of(context);
 
-    return Text(
-      '${_formatNumber(_totalValue)} '
-      '${_selectedMetric.unit}',
-      style: theme.textTheme.headlineSmall?.copyWith(
-        color: theme.colorScheme.primary,
-        fontWeight: FontWeight.bold,
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(_selectedMetric),
+      tween: Tween<double>(
+        begin: animationsDisabled ? _totalValue : 0,
+        end: _totalValue,
       ),
+      duration: animationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.progress,
+      curve: AppAnimationCurve.entrance,
+      builder: (context, value, child) {
+        return Text(
+          '${_formatNumber(value)} '
+          '${_selectedMetric.unit}',
+          style: theme.textTheme.headlineSmall?.copyWith(
+            color: theme.colorScheme.primary,
+            fontWeight: FontWeight.bold,
+          ),
+        );
+      },
     );
   }
 
@@ -169,31 +197,46 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
     }
 
     final theme = Theme.of(context);
-    final isPositive = percentage >= 0;
 
-    final color = isPositive
-        ? theme.colorScheme.primary
-        : theme.colorScheme.error;
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Row(
-        children: [
-          Icon(
-            isPositive ? Icons.trending_up : Icons.trending_down,
-            size: 18,
-            color: color,
-          ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              '${_strings.previousPeriod}: '
-              '${isPositive ? '+' : ''}'
-              '${percentage.toStringAsFixed(1)}%',
-              style: theme.textTheme.bodySmall?.copyWith(color: color),
-            ),
-          ),
-        ],
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(
+          begin: animationsDisabled ? percentage : 0,
+          end: percentage,
+        ),
+        duration: animationsDisabled
+            ? Duration.zero
+            : AppAnimationDuration.progress,
+        curve: AppAnimationCurve.entrance,
+        builder: (context, value, child) {
+          final bool isPositive = value >= 0;
+
+          final Color color = isPositive
+              ? theme.colorScheme.primary
+              : theme.colorScheme.error;
+
+          return Row(
+            children: [
+              Icon(
+                isPositive ? Icons.trending_up : Icons.trending_down,
+                size: 18,
+                color: color,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  '${_strings.previousPeriod}: '
+                  '${isPositive ? '+' : ''}'
+                  '${value.toStringAsFixed(1)}%',
+                  style: theme.textTheme.bodySmall?.copyWith(color: color),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -211,6 +254,8 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
       );
     }
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return SizedBox(
       height: _chartHeight,
       child: BarChart(
@@ -224,7 +269,10 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
           borderData: FlBorderData(show: false),
           barTouchData: _buildTouchData(),
         ),
-        duration: const Duration(milliseconds: 250),
+        duration: animationsDisabled
+            ? Duration.zero
+            : AppAnimationDuration.chart,
+        curve: AppAnimationCurve.entrance,
       ),
     );
   }

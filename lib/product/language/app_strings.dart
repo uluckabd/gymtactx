@@ -988,4 +988,61 @@ class AppStrings {
   //final String workout = 'Antrenman';
   //final String explore = 'Keşfet';
   final String profile = 'Profilim';
+
+  //bildirimler
+  // Bildirimler
+
+  final String notificationCenter = 'Bildirimlerin';
+  final String unreadNotifications = 'Okunmamış bildirim';
+  final String markAllAsRead = 'Tümünü okundu işaretle';
+
+  final String unread = 'Okunmamış';
+  final String gymNotifications = 'Salon';
+  final String personalNotifications = 'Kişisel';
+
+  final String notificationToday = 'Bugün';
+  final String notificationYesterday = 'Dün';
+  final String olderNotifications = 'Daha Önce';
+
+  final String noNotifications = 'Henüz bildirimin yok.';
+  final String noUnreadNotifications = 'Okunmamış bildirimin yok.';
+  final String noFilteredNotifications = 'Bu kategoride bildirim bulunmuyor.';
+
+  final String notificationSettings = 'Bildirim Ayarları';
+  final String notificationSettingsDescription =
+      'Almak istediğin bildirimleri yönet.';
+
+  final String gymAnnouncementNotifications = 'Salon duyuruları';
+  final String workoutReminders = 'Antrenman hatırlatmaları';
+  final String membershipReminders = 'Üyelik hatırlatmaları';
+  final String personalRecordNotifications = 'Kişisel rekorlar';
+  final String aiAnalysisNotifications = 'Yapay zekâ analizleri';
+  final String gymFeedbackNotifications = 'Geri bildirim güncellemeleri';
+  final String campaignNotifications = 'Kampanyalar';
+
+  final String gymAnnouncementNotificationDescription =
+      'Salonundaki yeniliklerden ve duyurulardan haberdar ol.';
+
+  final String workoutNotificationDescription =
+      'Antrenmanlarını ve program güncellemelerini takip et.';
+
+  final String membershipNotificationDescription =
+      'Üyelik sürenle ilgili hatırlatmalar al.';
+
+  final String personalRecordNotificationDescription =
+      'Yeni kişisel rekorlarından haberdar ol.';
+
+  final String aiNotificationDescription =
+      'Performans analizlerini ve haftalık raporlarını takip et.';
+
+  final String feedbackNotificationDescription =
+      'Salonuna ilettiğin geri bildirimlerin durumunu takip et.';
+
+  final String campaignNotificationDescription =
+      'Kampanyalardan ve özel fırsatlardan haberdar ol.';
+
+  final String notificationJustNow = 'Şimdi';
+  final String systemNotification = 'Sistem';
+  // Splash Screen
+  final String splashLoading = 'Hazırlanıyor...';
 }

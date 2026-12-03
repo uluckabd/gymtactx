@@ -1,16 +1,24 @@
 import 'package:flutter/material.dart';
 
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/app_animation_curve.dart';
+
 class StatisticsSummaryCard extends StatelessWidget {
   const StatisticsSummaryCard({
     super.key,
     required this.icon,
     required this.title,
     required this.value,
+    this.numericValue,
+    this.valueFormatter,
   });
 
   final IconData icon;
   final String title;
   final String value;
+
+  final num? numericValue;
+  final String Function(double)? valueFormatter;
 
   final double _padding = 14;
   final double _radius = 16;
@@ -59,13 +67,37 @@ class StatisticsSummaryCard extends StatelessWidget {
   }
 
   Widget _buildValue(BuildContext context) {
+    final num? number = numericValue;
+    final formatter = valueFormatter;
+
+    if (number == null || formatter == null) {
+      return _buildValueText(context, value);
+    }
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    if (animationsDisabled) {
+      return _buildValueText(context, formatter(number.toDouble()));
+    }
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: number.toDouble()),
+      duration: AppAnimationDuration.progress,
+      curve: AppAnimationCurve.entrance,
+      builder: (context, animatedValue, child) {
+        return _buildValueText(context, formatter(animatedValue));
+      },
+    );
+  }
+
+  Widget _buildValueText(BuildContext context, String text) {
     final theme = Theme.of(context);
 
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
       child: Text(
-        value,
+        text,
         style: theme.textTheme.headlineSmall?.copyWith(
           color: theme.colorScheme.onSurface,
           fontWeight: FontWeight.bold,
