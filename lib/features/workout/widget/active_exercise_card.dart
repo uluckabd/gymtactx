@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../../program/model/exercise.dart';
@@ -19,6 +23,7 @@ class ActiveExerciseCard extends StatelessWidget {
   final _strings = const AppStrings();
 
   @override
+  @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: controller,
@@ -32,24 +37,35 @@ class ActiveExerciseCard extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.all(12),
           decoration: _buildDecoration(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildHeader(context, exercise),
-              const SizedBox(height: 16),
-              if (!controller.session.isFreeWorkout) ...[
-                _buildRecommendation(context, exercise),
+          child: FadeSlideAnimation(
+            key: ObjectKey(exercise),
+            duration: AppAnimationDuration.pageTransition,
+            beginOffset: const Offset(0.04, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildHeader(context, exercise),
+
                 const SizedBox(height: 16),
+
+                if (!controller.session.isFreeWorkout) ...[
+                  _buildRecommendation(context, exercise),
+                  const SizedBox(height: 16),
+                ],
+
+                _buildLogHeader(context, exercise),
+
+                const SizedBox(height: 12),
+
+                const Divider(),
+
+                WorkoutSetTable(
+                  key: ObjectKey(exercise),
+                  controller: controller,
+                  workoutExercise: exercise,
+                ),
               ],
-              _buildLogHeader(context, exercise),
-              const SizedBox(height: 12),
-              const Divider(),
-              WorkoutSetTable(
-                key: ObjectKey(exercise),
-                controller: controller,
-                workoutExercise: exercise,
-              ),
-            ],
+            ),
           ),
         );
       },
@@ -101,11 +117,14 @@ class ActiveExerciseCard extends StatelessWidget {
             ],
           ),
         ),
-        IconButton(
-          onPressed: onVideoPressed,
-          icon: const Icon(Icons.play_circle_outline),
-          color: theme.colorScheme.primary,
-          tooltip: _strings.exerciseVideo,
+        ScaleTapAnimation(
+          pressedScale: 0.90,
+          child: IconButton(
+            onPressed: onVideoPressed,
+            icon: const Icon(Icons.play_circle_outline),
+            color: theme.colorScheme.primary,
+            tooltip: _strings.exerciseVideo,
+          ),
         ),
       ],
     );
@@ -199,12 +218,24 @@ class ActiveExerciseCard extends StatelessWidget {
             ),
           ),
         ),
-        TextButton.icon(
-          onPressed: controller.isPaused
-              ? null
-              : () => _handleSetCount(context),
-          icon: const Icon(Icons.edit_outlined, size: 16),
-          label: Text('${_strings.setCount}: ${exercise.setCount}'),
+        ScaleTapAnimation(
+          enabled: !controller.isPaused,
+          pressedScale: 0.95,
+          child: TextButton.icon(
+            onPressed: controller.isPaused
+                ? null
+                : () => _handleSetCount(context),
+            icon: const Icon(Icons.edit_outlined, size: 16),
+            label: AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : AppAnimationDuration.counter,
+              child: Text(
+                '${_strings.setCount}: ${exercise.setCount}',
+                key: ValueKey(exercise.setCount),
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -265,15 +296,30 @@ class _RecommendedValue extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return Column(
       children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            value,
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.bold,
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(
+            begin: animationsDisabled ? 1.0 : 0.85,
+            end: 1.0,
+          ),
+          duration: animationsDisabled
+              ? Duration.zero
+              : AppAnimationDuration.slow,
+          curve: AppAnimationCurve.entrance,
+          builder: (context, scale, child) {
+            return Transform.scale(scale: scale, child: child);
+          },
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ),
@@ -332,11 +378,14 @@ class _SetCountSheetState extends State<_SetCountSheet> {
             const SizedBox(height: 24),
             _buildCounter(context),
             const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(context).pop(_count);
-              },
-              child: Text(_strings.apply),
+            ScaleTapAnimation(
+              pressedScale: 0.96,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context).pop(_count);
+                },
+                child: Text(_strings.apply),
+              ),
             ),
           ],
         ),
@@ -345,24 +394,53 @@ class _SetCountSheetState extends State<_SetCountSheet> {
   }
 
   Widget _buildCounter(BuildContext context) {
+    final bool canDecrease = _count > widget.minimumCount;
+
+    final bool canIncrease = _count < _maximumCount;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        IconButton.outlined(
-          onPressed: _count > widget.minimumCount
-              ? () => _changeCount(-1)
-              : null,
-          tooltip: _strings.decreaseSetCount,
-          icon: const Icon(Icons.remove),
+        ScaleTapAnimation(
+          enabled: canDecrease,
+          pressedScale: 0.90,
+          child: IconButton.outlined(
+            onPressed: canDecrease ? () => _changeCount(-1) : null,
+            tooltip: _strings.decreaseSetCount,
+            icon: const Icon(Icons.remove),
+          ),
         ),
-        Text(
-          '$_count ${_strings.set}',
-          style: Theme.of(context).textTheme.headlineSmall,
+
+        AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.counter,
+          switchInCurve: AppAnimationCurve.entrance,
+          switchOutCurve: AppAnimationCurve.exit,
+          transitionBuilder: (child, animation) {
+            return FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.85, end: 1.0).animate(animation),
+                child: child,
+              ),
+            );
+          },
+          child: Text(
+            '$_count ${_strings.set}',
+            key: ValueKey(_count),
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
         ),
-        IconButton.outlined(
-          onPressed: _count < _maximumCount ? () => _changeCount(1) : null,
-          tooltip: _strings.increaseSetCount,
-          icon: const Icon(Icons.add),
+
+        ScaleTapAnimation(
+          enabled: canIncrease,
+          pressedScale: 0.90,
+          child: IconButton.outlined(
+            onPressed: canIncrease ? () => _changeCount(1) : null,
+            tooltip: _strings.increaseSetCount,
+            icon: const Icon(Icons.add),
+          ),
         ),
       ],
     );

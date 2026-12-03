@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/app_page_transition.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../product/language/app_strings.dart';
 import 'controller/workout_controller.dart';
@@ -7,17 +12,92 @@ import 'widget/active_exercise_card.dart';
 import 'widget/rest_timer_card.dart';
 import 'widget/workout_exercise_list.dart';
 import 'widget/workout_tools.dart';
+import 'widget/personal_record_celebration.dart';
 import 'workout_summary_page.dart';
 
-class ActiveWorkoutPage extends StatelessWidget {
+class ActiveWorkoutPage extends StatefulWidget {
   const ActiveWorkoutPage({super.key, required this.controller});
 
   final WorkoutController controller;
+
+  @override
+  State<ActiveWorkoutPage> createState() => _ActiveWorkoutPageState();
+}
+
+class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
+  WorkoutController get controller => widget.controller;
 
   final _strings = const AppStrings();
 
   final double _padding = 16;
   final double _spacing = 16;
+
+  bool _recordDialogOpen = false;
+  bool _recordCheckScheduled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    controller.addListener(_handlePersonalRecord);
+    _handlePersonalRecord();
+  }
+
+  @override
+  void didUpdateWidget(covariant ActiveWorkoutPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != controller) {
+      oldWidget.controller.removeListener(_handlePersonalRecord);
+      controller.addListener(_handlePersonalRecord);
+      _handlePersonalRecord();
+    }
+  }
+
+  @override
+  void dispose() {
+    controller.removeListener(_handlePersonalRecord);
+    super.dispose();
+  }
+
+  void _handlePersonalRecord() {
+    if (!mounted ||
+        _recordDialogOpen ||
+        _recordCheckScheduled ||
+        controller.pendingPersonalRecord == null) {
+      return;
+    }
+
+    _recordCheckScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _recordCheckScheduled = false;
+      if (!mounted || _recordDialogOpen) return;
+      _showPendingPersonalRecord();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  Future<void> _showPendingPersonalRecord() async {
+    if (!mounted ||
+        _recordDialogOpen ||
+        !controller.session.isOngoing ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+
+    final record = controller.consumePersonalRecord();
+    if (record == null) return;
+
+    _recordDialogOpen = true;
+    try {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => PersonalRecordCelebration(record: record),
+      );
+    } finally {
+      _recordDialogOpen = false;
+      if (mounted) _handlePersonalRecord();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,27 +115,47 @@ class ActiveWorkoutPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildWorkoutHeader(context),
+            FadeSlideAnimation(child: _buildWorkoutHeader(context)),
+
             SizedBox(height: _spacing),
 
-            WorkoutProgressCard(controller: controller),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval,
+              child: WorkoutProgressCard(controller: controller),
+            ),
+
             SizedBox(height: _spacing),
 
-            _buildExerciseNavigation(context),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 2,
+              child: _buildExerciseNavigation(context),
+            ),
+
             SizedBox(height: _spacing),
 
-            ActiveExerciseCard(
-              controller: controller,
-              onVideoPressed: () => _handleVideo(context),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 3,
+              child: ActiveExerciseCard(
+                controller: controller,
+                onVideoPressed: () => _handleVideo(context),
+              ),
             ),
 
             RestTimerCard(controller: controller),
+
             SizedBox(height: _spacing),
 
-            WorkoutExerciseList(controller: controller),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 4,
+              child: WorkoutExerciseList(controller: controller),
+            ),
+
             SizedBox(height: _spacing),
 
-            WorkoutTools(controller: controller),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 5,
+              child: WorkoutTools(controller: controller),
+            ),
           ],
         ),
       ),
@@ -81,24 +181,55 @@ class ActiveWorkoutPage extends StatelessWidget {
   Widget _buildWorkoutStatus(BuildContext context) {
     final theme = Theme.of(context);
 
-    final color = controller.isPaused
-        ? Colors.orange
-        : theme.colorScheme.primary;
+    final bool isPaused = controller.isPaused;
+
+    final Color color = isPaused ? Colors.orange : theme.colorScheme.primary;
+
+    final Duration duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppAnimationDuration.normal;
 
     return Row(
       children: [
-        Container(
+        AnimatedContainer(
+          duration: duration,
+          curve: AppAnimationCurve.smooth,
           width: 8,
           height: 8,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: color,
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.35),
+                blurRadius: 6,
+                spreadRadius: 1,
+              ),
+            ],
+          ),
         ),
+
         const SizedBox(width: 8),
+
         Flexible(
-          child: Text(
-            controller.isPaused
-                ? _strings.workoutPaused
-                : _strings.workoutActive,
-            style: theme.textTheme.bodySmall?.copyWith(color: color),
+          child: AnimatedSwitcher(
+            duration: duration,
+            switchInCurve: AppAnimationCurve.entrance,
+            switchOutCurve: AppAnimationCurve.exit,
+            layoutBuilder: (currentChild, previousChildren) {
+              return Stack(
+                alignment: Alignment.centerLeft,
+                children: [
+                  ...previousChildren,
+                  if (currentChild != null) currentChild,
+                ],
+              );
+            },
+            child: Text(
+              isPaused ? _strings.workoutPaused : _strings.workoutActive,
+              key: ValueKey(isPaused),
+              style: theme.textTheme.bodySmall?.copyWith(color: color),
+            ),
           ),
         ),
       ],
@@ -108,20 +239,42 @@ class ActiveWorkoutPage extends StatelessWidget {
   Widget _buildPauseButton(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return IconButton(
-      onPressed: _handlePause,
-      style: IconButton.styleFrom(
-        backgroundColor: colorScheme.onSurface.withValues(alpha: 0.08),
-        foregroundColor: colorScheme.primary,
+    final bool isPaused = controller.isPaused;
+
+    return ScaleTapAnimation(
+      pressedScale: 0.92,
+      child: IconButton(
+        onPressed: _handlePause,
+        style: IconButton.styleFrom(
+          backgroundColor: colorScheme.onSurface.withValues(alpha: 0.08),
+          foregroundColor: colorScheme.primary,
+        ),
+        icon: AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.normal,
+          transitionBuilder: (child, animation) {
+            return FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(scale: animation, child: child),
+            );
+          },
+          child: Icon(
+            isPaused ? Icons.play_arrow : Icons.pause,
+            key: ValueKey(isPaused),
+          ),
+        ),
       ),
-      icon: Icon(controller.isPaused ? Icons.play_arrow : Icons.pause),
     );
   }
 
   Widget _buildFinishButton(BuildContext context) {
-    return ElevatedButton(
-      onPressed: () => _handleFinish(context),
-      child: Text(_strings.finishWorkout),
+    return ScaleTapAnimation(
+      pressedScale: 0.96,
+      child: ElevatedButton(
+        onPressed: () => _handleFinish(context),
+        child: Text(_strings.finishWorkout),
+      ),
     );
   }
 
@@ -131,18 +284,39 @@ class ActiveWorkoutPage extends StatelessWidget {
       builder: (context, child) {
         final theme = Theme.of(context);
 
+        final int currentIndex = controller.currentExerciseIndex + 1;
+
+        final int totalExercises = controller.session.exerciseCount;
+
         return Row(
           children: [
             Expanded(
-              child: Text(
-                '${_strings.movementCount} '
-                '${controller.currentExerciseIndex + 1} / '
-                '${controller.session.exerciseCount}',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+              child: AnimatedSwitcher(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : AppAnimationDuration.normal,
+                switchInCurve: AppAnimationCurve.entrance,
+                switchOutCurve: AppAnimationCurve.exit,
+                layoutBuilder: (currentChild, previousChildren) {
+                  return Stack(
+                    alignment: Alignment.centerLeft,
+                    children: [
+                      ...previousChildren,
+                      if (currentChild != null) currentChild,
+                    ],
+                  );
+                },
+                child: Text(
+                  '${_strings.movementCount} '
+                  '$currentIndex / $totalExercises',
+                  key: ValueKey('$currentIndex/$totalExercises'),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
+
             _buildNavigationButton(
               context: context,
               icon: Icons.chevron_left,
@@ -150,7 +324,9 @@ class ActiveWorkoutPage extends StatelessWidget {
                   ? controller.previousExercise
                   : null,
             ),
+
             const SizedBox(width: 8),
+
             _buildNavigationButton(
               context: context,
               icon: Icons.chevron_right,
@@ -169,14 +345,20 @@ class ActiveWorkoutPage extends StatelessWidget {
   }) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return IconButton(
-      onPressed: onPressed,
-      style: IconButton.styleFrom(
-        backgroundColor: colorScheme.onSurface.withValues(alpha: 0.08),
-        foregroundColor: colorScheme.primary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    return ScaleTapAnimation(
+      enabled: onPressed != null,
+      pressedScale: 0.92,
+      child: IconButton(
+        onPressed: onPressed,
+        style: IconButton.styleFrom(
+          backgroundColor: colorScheme.onSurface.withValues(alpha: 0.08),
+          foregroundColor: colorScheme.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+        icon: Icon(icon),
       ),
-      icon: Icon(icon),
     );
   }
 
@@ -212,11 +394,7 @@ class ActiveWorkoutPage extends StatelessWidget {
     }
 
     final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (context) {
-          return WorkoutSummaryPage(session: session);
-        },
-      ),
+      AppPageTransition<bool>(page: WorkoutSummaryPage(session: session)),
     );
 
     if (saved == true && context.mounted) {

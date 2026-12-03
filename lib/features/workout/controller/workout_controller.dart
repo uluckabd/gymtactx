@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../model/workout_session.dart';
 import '../model/workout_exercise.dart';
 import '../model/workout_set.dart';
+import '../model/workout_personal_record.dart';
 
 class WorkoutController extends ChangeNotifier {
   WorkoutController({required this.session, this.workoutHistory = const []});
@@ -20,6 +21,24 @@ class WorkoutController extends ChangeNotifier {
 
   int _currentExerciseIndex = 0;
   int _remainingRestSeconds = 0;
+
+  // Kişisel rekorlar
+  final List<WorkoutPersonalRecord> _personalRecords = [];
+
+  final Map<String, double> _celebratedRecords = {};
+
+  WorkoutPersonalRecord? _pendingPersonalRecord;
+
+  List<WorkoutPersonalRecord> get personalRecords =>
+      List.unmodifiable(_personalRecords);
+
+  WorkoutPersonalRecord? get pendingPersonalRecord => _pendingPersonalRecord;
+
+  WorkoutPersonalRecord? consumePersonalRecord() {
+    final record = _pendingPersonalRecord;
+    _pendingPersonalRecord = null;
+    return record;
+  }
 
   // Getters
 
@@ -219,8 +238,13 @@ class WorkoutController extends ChangeNotifier {
       return;
     }
 
+    final wasCompleted = set.isCompleted;
     set.weight = weight;
     set.isCompleted = false;
+
+    if (wasCompleted) {
+      _refreshPersonalRecords();
+    }
 
     notifyListeners();
   }
@@ -234,8 +258,13 @@ class WorkoutController extends ChangeNotifier {
       return;
     }
 
+    final wasCompleted = set.isCompleted;
     set.repetitions = repetitions;
     set.isCompleted = false;
+
+    if (wasCompleted) {
+      _refreshPersonalRecords();
+    }
 
     notifyListeners();
   }
@@ -249,8 +278,13 @@ class WorkoutController extends ChangeNotifier {
       return;
     }
 
+    final wasCompleted = set.isCompleted;
     set.durationSeconds = seconds;
     set.isCompleted = false;
+
+    if (wasCompleted) {
+      _refreshPersonalRecords();
+    }
 
     notifyListeners();
   }
@@ -267,8 +301,13 @@ class WorkoutController extends ChangeNotifier {
       return;
     }
 
+    final wasCompleted = set.isCompleted;
     set.distanceKm = distance;
     set.isCompleted = false;
+
+    if (wasCompleted) {
+      _refreshPersonalRecords();
+    }
 
     notifyListeners();
   }
@@ -285,6 +324,7 @@ class WorkoutController extends ChangeNotifier {
 
     if (set.isCompleted) {
       set.isCompleted = false;
+      _refreshPersonalRecords();
       skipRest();
 
       return true;
@@ -295,8 +335,14 @@ class WorkoutController extends ChangeNotifier {
     }
 
     set.isCompleted = true;
+    _checkPersonalRecord(exercise, set);
+    _refreshPersonalRecords();
 
-    startRest(exercise.restSeconds);
+    if (exercise.restSeconds >= 0) {
+      startRest(exercise.restSeconds);
+    } else {
+      notifyListeners();
+    }
 
     return true;
   }
@@ -388,6 +434,8 @@ class WorkoutController extends ChangeNotifier {
       return false;
     }
 
+    _refreshPersonalRecords();
+    _pendingPersonalRecord = null;
     _stopTimers();
 
     session.finishedAt = DateTime.now();
@@ -405,6 +453,9 @@ class WorkoutController extends ChangeNotifier {
       return;
     }
 
+    _personalRecords.clear();
+    _celebratedRecords.clear();
+    _pendingPersonalRecord = null;
     _stopTimers();
 
     session.status = WorkoutSessionStatus.cancelled;
@@ -413,6 +464,151 @@ class WorkoutController extends ChangeNotifier {
   }
 
   // Private methods
+  bool _isWeightRecordExercise(WorkoutExercise exercise) {
+    return exercise.recommendedDurationSeconds <= 0 &&
+        exercise.recommendedDistanceKm <= 0;
+  }
+
+  bool _isWeightRecordSet(WorkoutSet set) {
+    return set.isCompleted &&
+        set.weight.isFinite &&
+        set.weight > 0 &&
+        set.repetitions > 0 &&
+        set.durationSeconds == 0 &&
+        set.distanceKm == 0;
+  }
+
+  double? _getHistoricalMaximumWeight(WorkoutExercise exercise) {
+    double? maximum;
+
+    for (final previousSession in workoutHistory) {
+      if (identical(previousSession, session) ||
+          previousSession.status != WorkoutSessionStatus.completed) {
+        continue;
+      }
+
+      for (final previousExercise in previousSession.exercises) {
+        if (previousExercise.exercise.name != exercise.exercise.name ||
+            !_isWeightRecordExercise(previousExercise)) {
+          continue;
+        }
+
+        for (final set in previousExercise.sets) {
+          if (!_isWeightRecordSet(set)) {
+            continue;
+          }
+
+          if (maximum == null || set.weight > maximum) {
+            maximum = set.weight;
+          }
+        }
+      }
+    }
+
+    return maximum;
+  }
+
+  void _checkPersonalRecord(WorkoutExercise exercise, WorkoutSet completedSet) {
+    if (!_isWeightRecordExercise(exercise) ||
+        !_isWeightRecordSet(completedSet)) {
+      return;
+    }
+
+    final name = exercise.exercise.name;
+    final historicalMaximum = _getHistoricalMaximumWeight(exercise);
+
+    // İlk kayıt yalnızca sonraki antrenmanlar için referans oluşturur.
+    if (historicalMaximum == null) {
+      return;
+    }
+
+    final celebratedMaximum = _celebratedRecords[name];
+    final previousMaximum =
+        celebratedMaximum != null && celebratedMaximum > historicalMaximum
+        ? celebratedMaximum
+        : historicalMaximum;
+
+    if (completedSet.weight <= previousMaximum) {
+      return;
+    }
+
+    final record = WorkoutPersonalRecord(
+      exerciseName: name,
+      previousWeight: previousMaximum,
+      currentWeight: completedSet.weight,
+      repetitions: completedSet.repetitions,
+      recordDate: DateTime.now(),
+    );
+
+    _celebratedRecords[name] = completedSet.weight;
+    _pendingPersonalRecord = record;
+  }
+
+  void _refreshPersonalRecords() {
+    final previousRecords = {
+      for (final record in _personalRecords) record.exerciseName: record,
+    };
+    final records = <String, WorkoutPersonalRecord>{};
+
+    for (final exercise in session.exercises) {
+      if (!_isWeightRecordExercise(exercise)) {
+        continue;
+      }
+
+      final previousWeight = _getHistoricalMaximumWeight(exercise);
+
+      if (previousWeight == null) {
+        continue;
+      }
+
+      final name = exercise.exercise.name;
+
+      for (final set in exercise.sets) {
+        if (!_isWeightRecordSet(set) || set.weight <= previousWeight) {
+          continue;
+        }
+
+        final existing = records[name];
+        if (existing != null &&
+            (existing.currentWeight > set.weight ||
+                (existing.currentWeight == set.weight &&
+                    existing.repetitions >= set.repetitions))) {
+          continue;
+        }
+
+        final oldRecord = previousRecords[name];
+        final pending = _pendingPersonalRecord;
+        final date = oldRecord != null && oldRecord.currentWeight == set.weight
+            ? oldRecord.recordDate
+            : pending != null &&
+                  pending.exerciseName == name &&
+                  pending.currentWeight == set.weight
+            ? pending.recordDate
+            : DateTime.now();
+
+        records[name] = WorkoutPersonalRecord(
+          exerciseName: name,
+          previousWeight: previousWeight,
+          currentWeight: set.weight,
+          repetitions: set.repetitions,
+          recordDate: date,
+        );
+      }
+    }
+
+    _personalRecords
+      ..clear()
+      ..addAll(records.values);
+
+    final pending = _pendingPersonalRecord;
+    if (pending != null) {
+      final validRecord = records[pending.exerciseName];
+      if (validRecord == null ||
+          validRecord.currentWeight < pending.currentWeight) {
+        _pendingPersonalRecord = null;
+      }
+    }
+  }
 
   WorkoutSet? _getSet(int index) {
     final exercise = currentExercise;

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../model/workout_session.dart';
@@ -120,6 +123,8 @@ class WorkoutOverviewCard extends StatelessWidget {
   Widget _buildWorkoutVisual(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return Container(
       width: 90,
       height: 90,
@@ -127,8 +132,18 @@ class WorkoutOverviewCard extends StatelessWidget {
         shape: BoxShape.circle,
         color: colorScheme.primary.withValues(alpha: 0.07),
       ),
-      child: Transform.rotate(
-        angle: -0.45,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.0, end: 1.0),
+        duration: animationsDisabled
+            ? Duration.zero
+            : AppAnimationDuration.achievement,
+        curve: AppAnimationCurve.entrance,
+        builder: (context, value, child) {
+          return Transform.rotate(
+            angle: -0.45 * value,
+            child: Transform.scale(scale: 0.65 + (0.35 * value), child: child),
+          );
+        },
         child: Icon(Icons.fitness_center, size: 64, color: colorScheme.primary),
       ),
     );
@@ -138,24 +153,33 @@ class WorkoutOverviewCard extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: _WorkoutStatistic(
-            icon: Icons.fitness_center,
-            value: '${session.exerciseCount}',
-            title: _strings.movementCount,
+          child: FadeSlideAnimation(
+            child: _WorkoutStatistic(
+              icon: Icons.fitness_center,
+              value: session.exerciseCount,
+              title: _strings.movementCount,
+            ),
           ),
         ),
         Expanded(
-          child: _WorkoutStatistic(
-            icon: Icons.layers_outlined,
-            value: '${session.totalSetCount}',
-            title: _strings.set,
+          child: FadeSlideAnimation(
+            delay: AppAnimationDuration.staggerInterval,
+            child: _WorkoutStatistic(
+              icon: Icons.layers_outlined,
+              value: session.totalSetCount,
+              title: _strings.set,
+            ),
           ),
         ),
         Expanded(
-          child: _WorkoutStatistic(
-            icon: Icons.access_time,
-            value: '${session.estimatedMinutes} ${_strings.minute}',
-            title: _strings.estimatedDuration,
+          child: FadeSlideAnimation(
+            delay: AppAnimationDuration.staggerInterval * 2,
+            child: _WorkoutStatistic(
+              icon: Icons.access_time,
+              value: session.estimatedMinutes,
+              suffix: ' ${_strings.minute}',
+              title: _strings.estimatedDuration,
+            ),
           ),
         ),
       ],
@@ -163,13 +187,16 @@ class WorkoutOverviewCard extends StatelessWidget {
   }
 
   Widget _buildStartButton() {
-    return SizedBox(
-      height: 48,
-      child: ElevatedButton.icon(
-        onPressed: onStartPressed,
-        icon: const Icon(Icons.play_circle_outline),
-        label: Text(
-          session.isOngoing ? _strings.resumeWorkout : _strings.startWorkout,
+    return ScaleTapAnimation(
+      pressedScale: 0.96,
+      child: SizedBox(
+        height: 48,
+        child: ElevatedButton.icon(
+          onPressed: onStartPressed,
+          icon: const Icon(Icons.play_circle_outline),
+          label: Text(
+            session.isOngoing ? _strings.resumeWorkout : _strings.startWorkout,
+          ),
         ),
       ),
     );
@@ -181,11 +208,13 @@ class _WorkoutStatistic extends StatelessWidget {
     required this.icon,
     required this.value,
     required this.title,
+    this.suffix = '',
   });
 
   final IconData icon;
-  final String value;
+  final int? value;
   final String title;
+  final String suffix;
 
   @override
   Widget build(BuildContext context) {
@@ -195,12 +224,7 @@ class _WorkoutStatistic extends StatelessWidget {
       children: [
         Icon(icon, color: theme.colorScheme.primary, size: 24),
         const SizedBox(height: 8),
-        Text(
-          value,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        _buildAnimatedValue(context),
         const SizedBox(height: 4),
         Text(
           title,
@@ -208,6 +232,44 @@ class _WorkoutStatistic extends StatelessWidget {
           style: theme.textTheme.bodySmall,
         ),
       ],
+    );
+  }
+
+  Widget _buildAnimatedValue(BuildContext context) {
+    final theme = Theme.of(context);
+    final number = value;
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    if (number == null) {
+      return Text(
+        '-',
+        style: theme.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.bold,
+        ),
+      );
+    }
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(
+        begin: animationsDisabled ? number.toDouble() : 0,
+        end: number.toDouble(),
+      ),
+      duration: animationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.progress,
+      curve: AppAnimationCurve.entrance,
+      builder: (context, animatedValue, child) {
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            '${animatedValue.round()}$suffix',
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        );
+      },
     );
   }
 }

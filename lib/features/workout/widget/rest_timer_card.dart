@@ -1,107 +1,329 @@
 import 'package:flutter/material.dart';
 
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/scale_tap_animation.dart';
 import '../../../product/language/app_strings.dart';
 import '../controller/workout_controller.dart';
 
-class RestTimerCard extends StatelessWidget {
+class RestTimerCard extends StatefulWidget {
   const RestTimerCard({super.key, required this.controller});
 
   final WorkoutController controller;
 
+  @override
+  State<RestTimerCard> createState() => _RestTimerCardState();
+}
+
+class _RestTimerCardState extends State<RestTimerCard> {
   final _strings = const AppStrings();
+
+  final double _padding = 16;
+  final double _ringSize = 112;
+
+  final int _warningSeconds = 10;
+
+  int _totalRestSeconds = 0;
+  int _remainingSeconds = 0;
+
+  bool _isResting = false;
+
+  WorkoutController get _controller => widget.controller;
+
+  bool get _isWarning => _remainingSeconds <= _warningSeconds;
+
+  double get _progress {
+    if (_totalRestSeconds <= 0) {
+      return 0;
+    }
+
+    return (_remainingSeconds / _totalRestSeconds).clamp(0.0, 1.0).toDouble();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    _synchronizeTimer();
+    _controller.addListener(_handleControllerChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant RestTimerCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_handleControllerChanged);
+
+      _isResting = false;
+      _totalRestSeconds = 0;
+
+      _synchronizeTimer();
+
+      _controller.addListener(_handleControllerChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_handleControllerChanged);
+
+    super.dispose();
+  }
+
+  void _handleControllerChanged() {
+    final bool isResting = _controller.isResting;
+
+    final int remaining = _controller.remainingRestSeconds;
+
+    if (_isResting == isResting && _remainingSeconds == remaining) {
+      return;
+    }
+
+    setState(_synchronizeTimer);
+  }
+
+  void _synchronizeTimer() {
+    final bool isResting = _controller.isResting;
+
+    final int remaining = _controller.remainingRestSeconds;
+
+    if (isResting) {
+      if (!_isResting || remaining > _totalRestSeconds) {
+        _totalRestSeconds = remaining;
+      }
+    } else {
+      _totalRestSeconds = 0;
+    }
+
+    _isResting = isResting;
+    _remainingSeconds = remaining;
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, child) {
-        if (!controller.isResting) {
-          return const SizedBox.shrink();
-        }
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
-        return Padding(
-          padding: const EdgeInsets.only(top: 16),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: _buildDecoration(context),
-            child: Column(
-              children: [
-                _buildHeader(context),
-                const SizedBox(height: 16),
-                _buildActions(),
-              ],
-            ),
-          ),
-        );
-      },
+    return AnimatedSize(
+      duration: animationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.normal,
+      curve: AppAnimationCurve.smooth,
+      alignment: Alignment.topCenter,
+      child: AnimatedSwitcher(
+        duration: animationsDisabled
+            ? Duration.zero
+            : AppAnimationDuration.normal,
+        switchInCurve: AppAnimationCurve.entrance,
+        switchOutCurve: AppAnimationCurve.exit,
+        layoutBuilder: (currentChild, previousChildren) {
+          return Stack(
+            alignment: Alignment.topCenter,
+            children: [
+              ...previousChildren.map((child) => IgnorePointer(child: child)),
+              if (currentChild != null) currentChild,
+            ],
+          );
+        },
+        child: _isResting
+            ? _buildTimerCard(context)
+            : const SizedBox.shrink(key: ValueKey('hidden')),
+      ),
     );
   }
 
-  BoxDecoration _buildDecoration(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+  // Dinlenme kartı
 
-    return BoxDecoration(
-      color: colorScheme.primary.withValues(alpha: 0.07),
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: colorScheme.primary.withValues(alpha: 0.65)),
+  Widget _buildTimerCard(BuildContext context) {
+    final Color color = _getTimerColor(context);
+
+    return Padding(
+      key: const ValueKey('resting'),
+      padding: const EdgeInsets.only(top: 16),
+      child: AnimatedContainer(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : AppAnimationDuration.normal,
+        curve: AppAnimationCurve.smooth,
+        padding: EdgeInsets.all(_padding),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withValues(alpha: 0.65)),
+        ),
+        child: Column(
+          children: [
+            _buildHeader(context),
+            const SizedBox(height: 20),
+            _buildCountdownRing(context),
+            const SizedBox(height: 20),
+            _buildActions(),
+          ],
+        ),
+      ),
     );
+  }
+
+  Color _getTimerColor(BuildContext context) {
+    return _isWarning ? Colors.orange : Theme.of(context).colorScheme.primary;
   }
 
   Widget _buildHeader(BuildContext context) {
     final theme = Theme.of(context);
+    final color = _getTimerColor(context);
 
     return Row(
       children: [
-        Icon(Icons.timer_outlined, color: theme.colorScheme.primary, size: 26),
+        Icon(Icons.timer_outlined, color: color, size: 26),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             _strings.restTimer,
             style: theme.textTheme.titleSmall?.copyWith(
-              color: theme.colorScheme.primary,
+              color: color,
+              fontWeight: FontWeight.bold,
             ),
-          ),
-        ),
-        Text(
-          _formattedRestTime,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.bold,
           ),
         ),
       ],
     );
   }
 
+  // Dairesel geri sayım
+
+  Widget _buildCountdownRing(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = _getTimerColor(context);
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    return SizedBox(
+      width: _ringSize,
+      height: _ringSize,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          SizedBox.expand(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: _progress, end: _progress),
+              duration: animationsDisabled
+                  ? Duration.zero
+                  : AppAnimationDuration.slow,
+              curve: AppAnimationCurve.linear,
+              builder: (context, progress, child) {
+                return CircularProgressIndicator(
+                  value: progress,
+                  strokeWidth: 7,
+                  strokeCap: StrokeCap.round,
+                  backgroundColor: theme.colorScheme.onSurface.withValues(
+                    alpha: 0.10,
+                  ),
+                  color: color,
+                );
+              },
+            ),
+          ),
+          _buildAnimatedTime(context),
+        ],
+      ),
+    );
+  }
+
+  // Kronometre rakam animasyonu
+
+  Widget _buildAnimatedTime(BuildContext context) {
+    final theme = Theme.of(context);
+
+    final style = theme.textTheme.headlineSmall?.copyWith(
+      color: _getTimerColor(context),
+      fontWeight: FontWeight.bold,
+    );
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    final String time = _formattedRestTime;
+
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: List.generate(time.length, (index) {
+          final String character = time[index];
+
+          return AnimatedSwitcher(
+            duration: animationsDisabled
+                ? Duration.zero
+                : AppAnimationDuration.counter,
+            switchInCurve: AppAnimationCurve.entrance,
+            switchOutCurve: AppAnimationCurve.exit,
+            transitionBuilder: (child, animation) {
+              return ClipRect(
+                child: FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 0.4),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                ),
+              );
+            },
+            child: Text(character, key: ValueKey(character), style: style),
+          );
+        }),
+      ),
+    );
+  }
+
+  // Dinlenme kontrol butonları
+
   Widget _buildActions() {
     return Row(
       children: [
-        OutlinedButton(
-          onPressed: () {
-            controller.adjustRestTime(-15);
-          },
-          child: Text(_strings.reduceRestTime),
+        Expanded(
+          child: ScaleTapAnimation(
+            pressedScale: 0.94,
+            child: OutlinedButton(
+              onPressed: () {
+                _controller.adjustRestTime(-15);
+              },
+              child: Text(_strings.reduceRestTime),
+            ),
+          ),
         ),
         const SizedBox(width: 8),
-        OutlinedButton(
-          onPressed: () {
-            controller.adjustRestTime(15);
-          },
-          child: Text(_strings.increaseRestTime),
+        Expanded(
+          child: ScaleTapAnimation(
+            pressedScale: 0.94,
+            child: OutlinedButton(
+              onPressed: () {
+                _controller.adjustRestTime(15);
+              },
+              child: Text(_strings.increaseRestTime),
+            ),
+          ),
         ),
-        const Spacer(),
-        ElevatedButton(
-          onPressed: controller.skipRest,
-          child: Text(_strings.skip),
+        const SizedBox(width: 8),
+        Expanded(
+          child: ScaleTapAnimation(
+            pressedScale: 0.96,
+            child: ElevatedButton(
+              onPressed: _controller.skipRest,
+              child: Text(_strings.skip),
+            ),
+          ),
         ),
       ],
     );
   }
 
   String get _formattedRestTime {
-    final remaining = controller.remainingRestSeconds;
+    final int remaining = _remainingSeconds < 0 ? 0 : _remainingSeconds;
 
-    final minutes = remaining ~/ 60;
-    final seconds = remaining % 60;
+    final int minutes = remaining ~/ 60;
+    final int seconds = remaining % 60;
 
     return '${minutes.toString().padLeft(2, '0')}:'
         '${seconds.toString().padLeft(2, '0')}';

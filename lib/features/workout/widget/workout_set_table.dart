@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../controller/workout_controller.dart';
@@ -28,9 +32,21 @@ class WorkoutSetTable extends StatelessWidget {
       children: [
         _buildTableHeader(context),
         const SizedBox(height: 8),
-        ...List.generate(
-          workoutExercise.setCount,
-          (index) => _buildSetRow(index),
+        ListView.builder(
+          shrinkWrap: true,
+          primary: false,
+          padding: EdgeInsets.zero,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: workoutExercise.setCount,
+          itemBuilder: (context, index) {
+            final int delayIndex = index > 4 ? 4 : index;
+
+            return FadeSlideAnimation(
+              key: ObjectKey(workoutExercise.sets[index]),
+              delay: AppAnimationDuration.staggerInterval * delayIndex,
+              child: _buildSetRow(index),
+            );
+          },
         ),
       ],
     );
@@ -140,7 +156,11 @@ class _WorkoutSetRowState extends State<_WorkoutSetRow> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Container(
+    return AnimatedContainer(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppAnimationDuration.normal,
+      curve: AppAnimationCurve.entrance,
       margin: const EdgeInsets.only(bottom: 6),
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
       decoration: BoxDecoration(
@@ -236,27 +256,60 @@ class _WorkoutSetRowState extends State<_WorkoutSetRow> {
   Widget _buildCompleteButton(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
+    final bool isCompleted = _set.isCompleted;
+    final bool isPaused = widget.controller.isPaused;
+
+    final Duration duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppAnimationDuration.normal;
+
     return Expanded(
       flex: 2,
       child: Padding(
         padding: const EdgeInsets.only(left: 4),
-        child: IconButton(
-          onPressed: widget.controller.isPaused ? null : _handleCompletion,
-          tooltip: _set.isCompleted ? _strings.undoSet : _strings.completeSet,
-          style: IconButton.styleFrom(
-            backgroundColor: _set.isCompleted
-                ? colorScheme.primary
-                : colorScheme.onSurface.withValues(alpha: 0.10),
-            foregroundColor: _set.isCompleted
-                ? colorScheme.onPrimary
-                : colorScheme.onSurfaceVariant,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+        child: ScaleTapAnimation(
+          enabled: !isPaused,
+          pressedScale: 0.88,
+          child: IconButton(
+            onPressed: isPaused ? null : _handleCompletion,
+            tooltip: isCompleted ? _strings.undoSet : _strings.completeSet,
+            style: IconButton.styleFrom(
+              backgroundColor: isCompleted
+                  ? colorScheme.primary
+                  : colorScheme.onSurface.withValues(alpha: 0.10),
+              foregroundColor: isCompleted
+                  ? colorScheme.onPrimary
+                  : colorScheme.onSurfaceVariant,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              minimumSize: const Size(34, 38),
+              padding: EdgeInsets.zero,
+              animationDuration: duration,
             ),
-            minimumSize: const Size(34, 38),
-            padding: EdgeInsets.zero,
+            icon: AnimatedSwitcher(
+              duration: duration,
+              switchInCurve: AppAnimationCurve.entrance,
+              switchOutCurve: AppAnimationCurve.exit,
+              transitionBuilder: (child, animation) {
+                return FadeTransition(
+                  opacity: animation,
+                  child: ScaleTransition(
+                    scale: Tween<double>(
+                      begin: 0.60,
+                      end: 1.0,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                );
+              },
+              child: Icon(
+                isCompleted ? Icons.check_circle : Icons.check,
+                key: ValueKey(isCompleted),
+                size: 20,
+              ),
+            ),
           ),
-          icon: const Icon(Icons.check, size: 20),
         ),
       ),
     );
@@ -296,12 +349,21 @@ class _WorkoutSetRowState extends State<_WorkoutSetRow> {
       return;
     }
 
+    final bool wasCompleted = _set.isCompleted;
+
     FocusScope.of(context).unfocus();
 
     final success = widget.controller.toggleSetCompletion(widget.index);
 
     if (!success) {
       _showInvalidValueMessage();
+      return;
+    }
+
+    if (!wasCompleted) {
+      HapticFeedback.mediumImpact();
+    } else {
+      HapticFeedback.selectionClick();
     }
   }
 

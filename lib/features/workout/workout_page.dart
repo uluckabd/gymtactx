@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/app_page_transition.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../product/language/app_strings.dart';
 import '../program/model/exercise.dart';
@@ -114,8 +118,16 @@ class _WorkoutPageState extends State<WorkoutPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ..._buildWorkoutContent(),
+
             SizedBox(height: _sectionSpacing),
-            _buildLastWorkout(),
+
+            FadeSlideAnimation(
+              delay: const Duration(milliseconds: 400),
+              child: ScaleTapAnimation(
+                pressedScale: 0.97,
+                child: _buildLastWorkout(),
+              ),
+            ),
           ],
         ),
       ),
@@ -131,7 +143,11 @@ class _WorkoutPageState extends State<WorkoutPage> {
         return _buildRestDay();
 
       case WorkoutDayStatus.noProgram:
-        return [NoProgramCard(onFreeWorkoutPressed: _handleFreeWorkout)];
+        return [
+          FadeSlideAnimation(
+            child: NoProgramCard(onFreeWorkoutPressed: _handleFreeWorkout),
+          ),
+        ];
 
       case WorkoutDayStatus.ongoing:
         return _buildPlannedWorkout(
@@ -145,23 +161,40 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   List<Widget> _buildPlannedWorkout({Widget? header}) {
     return [
-      header ?? _buildOverviewCard(),
+      FadeSlideAnimation(
+        key: ValueKey(_dayStatus),
+        child: header ?? _buildOverviewCard(),
+      ),
+
       SizedBox(height: _sectionSpacing),
-      _buildSectionHeader(),
+
+      FadeSlideAnimation(
+        delay: const Duration(milliseconds: 100),
+        child: _buildSectionHeader(),
+      ),
+
       SizedBox(height: _itemSpacing),
+
       _buildExerciseList(),
     ];
   }
 
   List<Widget> _buildRestDay() {
     return [
-      RestDayCard(
-        nextWorkoutTitle: 'Göğüs & Triceps',
-        nextWorkoutDate: 'Yarın',
-        onFreeWorkoutPressed: _handleFreeWorkout,
+      FadeSlideAnimation(
+        child: RestDayCard(
+          nextWorkoutTitle: 'Göğüs & Triceps',
+          nextWorkoutDate: 'Yarın',
+          onFreeWorkoutPressed: _handleFreeWorkout,
+        ),
       ),
+
       SizedBox(height: _sectionSpacing),
-      _buildRestDayRecommendations(),
+
+      FadeSlideAnimation(
+        delay: const Duration(milliseconds: 100),
+        child: _buildRestDayRecommendations(),
+      ),
     ];
   }
 
@@ -246,11 +279,20 @@ class _WorkoutPageState extends State<WorkoutPage> {
       itemBuilder: (context, index) {
         final workoutExercise = _session.exercises[index];
 
-        return WorkoutExerciseCard(
-          workoutExercise: workoutExercise,
-          onTap: () {
-            _handleExerciseDetail(workoutExercise);
-          },
+        final int delayIndex = index > 4 ? 4 : index;
+
+        return FadeSlideAnimation(
+          key: ObjectKey(workoutExercise),
+          delay: AppAnimationDuration.staggerInterval * (delayIndex + 2),
+          child: ScaleTapAnimation(
+            pressedScale: 0.97,
+            child: WorkoutExerciseCard(
+              workoutExercise: workoutExercise,
+              onTap: () {
+                _handleExerciseDetail(workoutExercise);
+              },
+            ),
+          ),
         );
       },
     );
@@ -281,11 +323,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
     }
 
     final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (context) {
-          return ActiveWorkoutPage(controller: _controller);
-        },
-      ),
+      AppPageTransition<bool>(page: ActiveWorkoutPage(controller: _controller)),
     );
 
     if (saved != true || !mounted) {
@@ -322,11 +360,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
     }
 
     final session = await Navigator.of(context).push<WorkoutSession>(
-      MaterialPageRoute<WorkoutSession>(
-        builder: (context) {
-          return const FreeWorkoutPage();
-        },
-      ),
+      AppPageTransition<WorkoutSession>(page: const FreeWorkoutPage()),
     );
 
     if (session == null || !mounted || _session.isOngoing) {
@@ -349,12 +383,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   void _handleHistory() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) {
-          return WorkoutHistoryPage(
-            workouts: List.unmodifiable(_workoutHistory),
-          );
-        },
+      AppPageTransition<void>(
+        page: WorkoutHistoryPage(workouts: List.unmodifiable(_workoutHistory)),
       ),
     );
   }

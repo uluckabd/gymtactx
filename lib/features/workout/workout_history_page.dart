@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../product/animation/app_animation_duration.dart';
+import '../../product/animation/app_animation_curve.dart';
+import '../../product/animation/app_page_transition.dart';
+import '../../product/animation/fade_slide_animation.dart';
+import '../../product/animation/scale_tap_animation.dart';
 import '../../product/language/app_strings.dart';
 import 'model/workout_history_filter.dart';
 import 'model/workout_session.dart';
@@ -48,9 +53,12 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildStatistics(),
+            FadeSlideAnimation(child: _buildStatistics()),
             SizedBox(height: _spacing),
-            _buildFilters(),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval,
+              child: _buildFilters(),
+            ),
             SizedBox(height: _spacing),
             Expanded(child: _buildHistoryList()),
           ],
@@ -103,20 +111,35 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
     required WorkoutHistoryFilter filter,
     required WorkoutHistoryFilter selectedFilter,
   }) {
-    return ChoiceChip(
-      label: Center(child: Text(title)),
-      selected: selectedFilter == filter,
-      showCheckmark: false,
-      selectedColor: Theme.of(context).colorScheme.primary,
-      labelStyle: TextStyle(
-        color: selectedFilter == filter
-            ? Theme.of(context).colorScheme.onPrimary
-            : Theme.of(context).colorScheme.onSurface,
+    final selected = selectedFilter == filter;
+    final theme = Theme.of(context);
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppAnimationDuration.navigation;
+
+    return ScaleTapAnimation(
+      pressedScale: 0.96,
+      child: ChoiceChip(
+        label: Center(
+          child: AnimatedDefaultTextStyle(
+            duration: duration,
+            curve: AppAnimationCurve.entrance,
+            style: (theme.textTheme.labelLarge ?? const TextStyle()).copyWith(
+              color: selected
+                  ? theme.colorScheme.onPrimary
+                  : theme.colorScheme.onSurface,
+            ),
+            child: Text(title),
+          ),
+        ),
+        selected: selected,
+        showCheckmark: false,
+        selectedColor: theme.colorScheme.primary,
+        shape: const StadiumBorder(),
+        onSelected: (_) {
+          _filter.value = filter;
+        },
       ),
-      shape: const StadiumBorder(),
-      onSelected: (_) {
-        _filter.value = filter;
-      },
     );
   }
 
@@ -127,29 +150,38 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
         final workouts = _getFilteredWorkouts(filter);
 
         if (workouts.isEmpty) {
-          return _buildEmptyState();
+          return FadeSlideAnimation(
+            key: ValueKey(filter),
+            child: _buildEmptyState(),
+          );
         }
 
         return ListView.builder(
+          key: ValueKey(filter),
           itemCount: workouts.length,
           itemBuilder: (context, index) {
             final workout = workouts[index];
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (_shouldShowMonth(workouts, index))
-                  _buildMonthHeader(workout),
+            final delayIndex = index > 4 ? 4 : index;
 
-                WorkoutHistoryCard(
-                  session: workout,
-                  onTap: () {
-                    _handleWorkoutDetail(workout);
-                  },
-                ),
-
-                SizedBox(height: _spacing),
-              ],
+            return FadeSlideAnimation(
+              key: ObjectKey(workout),
+              delay: AppAnimationDuration.staggerInterval * delayIndex,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_shouldShowMonth(workouts, index))
+                    _buildMonthHeader(workout),
+                  ScaleTapAnimation(
+                    pressedScale: 0.97,
+                    child: WorkoutHistoryCard(
+                      session: workout,
+                      onTap: () => _handleWorkoutDetail(workout),
+                    ),
+                  ),
+                  SizedBox(height: _spacing),
+                ],
+              ),
             );
           },
         );
@@ -241,10 +273,8 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
 
   void _handleWorkoutDetail(WorkoutSession workout) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) {
-          return WorkoutSummaryPage(session: workout, isHistoryView: true);
-        },
+      AppPageTransition<void>(
+        page: WorkoutSummaryPage(session: workout, isHistoryView: true),
       ),
     );
   }
@@ -287,21 +317,24 @@ class _HistoryStatisticsCard extends StatelessWidget {
               Expanded(
                 child: _HistoryStatistic(
                   icon: Icons.fitness_center,
-                  value: '${workouts.length}',
+                  value: workouts.length.toDouble(),
+                  valueFormatter: (value) => value.round().toString(),
                   title: _strings.totalWorkouts,
                 ),
               ),
               Expanded(
                 child: _HistoryStatistic(
                   icon: Icons.timer_outlined,
-                  value: _formattedDuration,
+                  value: _totalMinutes.toDouble(),
+                  valueFormatter: _formatDuration,
                   title: _strings.totalWorkoutDuration,
                 ),
               ),
               Expanded(
                 child: _HistoryStatistic(
                   icon: Icons.monitor_weight_outlined,
-                  value: _totalVolume.toStringAsFixed(0),
+                  value: _totalVolume,
+                  valueFormatter: (value) => value.toStringAsFixed(0),
                   title:
                       '${_strings.workoutVolume} '
                       '(${_strings.kilogram})',
@@ -318,11 +351,13 @@ class _HistoryStatisticsCard extends StatelessWidget {
     return workouts.fold(0.0, (total, workout) => total + workout.totalVolume);
   }
 
-  String get _formattedDuration {
-    final minutes = workouts.fold(
-      0,
-      (total, workout) => total + workout.elapsedDuration.inMinutes,
-    );
+  int get _totalMinutes => workouts.fold<int>(
+    0,
+    (total, workout) => total + workout.elapsedDuration.inMinutes,
+  );
+
+  String _formatDuration(double value) {
+    final minutes = value.round();
 
     if (minutes < 60) {
       return '$minutes ${_strings.minute}';
@@ -337,11 +372,13 @@ class _HistoryStatistic extends StatelessWidget {
   const _HistoryStatistic({
     required this.icon,
     required this.value,
+    required this.valueFormatter,
     required this.title,
   });
 
   final IconData icon;
-  final String value;
+  final double value;
+  final String Function(double) valueFormatter;
   final String title;
 
   @override
@@ -352,14 +389,26 @@ class _HistoryStatistic extends StatelessWidget {
       children: [
         Icon(icon, color: theme.colorScheme.primary, size: 24),
         const SizedBox(height: 8),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            value,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(
+            begin: MediaQuery.disableAnimationsOf(context) ? value : 0,
+            end: value,
           ),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.progress,
+          curve: AppAnimationCurve.entrance,
+          builder: (context, animatedValue, child) {
+            return FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                valueFormatter(animatedValue),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            );
+          },
         ),
         const SizedBox(height: 6),
         Text(
