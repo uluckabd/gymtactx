@@ -3,7 +3,7 @@ import 'package:gymtactx/product/animation/app_animation_curve.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../controller/workout_controller.dart';
-import 'dart:ui' show FontFeature;
+
 import '../../../product/animation/app_animation_duration.dart';
 
 class WorkoutProgressCard extends StatelessWidget {

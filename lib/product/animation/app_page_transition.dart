@@ -8,9 +8,8 @@ class AppPageTransition<T> extends PageRouteBuilder<T> {
     required Widget page,
     Duration duration = AppAnimationDuration.pageTransition,
     Offset beginOffset = const Offset(0.06, 0),
-    RouteSettings? settings,
+    super.settings,
   }) : super(
-         settings: settings,
          transitionDuration: duration,
          reverseTransitionDuration: AppAnimationDuration.normal,
          pageBuilder: (context, animation, secondaryAnimation) {
