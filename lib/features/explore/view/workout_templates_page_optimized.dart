@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/app_page_transition.dart';
+import '../../../product/animation/fade_slide_animation.dart';
+import '../../../product/animation/scale_tap_animation.dart';
 import '../../../product/language/app_strings.dart';
 import '../data/explore_mock_data.dart';
 import '../model/exercise_detail.dart';
@@ -32,6 +37,11 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
     );
   }
 
+  bool get _hasActiveFilters =>
+      _searchQuery.isNotEmpty ||
+      _selectedDifficulty != null ||
+      _selectedGoal != null;
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -45,31 +55,81 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
     return Scaffold(
       appBar: AppBar(title: Text(_strings.readyPrograms), centerTitle: true),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            _buildHeader(),
-            const SizedBox(height: 20),
-            _buildSearchField(),
-            const SizedBox(height: 16),
-            _buildFilters(),
-            const SizedBox(height: 24),
-            _buildResultsHeader(programs.length),
-            const SizedBox(height: 12),
-            if (programs.isEmpty)
-              _buildEmptyState()
-            else
-              ...programs.map(
-                (program) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _WorkoutTemplateListItem(
-                    program: program,
-                    onTap: () => _openProgram(program),
-                  ),
+        child: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FadeSlideAnimation(child: _buildHeader()),
+                    const SizedBox(height: 20),
+                    FadeSlideAnimation(
+                      delay: AppAnimationDuration.staggerInterval,
+                      child: _buildSearchField(),
+                    ),
+                    const SizedBox(height: 16),
+                    FadeSlideAnimation(
+                      delay: AppAnimationDuration.staggerInterval * 2,
+                      child: _buildFilters(),
+                    ),
+                    const SizedBox(height: 24),
+                    FadeSlideAnimation(
+                      delay: AppAnimationDuration.staggerInterval * 3,
+                      child: _buildResultsHeader(programs.length),
+                    ),
+                  ],
                 ),
               ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              sliver: programs.isEmpty
+                  ? SliverToBoxAdapter(
+                      child: FadeSlideAnimation(
+                        key: const ValueKey('empty_programs'),
+                        child: _buildEmptyState(),
+                      ),
+                    )
+                  : _buildProgramList(programs),
+            ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildProgramList(List<WorkoutTemplate> programs) {
+    final programIndices = {
+      for (int index = 0; index < programs.length; index++)
+        ValueKey(programs[index].id): index,
+    };
+
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
+          final program = programs[index];
+
+          return FadeSlideAnimation(
+            key: ValueKey(program.id),
+            delay:
+                AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: ScaleTapAnimation(
+                pressedScale: 0.97,
+                child: _WorkoutTemplateListItem(
+                  program: program,
+                  onTap: () => _openProgram(program),
+                ),
+              ),
+            ),
+          );
+        },
+        childCount: programs.length,
+        findChildIndexCallback: (key) => programIndices[key],
       ),
     );
   }
@@ -102,25 +162,33 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
       controller: _searchController,
       textInputAction: TextInputAction.search,
       onChanged: (value) {
+        if (_searchQuery == value) return;
         setState(() {
           _searchQuery = value;
         });
       },
+      onSubmitted: (_) => FocusScope.of(context).unfocus(),
       decoration: InputDecoration(
         hintText: _strings.programSearchHint,
         prefixIcon: const Icon(Icons.search_rounded),
-        suffixIcon: _searchQuery.isNotEmpty
-            ? IconButton(
-                onPressed: () {
-                  _searchController.clear();
-
-                  setState(() {
-                    _searchQuery = '';
-                  });
-                },
-                icon: const Icon(Icons.close_rounded),
-              )
-            : null,
+        suffixIcon: AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.fast,
+          child: _searchQuery.isNotEmpty
+              ? ScaleTapAnimation(
+                  key: const ValueKey('clear_search'),
+                  pressedScale: 0.90,
+                  child: IconButton(
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() => _searchQuery = '');
+                    },
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                )
+              : const SizedBox.shrink(key: ValueKey('empty_search')),
+        ),
       ),
     );
   }
@@ -149,9 +217,13 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
                   ),
                 ),
               ),
-              TextButton(
-                onPressed: _clearFilters,
-                child: Text(_strings.clearFilters),
+              ScaleTapAnimation(
+                enabled: _hasActiveFilters,
+                pressedScale: 0.94,
+                child: TextButton(
+                  onPressed: _hasActiveFilters ? _clearFilters : null,
+                  child: Text(_strings.clearFilters),
+                ),
               ),
             ],
           ),
@@ -167,6 +239,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
                   value: _selectedDifficulty,
                   titleBuilder: (difficulty) => difficulty.title,
                   onChanged: (value) {
+                    if (_selectedDifficulty == value) return;
                     setState(() {
                       _selectedDifficulty = value;
                     });
@@ -182,6 +255,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
                   value: _selectedGoal,
                   titleBuilder: (goal) => goal.title,
                   onChanged: (value) {
+                    if (_selectedGoal == value) return;
                     setState(() {
                       _selectedGoal = value;
                     });
@@ -208,10 +282,16 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
             ),
           ),
         ),
-        Text(
-          '$count ${_strings.programsFound}',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.counter,
+          child: Text(
+            '$count ${_strings.programsFound}',
+            key: ValueKey(count),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ],
@@ -225,16 +305,28 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
       padding: const EdgeInsets.all(32),
       child: Column(
         children: [
-          Icon(
-            Icons.search_off_rounded,
-            color: theme.colorScheme.primary,
-            size: 48,
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0.70, end: 1.0),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppAnimationDuration.slow,
+            curve: AppAnimationCurve.softBounce,
+            builder: (context, scale, child) =>
+                Transform.scale(scale: scale, child: child),
+            child: Icon(
+              Icons.search_off_rounded,
+              color: theme.colorScheme.primary,
+              size: 48,
+            ),
           ),
           const SizedBox(height: 12),
           Text(_strings.noProgramsFound, textAlign: TextAlign.center),
-          TextButton(
-            onPressed: _clearFilters,
-            child: Text(_strings.clearFilters),
+          ScaleTapAnimation(
+            pressedScale: 0.94,
+            child: TextButton(
+              onPressed: _clearFilters,
+              child: Text(_strings.clearFilters),
+            ),
           ),
         ],
       ),
@@ -252,9 +344,10 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
   }
 
   void _openProgram(WorkoutTemplate program) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => WorkoutTemplateDetailPage(program: program),
+    FocusScope.of(context).unfocus();
+    Navigator.of(context).push<void>(
+      AppPageTransition<void>(
+        page: WorkoutTemplateDetailPage(program: program),
       ),
     );
   }
@@ -293,11 +386,19 @@ class _ProgramFilter<T extends Enum> extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Container(
+        AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.normal,
+          curve: AppAnimationCurve.smooth,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: theme.colorScheme.outline),
+            border: Border.all(
+              color: value == null
+                  ? theme.colorScheme.outline
+                  : theme.colorScheme.primary,
+            ),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<int>(

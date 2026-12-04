@@ -11,9 +11,9 @@ import 'model/user_profile.dart';
 import 'widget/profile_information_card.dart';
 import 'widget/profile_navigation_card.dart';
 import '../program/program_page.dart';
-import '../progress/progress_page.dart';
+import '../progress/progress_page_optimized.dart';
 import '../calendar/calendar_page.dart';
-import '../achievements/achievements_page.dart';
+import '../achievements/achievements_page_optimized.dart';
 import '../nutrition/nutrition_page.dart';
 import '../gym/my_gym_page.dart';
 import '../settings/settings_page.dart';
@@ -170,10 +170,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }) {
     return FadeSlideAnimation(
       delay: AppAnimationDuration.staggerInterval * index,
-      child: ScaleTapAnimation(
-        pressedScale: 0.97,
-        child: child,
-      ),
+      child: ScaleTapAnimation(pressedScale: 0.97, child: child),
     );
   }
 
@@ -304,9 +301,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _navigateTo(Widget page) {
-    Navigator.of(context).push<void>(
-      AppPageTransition<void>(page: page),
-    );
+    Navigator.of(context).push<void>(AppPageTransition<void>(page: page));
   }
 
   // Geçici başarı verileri

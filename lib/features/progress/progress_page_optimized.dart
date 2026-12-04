@@ -24,7 +24,7 @@ class _ProgressPageState extends State<ProgressPage>
     with SingleTickerProviderStateMixin {
   final _strings = const AppStrings();
 
-  final List<BodyMeasurement> _measurements = [];
+  final Map<MeasurementType, List<BodyMeasurement>> _measurementsByType = {};
 
   late final TabController _tabController;
 
@@ -104,17 +104,7 @@ class _ProgressPageState extends State<ProgressPage>
   }
 
   List<BodyMeasurement> _getMeasurements(MeasurementType type) {
-    final List<BodyMeasurement> measurements = _measurements.where((
-      measurement,
-    ) {
-      return measurement.type == type;
-    }).toList();
-
-    measurements.sort((first, second) {
-      return first.date.compareTo(second.date);
-    });
-
-    return measurements;
+    return _measurementsByType[type] ?? const <BodyMeasurement>[];
   }
 
   Future<void> _handleAddMeasurement() async {
@@ -148,13 +138,18 @@ class _ProgressPageState extends State<ProgressPage>
   }
 
   void _saveMeasurement(BodyMeasurement measurement) {
-    setState(() {
-      _measurements.removeWhere((item) {
-        return item.type == measurement.type &&
-            DateUtils.isSameDay(item.date, measurement.date);
-      });
+    final measurements = List<BodyMeasurement>.of(
+      _getMeasurements(measurement.type),
+    );
+    measurements.removeWhere(
+      (item) => DateUtils.isSameDay(item.date, measurement.date),
+    );
+    measurements.add(measurement);
+    measurements.sort((first, second) => first.date.compareTo(second.date));
 
-      _measurements.add(measurement);
+    setState(() {
+      _measurementsByType[measurement.type] =
+          List<BodyMeasurement>.unmodifiable(measurements);
     });
   }
 
@@ -191,6 +186,40 @@ class _MeasurementViewState extends State<_MeasurementView>
   final double _itemSpacing = 12;
 
   _ChartPeriod _selectedPeriod = _ChartPeriod.all;
+  late List<_MonthlyChange> _monthlyChanges;
+  late Map<Key, int> _monthlyIndices;
+  late Map<Key, int> _historyIndices;
+
+  @override
+  void initState() {
+    super.initState();
+    _prepareLists();
+  }
+
+  @override
+  void didUpdateWidget(covariant _MeasurementView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.measurements, widget.measurements)) {
+      _prepareLists();
+    }
+  }
+
+  void _prepareLists() {
+    _monthlyChanges = _calculateMonthlyChanges();
+    _monthlyIndices = {
+      for (int index = 0; index < _monthlyChanges.length; index++)
+        _monthKey(_monthlyChanges[index]): index,
+    };
+    final measurements = widget.measurements;
+    _historyIndices = {
+      for (int index = 0; index < measurements.length; index++)
+        ValueKey(DateUtils.dateOnly(measurements[index].date)):
+            measurements.length - 1 - index,
+    };
+  }
+
+  Key _monthKey(_MonthlyChange item) =>
+      ValueKey(DateTime(item.current.date.year, item.current.date.month));
 
   @override
   bool get wantKeepAlive => true;
@@ -207,7 +236,8 @@ class _MeasurementViewState extends State<_MeasurementView>
         return Stack(
           alignment: Alignment.center,
           children: [
-            ...previousChildren.map((child) => IgnorePointer(child: child)),
+            for (final child in previousChildren)
+              IgnorePointer(child: ExcludeSemantics(child: child)),
             if (currentChild != null) currentChild,
           ],
         );
@@ -225,37 +255,62 @@ class _MeasurementViewState extends State<_MeasurementView>
   }
 
   Widget _buildContent() {
-    return ListView(
-      padding: EdgeInsets.symmetric(
-        horizontal: _horizontalPadding,
-        vertical: _verticalPadding,
-      ),
-      children: [
-        FadeSlideAnimation(
-          delay: AppAnimationDuration.staggerInterval * 0,
-          child: _buildCurrentMeasurement(),
+    return CustomScrollView(
+      key: PageStorageKey(widget.type),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            _horizontalPadding,
+            _verticalPadding,
+            _horizontalPadding,
+            0,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FadeSlideAnimation(child: _buildCurrentMeasurement()),
+                SizedBox(height: _sectionSpacing),
+                FadeSlideAnimation(
+                  delay: AppAnimationDuration.staggerInterval,
+                  child: _buildChartCard(),
+                ),
+                SizedBox(height: _sectionSpacing),
+                FadeSlideAnimation(
+                  delay: AppAnimationDuration.staggerInterval * 2,
+                  child: _buildSummary(),
+                ),
+                SizedBox(height: _sectionSpacing),
+              ],
+            ),
+          ),
         ),
-        SizedBox(height: _sectionSpacing),
-        FadeSlideAnimation(
-          delay: AppAnimationDuration.staggerInterval * 1,
-          child: _buildChartCard(),
-        ),
-        SizedBox(height: _sectionSpacing),
-        FadeSlideAnimation(
-          delay: AppAnimationDuration.staggerInterval * 2,
-          child: _buildSummary(),
-        ),
-        SizedBox(height: _sectionSpacing),
-        FadeSlideAnimation(
-          delay: AppAnimationDuration.staggerInterval * 3,
-          child: _buildMonthlyChanges(),
-        ),
-        SizedBox(height: _sectionSpacing),
-        FadeSlideAnimation(
-          delay: AppAnimationDuration.staggerInterval * 4,
-          child: _buildMeasurementHistory(),
-        ),
+        if (_monthlyChanges.isNotEmpty) ...[
+          _buildSliverTitle(_strings.monthlyChange, 3),
+          _buildMonthlyChanges(),
+        ],
+        SliverToBoxAdapter(child: SizedBox(height: _sectionSpacing)),
+        _buildSliverTitle(_strings.measurementHistory, 4),
+        _buildMeasurementHistory(),
+        SliverToBoxAdapter(child: SizedBox(height: _verticalPadding)),
       ],
+    );
+  }
+
+  Widget _buildSliverTitle(String title, int delayIndex) {
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(
+        _horizontalPadding,
+        0,
+        _horizontalPadding,
+        _itemSpacing,
+      ),
+      sliver: SliverToBoxAdapter(
+        child: FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * delayIndex,
+          child: _buildSectionTitle(title),
+        ),
+      ),
     );
   }
 
@@ -526,36 +581,24 @@ class _MeasurementViewState extends State<_MeasurementView>
   // Aylık değişim işlemleri
 
   Widget _buildMonthlyChanges() {
-    final List<_MonthlyChange> changes = _calculateMonthlyChanges();
-
-    if (changes.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionTitle(_strings.monthlyChange),
-        SizedBox(height: _itemSpacing),
-        ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: changes.length,
-          findChildIndexCallback: (key) {
-            final index = changes.indexWhere((item) =>
-                key == ValueKey(DateTime(item.current.date.year, item.current.date.month)));
-            return index < 0 ? null : index;
-          },
-          itemBuilder: (context, index) {
-            final item = changes[index];
+    return SliverPadding(
+      padding: EdgeInsets.symmetric(horizontal: _horizontalPadding),
+      sliver: SliverList(
+        delegate: SliverChildBuilderDelegate(
+          (context, index) {
+            final item = _monthlyChanges[index];
             return FadeSlideAnimation(
-              key: ValueKey(DateTime(item.current.date.year, item.current.date.month)),
-              delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+              key: _monthKey(item),
+              delay:
+                  AppAnimationDuration.staggerInterval *
+                  (index > 4 ? 4 : index),
               child: _buildMonthlyChangeItem(item),
             );
           },
+          childCount: _monthlyChanges.length,
+          findChildIndexCallback: (key) => _monthlyIndices[key],
         ),
-      ],
+      ),
     );
   }
 
@@ -617,32 +660,25 @@ class _MeasurementViewState extends State<_MeasurementView>
   // Ölçüm geçmişi
 
   Widget _buildMeasurementHistory() {
-    final List<BodyMeasurement> history = widget.measurements.reversed.toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionTitle(_strings.measurementHistory),
-        SizedBox(height: _itemSpacing),
-        ListView.builder(
-          itemCount: history.length,
-          findChildIndexCallback: (key) {
-            final index = history.indexWhere((item) =>
-                key == ValueKey(DateUtils.dateOnly(item.date)));
-            return index < 0 ? null : index;
-          },
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemBuilder: (context, index) {
-            final measurement = history[index];
+    final measurements = widget.measurements;
+    return SliverPadding(
+      padding: EdgeInsets.symmetric(horizontal: _horizontalPadding),
+      sliver: SliverList(
+        delegate: SliverChildBuilderDelegate(
+          (context, index) {
+            final measurement = measurements[measurements.length - 1 - index];
             return FadeSlideAnimation(
               key: ValueKey(DateUtils.dateOnly(measurement.date)),
-              delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+              delay:
+                  AppAnimationDuration.staggerInterval *
+                  (index > 4 ? 4 : index),
               child: _buildHistoryItem(measurement),
             );
           },
+          childCount: measurements.length,
+          findChildIndexCallback: (key) => _historyIndices[key],
         ),
-      ],
+      ),
     );
   }
 

@@ -30,58 +30,44 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
 
   ExploreSearchType? _selectedType;
 
-  List<ExploreSearchResult> get _filteredResults {
-    if (_selectedType == null) {
-      return widget.results;
-    }
-
-    return widget.results
-        .where((result) => result.type == _selectedType)
-        .toList();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final List<ExploreSearchResult> results = _filteredResults;
+    // Tek geçişte gruplandır; sadece seçili kategoriyi dahil et.
+    final groups = <ExploreSearchType, List<ExploreSearchResult>>{};
+    int count = 0;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        FadeSlideAnimation(child: _buildFilters()),
-        const SizedBox(height: 20),
-        FadeSlideAnimation(
-          delay: AppAnimationDuration.staggerInterval,
-          child: _buildResultsHeader(results.length),
+    for (final result in widget.results) {
+      if (_selectedType != null && result.type != _selectedType) continue;
+      (groups[result.type] ??= <ExploreSearchResult>[]).add(result);
+      count++;
+    }
+
+    // Bu bileşen bir sliver'dır; CustomScrollView.slivers içinde kullanılır.
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FadeSlideAnimation(child: _buildFilters()),
+              const SizedBox(height: 20),
+              FadeSlideAnimation(
+                delay: AppAnimationDuration.staggerInterval,
+                child: _buildResultsHeader(count),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
         ),
-        const SizedBox(height: 16),
-        AnimatedSwitcher(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : AppAnimationDuration.normal,
-          switchInCurve: AppAnimationCurve.entrance,
-          switchOutCurve: AppAnimationCurve.exit,
-          layoutBuilder: (currentChild, previousChildren) {
-            return Stack(
-              alignment: Alignment.topCenter,
-              children: [
-                ...previousChildren.map((child) => IgnorePointer(child: child)),
-                if (currentChild != null) currentChild,
-              ],
-            );
-          },
-          child: results.isEmpty
-              ? KeyedSubtree(
-                  key: const ValueKey('empty_results'),
-                  child: _buildEmptyState(),
-                )
-              : Column(
-                  key: ValueKey(_selectedType),
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: ExploreSearchType.values
-                      .map((type) => _buildResultGroup(type, results))
-                      .toList(),
-                ),
-        ),
+        if (count == 0)
+          SliverToBoxAdapter(
+            key: const ValueKey('empty_results'),
+            child: _buildEmptyState(),
+          )
+        else
+          for (final type in ExploreSearchType.values)
+            if (groups.containsKey(type))
+              _buildResultGroup(type, groups[type]!),
       ],
     );
   }
@@ -197,71 +183,86 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
     ExploreSearchType type,
     List<ExploreSearchResult> results,
   ) {
-    final theme = Theme.of(context);
+    final indices = <Key, int>{
+      for (int index = 0; index < results.length; index++)
+        _resultKey(results[index]): index,
+    };
 
-    final List<ExploreSearchResult> groupedResults = results
-        .where((result) => result.type == type)
-        .toList();
-
-    if (groupedResults.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return Padding(
+    return SliverMainAxisGroup(
       key: ValueKey(type),
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FadeSlideAnimation(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    type.title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.bold,
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: FadeSlideAnimation(
+              child: _buildGroupHeader(type, results.length),
+            ),
+          ),
+        ),
+        SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final result = results[index];
+
+              return FadeSlideAnimation(
+                key: _resultKey(result),
+                delay: AppAnimationDuration.staggerInterval *
+                    (index > 4 ? 4 : index),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: ScaleTapAnimation(
+                    pressedScale: 0.97,
+                    child: _SearchResultCard(
+                      result: result,
+                      onTap: () => widget.onResultSelected(result),
                     ),
                   ),
                 ),
-                AnimatedSwitcher(
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : AppAnimationDuration.counter,
-                  child: Text(
-                    '${groupedResults.length}',
-                    key: ValueKey(groupedResults.length),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
-              ],
+              );
+            },
+            childCount: results.length,
+            findChildIndexCallback: (key) => indices[key],
+          ),
+        ),
+        const SliverToBoxAdapter(child: SizedBox(height: 20)),
+      ],
+    );
+  }
+
+  Key _resultKey(ExploreSearchResult result) {
+    final id = switch (result.type) {
+      ExploreSearchType.exercise => result.exercise!.id,
+      ExploreSearchType.program => result.program!.id,
+      ExploreSearchType.article => result.article!.id,
+    };
+    return ValueKey((result.type, id));
+  }
+
+  Widget _buildGroupHeader(ExploreSearchType type, int count) {
+    final theme = Theme.of(context);
+
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            type.title,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: theme.colorScheme.primary,
+              fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 10),
-          ...groupedResults.asMap().entries.map((entry) {
-            final index = entry.key;
-            final result = entry.value;
-
-            return FadeSlideAnimation(
-              key: ValueKey('${result.type.name}_${result.title}'),
-              delay:
-                  AppAnimationDuration.staggerInterval *
-                  (index > 4 ? 4 : index),
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: ScaleTapAnimation(
-                  pressedScale: 0.97,
-                  child: _SearchResultCard(
-                    result: result,
-                    onTap: () => widget.onResultSelected(result),
-                  ),
-                ),
-              ),
-            );
-          }),
-        ],
-      ),
+        ),
+        AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.counter,
+          child: Text(
+            '$count',
+            key: ValueKey(count),
+            style: theme.textTheme.bodySmall,
+          ),
+        ),
+      ],
     );
   }
 

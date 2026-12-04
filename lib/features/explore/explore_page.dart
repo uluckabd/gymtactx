@@ -1,5 +1,3 @@
-import '../../product/animation/app_animation_curve.dart';
-
 import 'package:flutter/material.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/app_page_transition.dart';
@@ -21,7 +19,7 @@ import 'view/favorites_page.dart';
 import 'view/fitness_article_detail_page.dart';
 import 'view/fitness_guide_page.dart';
 import 'view/workout_template_detail_page.dart';
-import 'view/workout_templates_page.dart';
+import 'view/workout_templates_page_optimized.dart';
 import 'widget/explore_categories.dart';
 import 'widget/explore_search_results.dart';
 import 'widget/fitness_guide_card.dart';
@@ -73,64 +71,46 @@ class _ExplorePageState extends State<ExplorePage>
     return Scaffold(
       appBar: _buildAppBar(),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: CustomScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsets.fromLTRB(
-            _pagePadding,
-            _pagePadding,
-            _pagePadding,
-            _pagePadding + 50,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FadeSlideAnimation(child: _buildHeader()),
-
-              const SizedBox(height: 20),
-
-              FadeSlideAnimation(
-                delay: AppAnimationDuration.staggerInterval,
-                child: _buildSearchField(),
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                _pagePadding,
+                _pagePadding,
+                _pagePadding,
+                _sectionSpacing,
               ),
-
-              SizedBox(height: _sectionSpacing),
-
-              _buildContentTransition(),
-            ],
-          ),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FadeSlideAnimation(child: _buildHeader()),
+                    const SizedBox(height: 20),
+                    FadeSlideAnimation(
+                      delay: AppAnimationDuration.staggerInterval,
+                      child: _buildSearchField(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: _pagePadding),
+              sliver: _isSearching
+                  ? ExploreSearchResults(
+                      key: const ValueKey('search_results'),
+                      results: _searchResults,
+                      onResultSelected: _openSearchResult,
+                    )
+                  : _buildExploreContent(),
+            ),
+            SliverToBoxAdapter(
+              child: SizedBox(height: _pagePadding + 50),
+            ),
+          ],
         ),
       ),
-    );
-  }
-
-  Widget _buildContentTransition() {
-    return AnimatedSwitcher(
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : AppAnimationDuration.normal,
-      switchInCurve: AppAnimationCurve.entrance,
-      switchOutCurve: AppAnimationCurve.exit,
-      layoutBuilder: (currentChild, previousChildren) {
-        return Stack(
-          alignment: Alignment.topCenter,
-          children: [
-            ...previousChildren.map((child) => IgnorePointer(child: child)),
-            if (currentChild != null) currentChild,
-          ],
-        );
-      },
-      child: _isSearching
-          ? KeyedSubtree(
-              key: const ValueKey('search_results'),
-              child: ExploreSearchResults(
-                results: _searchResults,
-                onResultSelected: _openSearchResult,
-              ),
-            )
-          : KeyedSubtree(
-              key: const ValueKey('explore_content'),
-              child: _buildExploreContent(),
-            ),
     );
   }
 
@@ -219,59 +199,54 @@ class _ExplorePageState extends State<ExplorePage>
   // Normal Keşfet ekranı
 
   Widget _buildExploreContent() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        FadeSlideAnimation(
-          delay: AppAnimationDuration.staggerInterval * 2,
-          child: _buildGymNewsSection(),
-        ),
-
-        SizedBox(height: _sectionSpacing),
-
-        FadeSlideAnimation(
-          delay: AppAnimationDuration.staggerInterval * 3,
-          child: ExploreCategories(
-            onExercisesTap: _openExerciseLibrary,
-            onProgramsTap: _openPrograms,
-            onFitnessGuideTap: _openFitnessGuide,
-            onCalculatorsTap: _openCalculators,
-          ),
-        ),
-
-        SizedBox(height: _sectionSpacing),
-
-        FadeSlideAnimation(
-          delay: AppAnimationDuration.staggerInterval * 4,
-          child: MuscleGroupsCard(
-            onMuscleGroupSelected: _openMuscleExercises,
-            onSeeAllTap: _openExerciseLibrary,
-          ),
-        ),
-
-        SizedBox(height: _sectionSpacing),
-
-        FadeSlideAnimation(
-          delay: AppAnimationDuration.staggerInterval * 5,
-          child: PopularProgramsCard(
-            programs: _mockData.getPopularPrograms(),
-            onProgramSelected: _openProgramDetail,
-            onSeeAllTap: _openPrograms,
-          ),
-        ),
-
-        SizedBox(height: _sectionSpacing),
-
-        FadeSlideAnimation(
-          delay: AppAnimationDuration.staggerInterval * 6,
-          child: FitnessGuideCard(
-            articles: _mockData.getFitnessArticles(),
-            onArticleSelected: _openArticleDetail,
-            onSeeAllTap: _openFitnessGuide,
-          ),
-        ),
-      ],
+    return SliverList(
+      key: const ValueKey('explore_content'),
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
+          return Padding(
+            padding: EdgeInsets.only(bottom: index == 4 ? 0 : _sectionSpacing),
+            child: FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * (index + 2),
+              child: _buildExploreSection(index),
+            ),
+          );
+        },
+        childCount: 5,
+      ),
     );
+  }
+
+  Widget _buildExploreSection(int index) {
+    switch (index) {
+      case 0:
+        return _buildGymNewsSection();
+      case 1:
+        return ExploreCategories(
+          onExercisesTap: _openExerciseLibrary,
+          onProgramsTap: _openPrograms,
+          onFitnessGuideTap: _openFitnessGuide,
+          onCalculatorsTap: _openCalculators,
+        );
+      case 2:
+        return MuscleGroupsCard(
+          onMuscleGroupSelected: _openMuscleExercises,
+          onSeeAllTap: _openExerciseLibrary,
+        );
+      case 3:
+        return PopularProgramsCard(
+          programs: _mockData.getPopularPrograms(),
+          onProgramSelected: _openProgramDetail,
+          onSeeAllTap: _openPrograms,
+        );
+      case 4:
+        return FitnessGuideCard(
+          articles: _mockData.getFitnessArticles(),
+          onArticleSelected: _openArticleDetail,
+          onSeeAllTap: _openFitnessGuide,
+        );
+      default:
+        return const SizedBox.shrink();
+    }
   }
 
   // Salon haberleri
@@ -287,9 +262,20 @@ class _ExplorePageState extends State<ExplorePage>
   // Arama işlemleri
 
   void _onSearchChanged(String value) {
+    if (value == _searchQuery) return;
+
+    final query = value.trim();
+    final queryChanged = query != _searchQuery.trim();
+
+    final results = queryChanged
+        ? (query.isEmpty
+            ? <ExploreSearchResult>[]
+            : _searchService.search(query))
+        : _searchResults;
+
     setState(() {
       _searchQuery = value;
-      _searchResults = _searchService.search(value);
+      _searchResults = results;
     });
   }
 

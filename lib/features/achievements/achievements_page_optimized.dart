@@ -45,31 +45,44 @@ class _AchievementsPageState extends State<AchievementsPage> {
 
   Widget _buildBody() {
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.all(_horizontalPadding),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FadeSlideAnimation(
-              child: _buildSummary(),
+      child: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              _horizontalPadding,
+              _horizontalPadding,
+              _horizontalPadding,
+              _itemSpacing,
             ),
-            SizedBox(height: _sectionSpacing),
-            FadeSlideAnimation(
-              delay: AppAnimationDuration.staggerInterval * 1,
-              child: _buildLatestAchievement(),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FadeSlideAnimation(child: _buildSummary()),
+                  SizedBox(height: _sectionSpacing),
+                  FadeSlideAnimation(
+                    delay: AppAnimationDuration.staggerInterval,
+                    child: _buildLatestAchievement(),
+                  ),
+                  SizedBox(height: _sectionSpacing),
+                  FadeSlideAnimation(
+                    delay: AppAnimationDuration.staggerInterval * 2,
+                    child: _buildSectionTitle(_strings.badgeCollection),
+                  ),
+                ],
+              ),
             ),
-            SizedBox(height: _sectionSpacing),
-            FadeSlideAnimation(
-              delay: AppAnimationDuration.staggerInterval * 2,
-              child: _buildSectionTitle(_strings.badgeCollection),
+          ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              _horizontalPadding,
+              0,
+              _horizontalPadding,
+              _horizontalPadding,
             ),
-            SizedBox(height: _itemSpacing),
-            FadeSlideAnimation(
-              delay: AppAnimationDuration.staggerInterval * 3,
-              child: _buildCollection(),
-            ),
-          ],
-        ),
+            sliver: _buildCollection(),
+          ),
+        ],
       ),
     );
   }
@@ -117,15 +130,20 @@ class _AchievementsPageState extends State<AchievementsPage> {
     return ValueListenableBuilder<AchievementFilter>(
       valueListenable: _selectedFilter,
       builder: (context, filter, child) {
-        final List<Achievement> achievements = _getFilteredAchievements(filter);
+        final achievements = _getFilteredAchievements(filter);
 
-        return Column(
-          children: [
-            _AchievementFilterBar(
-              selectedFilter: filter,
-              onChanged: _handleFilterChanged,
+        return SliverMainAxisGroup(
+          slivers: [
+            SliverToBoxAdapter(
+              child: FadeSlideAnimation(
+                delay: AppAnimationDuration.staggerInterval * 3,
+                child: _AchievementFilterBar(
+                  selectedFilter: filter,
+                  onChanged: _handleFilterChanged,
+                ),
+              ),
             ),
-            SizedBox(height: _itemSpacing),
+            SliverToBoxAdapter(child: SizedBox(height: _itemSpacing)),
             _buildAchievementGrid(achievements),
           ],
         );
@@ -135,45 +153,46 @@ class _AchievementsPageState extends State<AchievementsPage> {
 
   Widget _buildAchievementGrid(List<Achievement> achievements) {
     if (achievements.isEmpty) {
-      return Padding(
-        padding: EdgeInsets.all(_sectionSpacing),
-        child: Text(
-          _strings.noMatchingAchievements,
-          textAlign: TextAlign.center,
+      return SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.all(_sectionSpacing),
+          child: Text(
+            _strings.noMatchingAchievements,
+            textAlign: TextAlign.center,
+          ),
         ),
       );
     }
 
-    return GridView.builder(
-      shrinkWrap: true,
-      primary: false,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.zero,
+    final achievementIndices = <Key, int>{
+      for (int index = 0; index < achievements.length; index++)
+        ValueKey(achievements[index].id): index,
+    };
+
+    return SliverGrid(
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
         crossAxisSpacing: _itemSpacing,
         mainAxisSpacing: _itemSpacing,
         childAspectRatio: 0.65,
       ),
-      itemCount: achievements.length,
-      findChildIndexCallback: (key) {
-        final index = achievements.indexWhere(
-          (achievement) => ValueKey(achievement.id) == key,
-        );
-        return index < 0 ? null : index;
-      },
-      itemBuilder: (context, index) {
-        final Achievement achievement = achievements[index];
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
+          final achievement = achievements[index];
 
-        return FadeSlideAnimation(
-          key: ValueKey(achievement.id),
-          delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
-          child: _AchievementGridItem(
-            achievement: achievement,
-            onTap: () => _handleAchievementTap(achievement),
-          ),
-        );
-      },
+          return FadeSlideAnimation(
+            key: ValueKey(achievement.id),
+            delay:
+                AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+            child: _AchievementGridItem(
+              achievement: achievement,
+              onTap: () => _handleAchievementTap(achievement),
+            ),
+          );
+        },
+        childCount: achievements.length,
+        findChildIndexCallback: (key) => achievementIndices[key],
+      ),
     );
   }
 
@@ -207,22 +226,18 @@ class _AchievementsPageState extends State<AchievementsPage> {
   }
 
   Achievement? get _latestAchievement {
-    final List<Achievement> earnedAchievements = _achievements
-        .where(
-          (achievement) =>
-              achievement.isEarned && achievement.earnedDate != null,
-        )
-        .toList();
+    Achievement? latest;
 
-    if (earnedAchievements.isEmpty) {
-      return null;
+    for (final achievement in _achievements) {
+      final date = achievement.earnedDate;
+      if (!achievement.isEarned || date == null) continue;
+
+      if (latest == null || date.isAfter(latest.earnedDate!)) {
+        latest = achievement;
+      }
     }
 
-    earnedAchievements.sort(
-      (first, second) => second.earnedDate!.compareTo(first.earnedDate!),
-    );
-
-    return earnedAchievements.first;
+    return latest;
   }
 
   // Rozet detay paneli
@@ -677,7 +692,10 @@ class _AchievementFilterBar extends StatelessWidget {
                       : colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
                 ),
-                child: Text(_getFilterTitle(filter), textAlign: TextAlign.center),
+                child: Text(
+                  _getFilterTitle(filter),
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
           ),
@@ -757,7 +775,10 @@ class _AchievementGridItem extends StatelessWidget {
         layoutBuilder: (currentChild, previousChildren) => Stack(
           alignment: Alignment.center,
           fit: StackFit.passthrough,
-          children: [...previousChildren, if (currentChild != null) currentChild],
+          children: [
+            ...previousChildren,
+            if (currentChild != null) currentChild,
+          ],
         ),
         child: KeyedSubtree(
           key: ValueKey(achievement.isEarned),
@@ -806,7 +827,10 @@ class _AchievementProgressBar extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
       child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: 0, end: progress.clamp(0.0, 1.0).toDouble()),
+        tween: Tween<double>(
+          begin: 0,
+          end: progress.clamp(0.0, 1.0).toDouble(),
+        ),
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
             : AppAnimationDuration.progress,
@@ -842,9 +866,7 @@ class _AchievementDetailSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            FadeSlideAnimation(
-              child: _buildHeader(context),
-            ),
+            FadeSlideAnimation(child: _buildHeader(context)),
             SizedBox(height: _sectionSpacing),
             FadeSlideAnimation(
               delay: AppAnimationDuration.staggerInterval * 1,
@@ -1051,10 +1073,8 @@ class _AnimatedAchievementCount extends StatelessWidget {
       tween: IntTween(begin: 0, end: value),
       duration: AppAnimationDuration.progress,
       curve: AppAnimationCurve.entrance,
-      builder: (context, animatedValue, child) => Text(
-        '$animatedValue$suffix',
-        style: style,
-      ),
+      builder: (context, animatedValue, child) =>
+          Text('$animatedValue$suffix', style: style),
     );
   }
 }

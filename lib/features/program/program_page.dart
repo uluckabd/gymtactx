@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-
-import '../../product/animation/app_animation_curve.dart';
-import '../../product/animation/app_animation_duration.dart';
-import '../../product/animation/fade_slide_animation.dart';
-import '../../product/animation/scale_tap_animation.dart';
-import '../../product/language/app_strings.dart';
-import 'model/exercise.dart';
-import 'model/training_program.dart';
+import 'package:gymtactx/features/program/model/exercise.dart';
+import 'package:gymtactx/features/program/model/training_program.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
+import 'package:gymtactx/product/language/app_strings.dart';
 
 class ProgramPage extends StatefulWidget {
   const ProgramPage({super.key});
@@ -489,12 +488,7 @@ class _ExerciseCategoryView extends StatelessWidget {
             child: _buildCategoryHeader(context, exercises.length),
           ),
           SizedBox(height: _itemSpacing),
-          Expanded(
-            child: ListView(
-              key: PageStorageKey(category),
-              children: [_buildCategoryContent(exercises)],
-            ),
-          ),
+          Expanded(child: _buildCategoryContent(exercises)),
         ],
       ),
     );
@@ -525,34 +519,44 @@ class _ExerciseCategoryView extends StatelessWidget {
 
   Widget _buildCategoryContent(List<Exercise> exercises) {
     if (category == ExerciseCategory.strength) {
-      return _buildMuscleGroups();
-    } else {
-      return _ExerciseListCard(exercises: exercises, category: category);
+      return _buildMuscleGroups(exercises);
     }
+
+    return _ExerciseListCard(exercises: exercises, category: category);
   }
 
-  Widget _buildMuscleGroups() {
-    final groups = MuscleGroup.values.where((group) {
-      return program.getExercisesByMuscleGroup(group).isNotEmpty;
-    }).toList();
+  Widget _buildMuscleGroups(List<Exercise> exercises) {
+    // Kas gruplarını tek geçişte hazırla.
+    final groupedExercises = <MuscleGroup, List<Exercise>>{};
+    for (final exercise in exercises) {
+      final group = exercise.muscleGroup;
+      if (group != null) {
+        (groupedExercises[group] ??= <Exercise>[]).add(exercise);
+      }
+    }
+    final groups = MuscleGroup.values
+        .where(groupedExercises.containsKey)
+        .toList();
+    final groupIndices = {
+      for (int index = 0; index < groups.length; index++)
+        ValueKey(groups[index]): index,
+    };
 
     return ListView.builder(
-      shrinkWrap: true,
-      primary: false,
+      key: PageStorageKey(category),
       padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
       itemCount: groups.length,
+      findChildIndexCallback: (key) => groupIndices[key],
       itemBuilder: (context, index) {
         final muscleGroup = groups[index];
         return FadeSlideAnimation(
           key: ValueKey(muscleGroup),
-          delay: AppAnimationDuration.staggerInterval *
-              (index > 4 ? 4 : index),
+          delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
           child: Padding(
             padding: EdgeInsets.only(bottom: _itemSpacing),
             child: _MuscleGroupCard(
               muscleGroup: muscleGroup,
-              exercises: program.getExercisesByMuscleGroup(muscleGroup),
+              exercises: groupedExercises[muscleGroup]!,
             ),
           ),
         );
@@ -600,7 +604,7 @@ class _MuscleGroupCard extends StatelessWidget {
     return ExpansionTile(
       key: PageStorageKey(muscleGroup),
       initiallyExpanded: false,
-      maintainState: true,
+      maintainState: false,
       expansionAnimationStyle: MediaQuery.disableAnimationsOf(context)
           ? AnimationStyle.noAnimation
           : AnimationStyle(
@@ -622,7 +626,10 @@ class _MuscleGroupCard extends StatelessWidget {
         style: const TextStyle(fontWeight: FontWeight.w600),
       ),
       subtitle: Text('${exercises.length} ${_strings.exercise}'),
-      children: [const Divider(), ..._buildExerciseRows()],
+      children: [
+        const Divider(),
+        _MuscleExerciseRows(exercises: exercises),
+      ],
     );
   }
 
@@ -632,16 +639,24 @@ class _MuscleGroupCard extends StatelessWidget {
       side: BorderSide(color: color),
     );
   }
+}
 
-  List<Widget> _buildExerciseRows() {
-    return List.generate(exercises.length, (index) {
-      return Column(
-        children: [
+// Kapalı kas gruplarının hareket satırları oluşturulmaz.
+class _MuscleExerciseRows extends StatelessWidget {
+  const _MuscleExerciseRows({required this.exercises});
+
+  final List<Exercise> exercises;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (int index = 0; index < exercises.length; index++) ...[
           _ExerciseRow(exercise: exercises[index], index: index),
           if (index < exercises.length - 1) const Divider(),
         ],
-      );
-    });
+      ],
+    );
   }
 }
 
@@ -655,27 +670,45 @@ class _ExerciseListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _ProgramCard(
-      child: ListView.separated(
-        shrinkWrap: true,
-        primary: false,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: exercises.length,
-        separatorBuilder: (context, index) {
-          return const Divider(height: 24);
-        },
-        itemBuilder: (context, index) {
-          return FadeSlideAnimation(
-            key: ValueKey(index),
-            delay: AppAnimationDuration.staggerInterval *
-                (index > 4 ? 4 : index),
-            child: _ExerciseRow(
-              exercise: exercises[index],
-              icon: _categoryIcon,
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return CustomScrollView(
+      key: PageStorageKey(category),
+      slivers: [
+        DecoratedSliver(
+          decoration: ShapeDecoration(
+            color: colorScheme.onSurface.withValues(alpha: 0.055),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(
+                color: colorScheme.outline.withValues(alpha: 0.25),
+              ),
             ),
-          );
-        },
-      ),
+          ),
+          sliver: SliverPadding(
+            padding: const EdgeInsets.all(16),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate((context, index) {
+                return Column(
+                  children: [
+                    FadeSlideAnimation(
+                      key: ValueKey(index),
+                      delay:
+                          AppAnimationDuration.staggerInterval *
+                          (index > 4 ? 4 : index),
+                      child: _ExerciseRow(
+                        exercise: exercises[index],
+                        icon: _categoryIcon,
+                      ),
+                    ),
+                    if (index < exercises.length - 1) const Divider(height: 24),
+                  ],
+                );
+              }, childCount: exercises.length),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
