@@ -43,29 +43,48 @@ class NotificationFilterBar extends StatelessWidget {
 
     final bool isSelected = selectedFilter == filter;
 
-    return ChoiceChip(
-      label: Text(_getFilterTitle(filter)),
-      selected: isSelected,
-      showCheckmark: false,
-      selectedColor: theme.colorScheme.primary,
-      backgroundColor: theme.colorScheme.surface,
-      labelStyle: theme.textTheme.labelMedium?.copyWith(
-        color: isSelected
-            ? theme.colorScheme.onPrimary
-            : theme.colorScheme.onSurfaceVariant,
-        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    return ScaleTapAnimation(
+      pressedScale: 0.94,
+      child: ChoiceChip(
+        label: AnimatedDefaultTextStyle(
+          duration: animationsDisabled
+              ? Duration.zero
+              : AppAnimationDuration.normal,
+          curve: AppAnimationCurve.smooth,
+          style: (theme.textTheme.labelMedium ?? const TextStyle()).copyWith(
+            color: isSelected
+                ? theme.colorScheme.onPrimary
+                : theme.colorScheme.onSurfaceVariant,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+          ),
+          child: Text(_getFilterTitle(filter)),
+        ),
+        selected: isSelected,
+        showCheckmark: false,
+        selectedColor: theme.colorScheme.primary,
+        backgroundColor: theme.colorScheme.surface,
+        chipAnimationStyle: ChipAnimationStyle(
+          selectAnimation: AnimationStyle(
+            duration: animationsDisabled
+                ? Duration.zero
+                : AppAnimationDuration.navigation,
+            curve: AppAnimationCurve.smooth,
+          ),
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         side: BorderSide(
           color: isSelected
               ? theme.colorScheme.primary
               : theme.colorScheme.outline,
         ),
+        onSelected: (_) {
+          if (isSelected) return;
+
+          onFilterChanged(filter);
+        },
       ),
-      onSelected: (_) {
-        onFilterChanged(filter);
-      },
     );
   }
 

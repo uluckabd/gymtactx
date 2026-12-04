@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../model/app_notification.dart';
@@ -20,28 +22,35 @@ class NotificationItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Material(
-      color: notification.isRead
-          ? theme.colorScheme.surface
-          : theme.colorScheme.primary.withValues(alpha: 0.06),
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: _buildDecoration(context),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildIcon(context),
-              const SizedBox(width: 12),
-              Expanded(child: _buildContent(context)),
-              if (!notification.isRead) ...[
-                const SizedBox(width: 10),
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    return AnimatedContainer(
+      duration: animationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.notification,
+      curve: AppAnimationCurve.smooth,
+      decoration: _buildDecoration(context).copyWith(
+        color: notification.isRead
+            ? theme.colorScheme.surface
+            : theme.colorScheme.primary.withValues(alpha: 0.06),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildIcon(context),
+                const SizedBox(width: 12),
+                Expanded(child: _buildContent(context)),
                 _buildUnreadIndicator(context),
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -68,6 +77,8 @@ class NotificationItem extends StatelessWidget {
   Widget _buildIcon(BuildContext context) {
     final Color color = _getNotificationColor(context);
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return Container(
       width: 44,
       height: 44,
@@ -75,10 +86,19 @@ class NotificationItem extends StatelessWidget {
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Icon(_notificationIcon, size: 23, color: color),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.70, end: 1.0),
+        duration: animationsDisabled
+            ? Duration.zero
+            : AppAnimationDuration.slow,
+        curve: AppAnimationCurve.softBounce,
+        builder: (context, scale, child) {
+          return Transform.scale(scale: scale, child: child);
+        },
+        child: Icon(_notificationIcon, size: 23, color: color),
+      ),
     );
   }
-
   // Bildirim içeriği
 
   Widget _buildContent(BuildContext context) {
@@ -87,11 +107,15 @@ class NotificationItem extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          notification.title,
-          style: theme.textTheme.titleSmall?.copyWith(
+        AnimatedDefaultTextStyle(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.normal,
+          curve: AppAnimationCurve.smooth,
+          style: (theme.textTheme.titleSmall ?? const TextStyle()).copyWith(
             fontWeight: notification.isRead ? FontWeight.w500 : FontWeight.bold,
           ),
+          child: Text(notification.title),
         ),
         const SizedBox(height: 6),
         Text(
@@ -115,13 +139,36 @@ class NotificationItem extends StatelessWidget {
   // Okunmamış bildirim göstergesi
 
   Widget _buildUnreadIndicator(BuildContext context) {
-    return Container(
-      width: 8,
-      height: 8,
-      margin: const EdgeInsets.only(top: 5),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary,
-        shape: BoxShape.circle,
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    final duration = animationsDisabled
+        ? Duration.zero
+        : AppAnimationDuration.notification;
+
+    return AnimatedContainer(
+      duration: duration,
+      curve: AppAnimationCurve.smooth,
+      width: notification.isRead ? 0 : 18,
+      child: Align(
+        alignment: Alignment.topRight,
+        child: AnimatedScale(
+          scale: notification.isRead ? 0.0 : 1.0,
+          duration: duration,
+          curve: AppAnimationCurve.smooth,
+          child: AnimatedOpacity(
+            opacity: notification.isRead ? 0.0 : 1.0,
+            duration: duration,
+            child: Container(
+              width: 8,
+              height: 8,
+              margin: const EdgeInsets.only(top: 5),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

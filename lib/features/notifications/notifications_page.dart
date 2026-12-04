@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/notifications/view/notification_settings_page.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/app_page_transition.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../product/language/app_strings.dart';
 import 'controller/notification_controller.dart';
@@ -51,10 +56,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
       title: Text(_strings.notifications),
       centerTitle: true,
       actions: [
-        IconButton(
-          onPressed: _openSettings,
-          tooltip: _strings.notificationSettings,
-          icon: Icon(Icons.settings_outlined, color: theme.colorScheme.primary),
+        ScaleTapAnimation(
+          pressedScale: 0.90,
+          child: IconButton(
+            onPressed: _openSettings,
+            tooltip: _strings.notificationSettings,
+            icon: Icon(
+              Icons.settings_outlined,
+              color: theme.colorScheme.primary,
+            ),
+          ),
         ),
       ],
     );
@@ -69,15 +80,20 @@ class _NotificationsPageState extends State<NotificationsPage> {
       slivers: [
         SliverPadding(
           padding: EdgeInsets.all(_padding),
-          sliver: SliverToBoxAdapter(child: _buildHeader()),
+          sliver: SliverToBoxAdapter(
+            child: FadeSlideAnimation(child: _buildHeader()),
+          ),
         ),
 
         SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: _padding),
           sliver: SliverToBoxAdapter(
-            child: NotificationFilterBar(
-              selectedFilter: _selectedFilter,
-              onFilterChanged: _handleFilterChanged,
+            child: FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval,
+              child: NotificationFilterBar(
+                selectedFilter: _selectedFilter,
+                onFilterChanged: _handleFilterChanged,
+              ),
             ),
           ),
         ),
@@ -85,7 +101,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
         SliverToBoxAdapter(child: SizedBox(height: _sectionSpacing)),
 
         if (notifications.isEmpty)
-          SliverFillRemaining(hasScrollBody: false, child: _buildEmptyState())
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: FadeSlideAnimation(
+              key: ValueKey(_selectedFilter),
+              child: _buildEmptyState(),
+            ),
+          )
         else
           ..._buildNotificationSections(notifications),
 
@@ -98,6 +120,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   Widget _buildHeader() {
     final theme = Theme.of(context);
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,24 +135,43 @@ class _NotificationsPageState extends State<NotificationsPage> {
         Row(
           children: [
             Expanded(
-              child: Text(
-                '${_controller.unreadCount} '
-                '${_strings.unreadNotifications}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+              child: TweenAnimationBuilder<int>(
+                tween: IntTween(
+                  begin: _controller.unreadCount,
+                  end: _controller.unreadCount,
                 ),
+                duration: animationsDisabled
+                    ? Duration.zero
+                    : AppAnimationDuration.slow,
+                curve: AppAnimationCurve.entrance,
+                builder: (context, count, child) {
+                  return Text(
+                    '$count ${_strings.unreadNotifications}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  );
+                },
               ),
             ),
-            TextButton(
-              onPressed: _controller.hasUnreadNotifications
-                  ? _controller.markAllAsRead
-                  : null,
-              child: Text(
-                _strings.markAllAsRead,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: _controller.hasUnreadNotifications
-                      ? theme.colorScheme.primary
-                      : theme.colorScheme.onSurfaceVariant,
+            ScaleTapAnimation(
+              pressedScale: 0.94,
+              enabled: _controller.hasUnreadNotifications,
+              child: TextButton(
+                onPressed: _controller.hasUnreadNotifications
+                    ? _controller.markAllAsRead
+                    : null,
+                child: AnimatedDefaultTextStyle(
+                  duration: animationsDisabled
+                      ? Duration.zero
+                      : AppAnimationDuration.normal,
+                  style: (theme.textTheme.labelSmall ?? const TextStyle())
+                      .copyWith(
+                        color: _controller.hasUnreadNotifications
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.onSurfaceVariant,
+                      ),
+                  child: Text(_strings.markAllAsRead),
                 ),
               ),
             ),
@@ -187,47 +229,73 @@ class _NotificationsPageState extends State<NotificationsPage> {
   ) {
     final theme = Theme.of(context);
 
+    final notificationIndices = {
+      for (int index = 0; index < notifications.length; index++)
+        ValueKey(notifications[index].id): index,
+    };
+
     return [
       SliverPadding(
+        key: ValueKey('header_$title'),
         padding: EdgeInsets.only(
           left: _padding,
           right: _padding,
           bottom: _itemSpacing,
         ),
         sliver: SliverToBoxAdapter(
-          child: Text(
-            title,
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
+          child: FadeSlideAnimation(
+            child: Text(
+              title,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
       ),
 
       SliverPadding(
+        key: ValueKey('section_$title'),
         padding: EdgeInsets.symmetric(horizontal: _padding),
         sliver: SliverList(
-          delegate: SliverChildBuilderDelegate((context, index) {
-            final notification = notifications[index];
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final notification = notifications[index];
 
-            return Padding(
-              padding: EdgeInsets.only(
-                bottom: index == notifications.length - 1 ? 0 : _itemSpacing,
-              ),
-              child: NotificationItem(
+              return FadeSlideAnimation(
                 key: ValueKey(notification.id),
-                notification: notification,
-                onTap: () {
-                  _handleNotificationTap(notification);
-                },
-              ),
-            );
-          }, childCount: notifications.length),
+                delay:
+                    AppAnimationDuration.staggerInterval *
+                    (index > 4 ? 4 : index),
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: index == notifications.length - 1
+                        ? 0
+                        : _itemSpacing,
+                  ),
+                  child: ScaleTapAnimation(
+                    pressedScale: 0.97,
+                    child: NotificationItem(
+                      notification: notification,
+                      onTap: () {
+                        _handleNotificationTap(notification);
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+            childCount: notifications.length,
+            findChildIndexCallback: (key) => notificationIndices[key],
+          ),
         ),
       ),
 
-      SliverToBoxAdapter(child: SizedBox(height: _sectionSpacing)),
+      SliverToBoxAdapter(
+        key: ValueKey('spacing_$title'),
+        child: SizedBox(height: _sectionSpacing),
+      ),
     ];
   }
 
@@ -236,25 +304,40 @@ class _NotificationsPageState extends State<NotificationsPage> {
   Widget _buildEmptyState() {
     final theme = Theme.of(context);
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return Center(
       child: Padding(
         padding: EdgeInsets.all(_padding),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.08),
-                shape: BoxShape.circle,
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(
+                begin: animationsDisabled ? 1.0 : 0.65,
+                end: 1.0,
               ),
-              child: Icon(
-                _selectedFilter == NotificationFilter.unread
-                    ? Icons.done_all_rounded
-                    : Icons.notifications_none_rounded,
-                size: 40,
-                color: theme.colorScheme.primary,
+              duration: animationsDisabled
+                  ? Duration.zero
+                  : AppAnimationDuration.slow,
+              curve: AppAnimationCurve.softBounce,
+              builder: (context, scale, child) {
+                return Transform.scale(scale: scale, child: child);
+              },
+              child: Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.08),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  _selectedFilter == NotificationFilter.unread
+                      ? Icons.done_all_rounded
+                      : Icons.notifications_none_rounded,
+                  size: 40,
+                  color: theme.colorScheme.primary,
+                ),
               ),
             ),
             const SizedBox(height: 20),
@@ -308,10 +391,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
   // Bildirim ayarları
 
   void _openSettings() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => const NotificationSettingsPage(),
-      ),
+    Navigator.of(context).push<void>(
+      AppPageTransition<void>(page: const NotificationSettingsPage()),
     );
   }
 }

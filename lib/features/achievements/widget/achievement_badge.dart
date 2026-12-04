@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
 
 import '../model/achievement.dart';
 
@@ -16,16 +18,36 @@ class AchievementBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size * 1.12,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned.fill(child: _buildBadge()),
-          _buildIcon(),
-          if (!achievement.isEarned) _buildLock(context),
-        ],
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(achievement.id),
+      tween: Tween<double>(
+        begin: animationsDisabled
+            ? 1.0
+            : achievement.isEarned
+            ? 0.80
+            : 0.95,
+        end: 1.0,
+      ),
+      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.slow,
+      curve: achievement.isEarned
+          ? AppAnimationCurve.softBounce
+          : AppAnimationCurve.smooth,
+      builder: (context, scale, child) {
+        return Transform.scale(scale: scale, child: child);
+      },
+      child: SizedBox(
+        width: size,
+        height: size * 1.12,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(child: RepaintBoundary(child: _buildBadge())),
+            _buildIcon(),
+            if (!achievement.isEarned) _buildLock(context),
+          ],
+        ),
       ),
     );
   }
@@ -40,28 +62,65 @@ class AchievementBadge extends StatelessWidget {
   }
 
   Widget _buildIcon() {
-    return Icon(
-      _badgeIcon,
-      color: _badgeColor,
-      size: size * 0.38,
-      shadows: [
-        if (achievement.isEarned)
-          Shadow(color: _badgeColor.withValues(alpha: 0.6), blurRadius: 12),
-      ],
+    return Builder(
+      builder: (context) {
+        final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+        return TweenAnimationBuilder<double>(
+          tween: Tween<double>(
+            begin: animationsDisabled || !achievement.isEarned ? 1.0 : 0.0,
+            end: 1.0,
+          ),
+          duration: animationsDisabled || !achievement.isEarned
+              ? Duration.zero
+              : AppAnimationDuration.achievement,
+          curve: AppAnimationCurve.entrance,
+          builder: (context, value, child) {
+            return Icon(
+              _badgeIcon,
+              color: _badgeColor,
+              size: size * 0.38,
+              shadows: [
+                if (achievement.isEarned)
+                  Shadow(
+                    color: _badgeColor.withValues(alpha: 0.6 * value),
+                    blurRadius: 12 * value,
+                  ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 
   Widget _buildLock(BuildContext context) {
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return Positioned(
       bottom: size * 0.10,
       right: size * 0.08,
-      child: Container(
-        padding: const EdgeInsets.all(5),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          shape: BoxShape.circle,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.0, end: 1.0),
+        duration: animationsDisabled
+            ? Duration.zero
+            : AppAnimationDuration.normal,
+        curve: AppAnimationCurve.entrance,
+        builder: (context, value, child) {
+          return Opacity(opacity: value, child: child);
+        },
+        child: Container(
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            Icons.lock_outline,
+            size: size * 0.18,
+            color: _badgeColor,
+          ),
         ),
-        child: Icon(Icons.lock_outline, size: size * 0.18, color: _badgeColor),
       ),
     );
   }

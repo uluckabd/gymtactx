@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../../achievements/widget/achievement_badge.dart';
@@ -63,10 +67,13 @@ class ProfileInformationCard extends StatelessWidget {
         Positioned(
           top: 0,
           right: 0,
-          child: IconButton(
-            onPressed: onEditPressed,
-            tooltip: _strings.editProfile,
-            icon: const Icon(Icons.edit_outlined),
+          child: ScaleTapAnimation(
+            pressedScale: 0.90,
+            child: IconButton(
+              onPressed: onEditPressed,
+              tooltip: _strings.editProfile,
+              icon: const Icon(Icons.edit_outlined),
+            ),
           ),
         ),
       ],
@@ -79,20 +86,35 @@ class ProfileInformationCard extends StatelessWidget {
     return Column(
       children: [
         _ProfileAvatar(imageUrl: profile.profileImageUrl),
+
         const SizedBox(height: 12),
-        Text(
-          _formattedUsername,
-          textAlign: TextAlign.center,
-          style: textTheme.headlineSmall,
+
+        FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval,
+          child: Text(
+            _formattedUsername,
+            textAlign: TextAlign.center,
+            style: textTheme.headlineSmall,
+          ),
         ),
+
         const SizedBox(height: 6),
-        Text(
-          profile.fullName,
-          textAlign: TextAlign.center,
-          style: textTheme.titleMedium,
+
+        FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * 2,
+          child: Text(
+            profile.fullName,
+            textAlign: TextAlign.center,
+            style: textTheme.titleMedium,
+          ),
         ),
+
         const SizedBox(height: 8),
-        _buildGymInformation(context),
+
+        FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * 3,
+          child: _buildGymInformation(context),
+        ),
       ],
     );
   }
@@ -136,27 +158,48 @@ class ProfileInformationCard extends StatelessWidget {
 
   Widget _buildAchievements(BuildContext context) {
     if (profile.earnedAchievements.isEmpty) {
-      return Text(
-        _strings.noAchievements,
-        style: Theme.of(context).textTheme.bodySmall,
+      return FadeSlideAnimation(
+        child: Text(
+          _strings.noAchievements,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
       );
     }
 
-    return InkWell(
-      onTap: onAchievementsPressed,
-      borderRadius: BorderRadius.circular(_radius),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          ...profile.latestAchievements.map(
-            (achievement) =>
-                AchievementBadge(achievement: achievement, size: 52),
-          ),
-          if (profile.remainingBadgeCount > 0) _buildRemainingBadges(context),
-        ],
+    final achievements = profile.latestAchievements.toList();
+
+    return ScaleTapAnimation(
+      pressedScale: 0.96,
+      child: InkWell(
+        onTap: onAchievementsPressed,
+        borderRadius: BorderRadius.circular(_radius),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ...List.generate(achievements.length, (index) {
+              final achievement = achievements[index];
+
+              return FadeSlideAnimation(
+                key: ValueKey(achievement.id),
+                delay:
+                    AppAnimationDuration.staggerInterval *
+                    (index > 4 ? 4 : index),
+                child: AchievementBadge(achievement: achievement, size: 52),
+              );
+            }),
+
+            if (profile.remainingBadgeCount > 0)
+              FadeSlideAnimation(
+                delay:
+                    AppAnimationDuration.staggerInterval *
+                    (achievements.length > 4 ? 4 : achievements.length),
+                child: _buildRemainingBadges(context),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -189,14 +232,15 @@ class ProfileInformationCard extends StatelessWidget {
         Expanded(
           child: _ProfileStatistic(
             title: _strings.earnedBadges,
-            value: '${profile.earnedBadgeCount} / ${profile.totalBadgeCount}',
+            value: profile.earnedBadgeCount,
+            suffix: ' / ${profile.totalBadgeCount}',
           ),
         ),
         const SizedBox(height: 40, child: VerticalDivider(width: 24)),
         Expanded(
           child: _ProfileStatistic(
             title: _strings.totalPoints,
-            value: profile.totalPoints.toString(),
+            value: profile.totalPoints,
             isHighlighted: true,
           ),
         ),
@@ -219,16 +263,28 @@ class _ProfileAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Container(
-      width: _size,
-      height: _size,
-      padding: EdgeInsets.all(_borderWidth),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: colorScheme.primary, width: _borderWidth),
-        color: colorScheme.primary.withValues(alpha: 0.08),
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.65, end: 1.0),
+      duration: animationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.achievement,
+      curve: AppAnimationCurve.softBounce,
+      builder: (context, scale, child) {
+        return Transform.scale(scale: scale, child: child);
+      },
+      child: Container(
+        width: _size,
+        height: _size,
+        padding: EdgeInsets.all(_borderWidth),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: colorScheme.primary, width: _borderWidth),
+          color: colorScheme.primary.withValues(alpha: 0.08),
+        ),
+        child: ClipOval(child: _buildImage(context)),
       ),
-      child: ClipOval(child: _buildImage(context)),
     );
   }
 
@@ -242,6 +298,18 @@ class _ProfileAvatar extends StatelessWidget {
     return Image.network(
       url,
       fit: BoxFit.cover,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded || MediaQuery.disableAnimationsOf(context)) {
+          return child;
+        }
+
+        return AnimatedOpacity(
+          opacity: frame == null ? 0 : 1,
+          duration: AppAnimationDuration.cardEntrance,
+          curve: AppAnimationCurve.entrance,
+          child: child,
+        );
+      },
       errorBuilder: (context, error, stackTrace) {
         return _buildPlaceholder(context);
       },
@@ -263,11 +331,13 @@ class _ProfileStatistic extends StatelessWidget {
   const _ProfileStatistic({
     required this.title,
     required this.value,
+    this.suffix = '',
     this.isHighlighted = false,
   });
 
   final String title;
-  final String value;
+  final int value;
+  final String suffix;
   final bool isHighlighted;
 
   @override
@@ -275,15 +345,31 @@ class _ProfileStatistic extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return Column(
       children: [
-        Text(
-          value,
-          textAlign: TextAlign.center,
-          style: textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: isHighlighted ? colorScheme.primary : colorScheme.onSurface,
-          ),
+        TweenAnimationBuilder<int>(
+          tween: IntTween(begin: animationsDisabled ? value : 0, end: value),
+          duration: animationsDisabled
+              ? Duration.zero
+              : AppAnimationDuration.progress,
+          curve: AppAnimationCurve.entrance,
+          builder: (context, animatedValue, child) {
+            return FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '$animatedValue$suffix',
+                textAlign: TextAlign.center,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: isHighlighted
+                      ? colorScheme.primary
+                      : colorScheme.onSurface,
+                ),
+              ),
+            );
+          },
         ),
         const SizedBox(height: 4),
         Text(title, textAlign: TextAlign.center, style: textTheme.bodySmall),

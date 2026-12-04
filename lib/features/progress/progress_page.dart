@@ -3,6 +3,10 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../../product/animation/app_animation_curve.dart';
+import '../../product/animation/app_animation_duration.dart';
+import '../../product/animation/fade_slide_animation.dart';
+import '../../product/animation/scale_tap_animation.dart';
 import '../../product/language/app_strings.dart';
 import 'model/body_measurement.dart';
 import 'widget/measurement_bottom_sheet.dart';
@@ -36,6 +40,7 @@ class _ProgressPageState extends State<ProgressPage>
       length: MeasurementType.values.length,
       vsync: this,
       initialIndex: MeasurementType.weight.index,
+      animationDuration: AppAnimationDuration.pageTransition,
     );
   }
 
@@ -85,10 +90,13 @@ class _ProgressPageState extends State<ProgressPage>
         ),
         child: SizedBox(
           height: _buttonHeight,
-          child: ElevatedButton.icon(
-            onPressed: _handleAddMeasurement,
-            icon: const Icon(Icons.add),
-            label: Text(_strings.addMeasurement),
+          child: ScaleTapAnimation(
+            pressedScale: 0.96,
+            child: ElevatedButton.icon(
+              onPressed: _handleAddMeasurement,
+              icon: const Icon(Icons.add),
+              label: Text(_strings.addMeasurement),
+            ),
           ),
         ),
       ),
@@ -130,7 +138,13 @@ class _ProgressPageState extends State<ProgressPage>
 
     _saveMeasurement(measurement);
 
-    _tabController.animateTo(measurement.type.index);
+    _tabController.animateTo(
+      measurement.type.index,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppAnimationDuration.pageTransition,
+      curve: AppAnimationCurve.smooth,
+    );
   }
 
   void _saveMeasurement(BodyMeasurement measurement) {
@@ -185,11 +199,29 @@ class _MeasurementViewState extends State<_MeasurementView>
   Widget build(BuildContext context) {
     super.build(context);
 
-    if (widget.measurements.isEmpty) {
-      return _buildEmptyState();
-    }
-
-    return _buildContent();
+    return AnimatedSwitcher(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppAnimationDuration.normal,
+      layoutBuilder: (currentChild, previousChildren) {
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            ...previousChildren.map((child) => IgnorePointer(child: child)),
+            if (currentChild != null) currentChild,
+          ],
+        );
+      },
+      child: widget.measurements.isEmpty
+          ? KeyedSubtree(
+              key: const ValueKey('empty'),
+              child: _buildEmptyState(),
+            )
+          : KeyedSubtree(
+              key: const ValueKey('content'),
+              child: _buildContent(),
+            ),
+    );
   }
 
   Widget _buildContent() {
@@ -199,15 +231,30 @@ class _MeasurementViewState extends State<_MeasurementView>
         vertical: _verticalPadding,
       ),
       children: [
-        _buildCurrentMeasurement(),
+        FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * 0,
+          child: _buildCurrentMeasurement(),
+        ),
         SizedBox(height: _sectionSpacing),
-        _buildChartCard(),
+        FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * 1,
+          child: _buildChartCard(),
+        ),
         SizedBox(height: _sectionSpacing),
-        _buildSummary(),
+        FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * 2,
+          child: _buildSummary(),
+        ),
         SizedBox(height: _sectionSpacing),
-        _buildMonthlyChanges(),
+        FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * 3,
+          child: _buildMonthlyChanges(),
+        ),
         SizedBox(height: _sectionSpacing),
-        _buildMeasurementHistory(),
+        FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * 4,
+          child: _buildMeasurementHistory(),
+        ),
       ],
     );
   }
@@ -219,10 +266,19 @@ class _MeasurementViewState extends State<_MeasurementView>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.show_chart,
-              size: 64,
-              color: Theme.of(context).colorScheme.primary,
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0.65, end: 1),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : AppAnimationDuration.slow,
+              curve: AppAnimationCurve.softBounce,
+              builder: (context, scale, child) =>
+                  Transform.scale(scale: scale, child: child),
+              child: Icon(
+                Icons.show_chart,
+                size: 64,
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
             SizedBox(height: _itemSpacing),
             Text(
@@ -259,8 +315,9 @@ class _MeasurementViewState extends State<_MeasurementView>
         Row(
           children: [
             Expanded(
-              child: Text(
-                _formatMeasurement(last.value),
+              child: _AnimatedMeasurementValue(
+                value: last.value,
+                formatter: _formatMeasurement,
                 style: Theme.of(context).textTheme.headlineLarge,
               ),
             ),
@@ -281,14 +338,21 @@ class _MeasurementViewState extends State<_MeasurementView>
           children: [
             Row(
               children: [
-                Icon(
-                  _getChangeIcon(change),
-                  color: Theme.of(context).colorScheme.primary,
-                  size: 20,
+                AnimatedSwitcher(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : AppAnimationDuration.counter,
+                  child: Icon(
+                    _getChangeIcon(change),
+                    key: ValueKey(_getChangeIcon(change)),
+                    color: Theme.of(context).colorScheme.primary,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  _formatChange(change),
+                _AnimatedMeasurementValue(
+                  value: change,
+                  formatter: _formatChange,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ],
@@ -322,7 +386,12 @@ class _MeasurementViewState extends State<_MeasurementView>
             SizedBox(height: _itemSpacing),
             _buildPeriodSelector(),
             SizedBox(height: _sectionSpacing),
-            _buildChartContent(measurements),
+            AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : AppAnimationDuration.normal,
+              child: _buildChartContent(measurements),
+            ),
           ],
         ),
       ),
@@ -351,17 +420,20 @@ class _MeasurementViewState extends State<_MeasurementView>
         return Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: ChoiceChip(
-              label: Center(child: Text(_getPeriodTitle(period))),
-              selected: _selectedPeriod == period,
-              showCheckmark: false,
-              selectedColor: Theme.of(context).colorScheme.primary,
-              labelStyle: TextStyle(color: _getPeriodTextColor(period)),
-              onSelected: (selected) {
-                if (selected) {
-                  _handlePeriodChanged(period);
-                }
-              },
+            child: ScaleTapAnimation(
+              pressedScale: 0.94,
+              child: ChoiceChip(
+                label: Center(child: Text(_getPeriodTitle(period))),
+                selected: _selectedPeriod == period,
+                showCheckmark: false,
+                selectedColor: Theme.of(context).colorScheme.primary,
+                labelStyle: TextStyle(color: _getPeriodTextColor(period)),
+                onSelected: (selected) {
+                  if (selected) {
+                    _handlePeriodChanged(period);
+                  }
+                },
+              ),
             ),
           ),
         );
@@ -393,6 +465,7 @@ class _MeasurementViewState extends State<_MeasurementView>
   }
 
   void _handlePeriodChanged(_ChartPeriod period) {
+    if (_selectedPeriod == period) return;
     setState(() {
       _selectedPeriod = period;
     });
@@ -434,14 +507,16 @@ class _MeasurementViewState extends State<_MeasurementView>
         Expanded(
           child: _MeasurementSummaryCard(
             title: _strings.firstMeasurement,
-            value: _formatMeasurement(widget.measurements.first.value),
+            value: widget.measurements.first.value,
+            formatter: _formatMeasurement,
           ),
         ),
         SizedBox(width: _itemSpacing),
         Expanded(
           child: _MeasurementSummaryCard(
             title: _strings.lastMeasurement,
-            value: _formatMeasurement(widget.measurements.last.value),
+            value: widget.measurements.last.value,
+            formatter: _formatMeasurement,
           ),
         ),
       ],
@@ -466,8 +541,18 @@ class _MeasurementViewState extends State<_MeasurementView>
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: changes.length,
+          findChildIndexCallback: (key) {
+            final index = changes.indexWhere((item) =>
+                key == ValueKey(DateTime(item.current.date.year, item.current.date.month)));
+            return index < 0 ? null : index;
+          },
           itemBuilder: (context, index) {
-            return _buildMonthlyChangeItem(changes[index]);
+            final item = changes[index];
+            return FadeSlideAnimation(
+              key: ValueKey(DateTime(item.current.date.year, item.current.date.month)),
+              delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+              child: _buildMonthlyChangeItem(item),
+            );
           },
         ),
       ],
@@ -541,10 +626,20 @@ class _MeasurementViewState extends State<_MeasurementView>
         SizedBox(height: _itemSpacing),
         ListView.builder(
           itemCount: history.length,
+          findChildIndexCallback: (key) {
+            final index = history.indexWhere((item) =>
+                key == ValueKey(DateUtils.dateOnly(item.date)));
+            return index < 0 ? null : index;
+          },
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            return _buildHistoryItem(history[index]);
+            final measurement = history[index];
+            return FadeSlideAnimation(
+              key: ValueKey(DateUtils.dateOnly(measurement.date)),
+              delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+              child: _buildHistoryItem(measurement),
+            );
           },
         ),
       ],
@@ -624,7 +719,13 @@ class _MeasurementChart extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: _chartHeight,
-      child: LineChart(_buildChartData(context)),
+      child: LineChart(
+        _buildChartData(context),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : AppAnimationDuration.chart,
+        curve: AppAnimationCurve.smooth,
+      ),
     );
   }
 
@@ -787,10 +888,15 @@ class _MeasurementChart extends StatelessWidget {
 // İlk ve son ölçüm kartlarımız
 
 class _MeasurementSummaryCard extends StatelessWidget {
-  const _MeasurementSummaryCard({required this.title, required this.value});
+  const _MeasurementSummaryCard({
+    required this.title,
+    required this.value,
+    required this.formatter,
+  });
 
   final String title;
-  final String value;
+  final double value;
+  final String Function(double) formatter;
 
   @override
   Widget build(BuildContext context) {
@@ -803,10 +909,43 @@ class _MeasurementSummaryCard extends StatelessWidget {
           children: [
             Text(title, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 8),
-            Text(value, style: Theme.of(context).textTheme.headlineSmall),
+            _AnimatedMeasurementValue(
+              value: value,
+              formatter: formatter,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+// Ölçüm değerleri için ortak geçiş animasyonu.
+class _AnimatedMeasurementValue extends StatelessWidget {
+  const _AnimatedMeasurementValue({
+    required this.value,
+    required this.formatter,
+    this.style,
+  });
+
+  final double value;
+  final String Function(double) formatter;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return Text(formatter(value), style: style);
+    }
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: value, end: value),
+      duration: AppAnimationDuration.progress,
+      curve: AppAnimationCurve.entrance,
+      builder: (context, animatedValue, child) {
+        return Text(formatter(animatedValue), style: style);
+      },
     );
   }
 }

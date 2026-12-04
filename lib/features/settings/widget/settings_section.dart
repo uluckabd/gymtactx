@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../model/settings_item.dart';
 
@@ -81,18 +84,23 @@ class _SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      onTap: item.onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      leading: _buildLeading(context),
-      title: _buildTitle(context),
-      subtitle: _buildSubtitle(context),
-      trailing: _buildTrailing(context),
+    return ScaleTapAnimation(
+      pressedScale: 0.97,
+      child: ListTile(
+        onTap: item.onTap,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        leading: _buildLeading(context),
+        title: _buildTitle(context),
+        subtitle: _buildSubtitle(context),
+        trailing: _buildTrailing(context),
+      ),
     );
   }
 
   Widget _buildLeading(BuildContext context) {
     final Color color = _getItemColor(context);
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       width: _iconContainerSize,
@@ -101,7 +109,17 @@ class _SettingsTile extends StatelessWidget {
         color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(_iconRadius),
       ),
-      child: Icon(item.icon, color: color, size: _iconSize),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.75, end: 1.0),
+        duration: animationsDisabled
+            ? Duration.zero
+            : AppAnimationDuration.slow,
+        curve: AppAnimationCurve.softBounce,
+        builder: (context, scale, child) {
+          return Transform.scale(scale: scale, child: child);
+        },
+        child: Icon(item.icon, color: color, size: _iconSize),
+      ),
     );
   }
 
@@ -130,19 +148,41 @@ class _SettingsTile extends StatelessWidget {
   Widget _buildTrailing(BuildContext context) {
     final String? value = item.value;
 
+    final theme = Theme.of(context);
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (value != null && value.isNotEmpty) ...[
-          Text(value, style: Theme.of(context).textTheme.bodySmall),
+          AnimatedSwitcher(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppAnimationDuration.normal,
+            switchInCurve: AppAnimationCurve.entrance,
+            switchOutCurve: AppAnimationCurve.exit,
+            layoutBuilder: (currentChild, previousChildren) {
+              return Stack(
+                alignment: Alignment.centerRight,
+                children: [
+                  ...previousChildren,
+                  if (currentChild != null) currentChild,
+                ],
+              );
+            },
+            child: Text(
+              value,
+              key: ValueKey(value),
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
           const SizedBox(width: 6),
         ],
         Icon(
           Icons.chevron_right,
           size: 20,
           color: item.isDestructive
-              ? Theme.of(context).colorScheme.error
-              : Theme.of(context).colorScheme.onSurfaceVariant,
+              ? theme.colorScheme.error
+              : theme.colorScheme.onSurfaceVariant,
         ),
       ],
     );

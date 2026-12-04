@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
 
 import '../../../product/widgets/profile_card_image.dart';
 
@@ -77,7 +79,6 @@ class ProfileNavigationCard extends StatelessWidget {
   }
 
   Widget _buildHorizontalInformation(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Padding(
@@ -86,7 +87,7 @@ class ProfileNavigationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: colorScheme.primary, size: 24),
+          _buildAnimatedIcon(context),
           const SizedBox(height: 8),
           Text(
             title,
@@ -126,7 +127,7 @@ class ProfileNavigationCard extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 4),
-        Icon(Icons.arrow_outward, size: 14, color: colorScheme.primary),
+        _buildAnimatedArrow(context, size: 16),
       ],
     );
   }
@@ -191,8 +192,64 @@ class ProfileNavigationCard extends StatelessWidget {
   // Kart görseli
 
   Widget _buildImage() {
-    return SizedBox.expand(
-      child: ProfileCardImage(name: imageName, fit: BoxFit.cover),
+    return Builder(
+      builder: (context) {
+        final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+        return ClipRect(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(
+              begin: animationsDisabled ? 1.0 : 1.08,
+              end: 1.0,
+            ),
+            duration: animationsDisabled
+                ? Duration.zero
+                : AppAnimationDuration.achievement,
+            curve: AppAnimationCurve.smooth,
+            builder: (context, scale, child) {
+              return Transform.scale(scale: scale, child: child);
+            },
+            child: SizedBox.expand(
+              child: ProfileCardImage(name: imageName, fit: BoxFit.cover),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildAnimatedIcon(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.65, end: 1.0),
+      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.slow,
+      curve: AppAnimationCurve.softBounce,
+      builder: (context, scale, child) {
+        return Transform.scale(scale: scale, child: child);
+      },
+      child: Icon(icon, color: colorScheme.primary, size: 24),
+    );
+  }
+
+  Widget _buildAnimatedArrow(BuildContext context, {required double size}) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: animationsDisabled ? 0.0 : -5.0, end: 0.0),
+      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.slow,
+      curve: AppAnimationCurve.smooth,
+      builder: (context, offset, child) {
+        return Transform.translate(
+          offset: Offset(offset, -offset),
+          child: child,
+        );
+      },
+      child: Icon(Icons.arrow_outward, size: size, color: colorScheme.primary),
     );
   }
 }

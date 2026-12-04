@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../product/animation/app_animation_curve.dart';
+import '../../product/animation/app_animation_duration.dart';
+import '../../product/animation/fade_slide_animation.dart';
+import '../../product/animation/scale_tap_animation.dart';
 import '../../product/language/app_strings.dart';
 import 'model/exercise.dart';
 import 'model/training_program.dart';
@@ -204,6 +208,7 @@ class _ProgramPageState extends State<ProgramPage>
     _tabController = TabController(
       length: ExerciseCategory.values.length,
       vsync: this,
+      animationDuration: AppAnimationDuration.pageTransition,
     );
   }
 
@@ -220,8 +225,11 @@ class _ProgramPageState extends State<ProgramPage>
     return SafeArea(
       child: Column(
         children: [
-          _buildProgramHeader(),
-          _buildTabBar(),
+          FadeSlideAnimation(child: _buildProgramHeader()),
+          FadeSlideAnimation(
+            delay: AppAnimationDuration.staggerInterval,
+            child: _buildTabBar(),
+          ),
           Expanded(child: _buildTabBarView()),
         ],
       ),
@@ -434,7 +442,16 @@ class _ProgramIcon extends StatelessWidget {
         color: primaryColor.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Icon(icon, color: primaryColor, size: size * 0.55),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0.75, end: 1.0),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : AppAnimationDuration.slow,
+        curve: AppAnimationCurve.softBounce,
+        builder: (context, scale, child) =>
+            Transform.scale(scale: scale, child: child),
+        child: Icon(icon, color: primaryColor, size: size * 0.55),
+      ),
     );
   }
 }
@@ -461,14 +478,16 @@ class _ExerciseCategoryView extends StatelessWidget {
     final List<Exercise> exercises = program.getExercisesByCategory(category);
 
     if (exercises.isEmpty) {
-      return _buildEmptyState(context);
+      return FadeSlideAnimation(child: _buildEmptyState(context));
     }
 
     return Padding(
       padding: EdgeInsets.all(_horizontalPadding),
       child: Column(
         children: [
-          _buildCategoryHeader(context, exercises.length),
+          FadeSlideAnimation(
+            child: _buildCategoryHeader(context, exercises.length),
+          ),
           SizedBox(height: _itemSpacing),
           Expanded(
             child: ListView(
@@ -490,9 +509,15 @@ class _ExerciseCategoryView extends StatelessWidget {
             style: Theme.of(context).textTheme.titleLarge,
           ),
         ),
-        Text(
-          '$exerciseCount ${_strings.exercise}',
-          style: Theme.of(context).textTheme.bodySmall,
+        AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.counter,
+          child: Text(
+            '$exerciseCount ${_strings.exercise}',
+            key: ValueKey(exerciseCount),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ),
       ],
     );
@@ -507,24 +532,31 @@ class _ExerciseCategoryView extends StatelessWidget {
   }
 
   Widget _buildMuscleGroups() {
-    return Column(
-      children: MuscleGroup.values.map((muscleGroup) {
-        final List<Exercise> exercises = program.getExercisesByMuscleGroup(
-          muscleGroup,
-        );
+    final groups = MuscleGroup.values.where((group) {
+      return program.getExercisesByMuscleGroup(group).isNotEmpty;
+    }).toList();
 
-        if (exercises.isEmpty) {
-          return const SizedBox.shrink();
-        }
-
-        return Padding(
-          padding: EdgeInsets.only(bottom: _itemSpacing),
-          child: _MuscleGroupCard(
-            muscleGroup: muscleGroup,
-            exercises: exercises,
+    return ListView.builder(
+      shrinkWrap: true,
+      primary: false,
+      padding: EdgeInsets.zero,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: groups.length,
+      itemBuilder: (context, index) {
+        final muscleGroup = groups[index];
+        return FadeSlideAnimation(
+          key: ValueKey(muscleGroup),
+          delay: AppAnimationDuration.staggerInterval *
+              (index > 4 ? 4 : index),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: _itemSpacing),
+            child: _MuscleGroupCard(
+              muscleGroup: muscleGroup,
+              exercises: program.getExercisesByMuscleGroup(muscleGroup),
+            ),
           ),
         );
-      }).toList(),
+      },
     );
   }
 
@@ -569,6 +601,12 @@ class _MuscleGroupCard extends StatelessWidget {
       key: PageStorageKey(muscleGroup),
       initiallyExpanded: false,
       maintainState: true,
+      expansionAnimationStyle: MediaQuery.disableAnimationsOf(context)
+          ? AnimationStyle.noAnimation
+          : AnimationStyle(
+              duration: AppAnimationDuration.normal,
+              curve: AppAnimationCurve.smooth,
+            ),
       backgroundColor: colorScheme.onSurface.withValues(alpha: 0.055),
       collapsedBackgroundColor: colorScheme.onSurface.withValues(alpha: 0.055),
       iconColor: colorScheme.primary,
@@ -627,7 +665,15 @@ class _ExerciseListCard extends StatelessWidget {
           return const Divider(height: 24);
         },
         itemBuilder: (context, index) {
-          return _ExerciseRow(exercise: exercises[index], icon: _categoryIcon);
+          return FadeSlideAnimation(
+            key: ValueKey(index),
+            delay: AppAnimationDuration.staggerInterval *
+                (index > 4 ? 4 : index),
+            child: _ExerciseRow(
+              exercise: exercises[index],
+              icon: _categoryIcon,
+            ),
+          );
         },
       ),
     );
@@ -687,12 +733,15 @@ class _ExerciseRow extends StatelessWidget {
   }
 
   Widget _buildVideoButton(BuildContext context) {
-    return IconButton(
-      onPressed: () => _handleVideo(context),
-      tooltip: const AppStrings().exerciseVideo,
-      icon: Icon(
-        Icons.play_circle_outline,
-        color: Theme.of(context).colorScheme.primary,
+    return ScaleTapAnimation(
+      pressedScale: 0.90,
+      child: IconButton(
+        onPressed: () => _handleVideo(context),
+        tooltip: const AppStrings().exerciseVideo,
+        icon: Icon(
+          Icons.play_circle_outline,
+          color: Theme.of(context).colorScheme.primary,
+        ),
       ),
     );
   }
@@ -702,6 +751,12 @@ class _ExerciseRow extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
+          ? AnimationStyle.noAnimation
+          : AnimationStyle(
+              duration: AppAnimationDuration.pageTransition,
+              reverseDuration: AppAnimationDuration.navigation,
+            ),
       builder: (context) {
         return _ExerciseVideoSheet(exercise: exercise);
       },
@@ -785,9 +840,12 @@ class _ExerciseVideoSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildHeader(context),
+            FadeSlideAnimation(child: _buildHeader(context)),
             SizedBox(height: _sectionSpacing),
-            _buildVideoArea(context),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval,
+              child: _buildVideoArea(context),
+            ),
           ],
         ),
       ),
@@ -803,9 +861,12 @@ class _ExerciseVideoSheet extends StatelessWidget {
             style: Theme.of(context).textTheme.headlineSmall,
           ),
         ),
-        IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.close),
+        ScaleTapAnimation(
+          pressedScale: 0.90,
+          child: IconButton(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close),
+          ),
         ),
       ],
     );

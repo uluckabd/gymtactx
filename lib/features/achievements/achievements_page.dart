@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../product/animation/app_animation_curve.dart';
+import '../../product/animation/app_animation_duration.dart';
+import '../../product/animation/fade_slide_animation.dart';
+import '../../product/animation/scale_tap_animation.dart';
 import '../../product/language/app_strings.dart';
 import 'model/achievement.dart';
 import 'widget/achievement_badge.dart';
@@ -46,13 +50,24 @@ class _AchievementsPageState extends State<AchievementsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildSummary(),
+            FadeSlideAnimation(
+              child: _buildSummary(),
+            ),
             SizedBox(height: _sectionSpacing),
-            _buildLatestAchievement(),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 1,
+              child: _buildLatestAchievement(),
+            ),
             SizedBox(height: _sectionSpacing),
-            _buildSectionTitle(_strings.badgeCollection),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 2,
+              child: _buildSectionTitle(_strings.badgeCollection),
+            ),
             SizedBox(height: _itemSpacing),
-            _buildCollection(),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 3,
+              child: _buildCollection(),
+            ),
           ],
         ),
       ),
@@ -141,12 +156,22 @@ class _AchievementsPageState extends State<AchievementsPage> {
         childAspectRatio: 0.65,
       ),
       itemCount: achievements.length,
+      findChildIndexCallback: (key) {
+        final index = achievements.indexWhere(
+          (achievement) => ValueKey(achievement.id) == key,
+        );
+        return index < 0 ? null : index;
+      },
       itemBuilder: (context, index) {
         final Achievement achievement = achievements[index];
 
-        return _AchievementGridItem(
-          achievement: achievement,
-          onTap: () => _handleAchievementTap(achievement),
+        return FadeSlideAnimation(
+          key: ValueKey(achievement.id),
+          delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+          child: _AchievementGridItem(
+            achievement: achievement,
+            onTap: () => _handleAchievementTap(achievement),
+          ),
         );
       },
     );
@@ -388,7 +413,11 @@ class _AchievementSummaryCard extends StatelessWidget {
       children: [
         Text(_strings.achievementProgress, style: textTheme.bodySmall),
         const SizedBox(height: 6),
-        Text('$earnedCount / $totalCount', style: textTheme.headlineLarge),
+        _AnimatedAchievementCount(
+          value: earnedCount,
+          suffix: ' / $totalCount',
+          style: textTheme.headlineLarge,
+        ),
         Text(_strings.badgesEarned, style: textTheme.titleSmall),
         const SizedBox(height: 8),
         Text(_strings.achievementMotivation, style: textTheme.bodySmall),
@@ -449,8 +478,10 @@ class _AchievementProgressRing extends StatelessWidget {
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: progress),
-      duration: const Duration(milliseconds: 900),
-      curve: Curves.easeOutCubic,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppAnimationDuration.progress,
+      curve: AppAnimationCurve.entrance,
       builder: (context, value, child) {
         return SizedBox.square(
           dimension: _size,
@@ -508,7 +539,10 @@ class _AchievementStatistic extends StatelessWidget {
       children: [
         Icon(icon, color: Theme.of(context).colorScheme.primary),
         const SizedBox(height: 8),
-        Text(value.toString(), style: Theme.of(context).textTheme.titleLarge),
+        _AnimatedAchievementCount(
+          value: value,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         const SizedBox(height: 4),
         Text(
           title,
@@ -611,25 +645,40 @@ class _AchievementFilterBar extends StatelessWidget {
   Widget _buildFilterButton(BuildContext context, AchievementFilter filter) {
     final colorScheme = Theme.of(context).colorScheme;
     final bool isSelected = filter == selectedFilter;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppAnimationDuration.normal;
 
-    return Material(
-      color: isSelected
-          ? colorScheme.primary
-          : colorScheme.onSurface.withValues(alpha: 0.07),
-      borderRadius: BorderRadius.circular(24),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => onChanged(filter),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-          child: Text(
-            _getFilterTitle(filter),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: isSelected
-                  ? colorScheme.onPrimary
-                  : colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
+    return ScaleTapAnimation(
+      pressedScale: 0.94,
+      child: AnimatedContainer(
+        duration: duration,
+        curve: AppAnimationCurve.smooth,
+        decoration: BoxDecoration(
+          color: isSelected
+              ? colorScheme.primary
+              : colorScheme.onSurface.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(24),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => onChanged(filter),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+              child: AnimatedDefaultTextStyle(
+                duration: duration,
+                curve: AppAnimationCurve.smooth,
+                style: TextStyle(
+                  color: isSelected
+                      ? colorScheme.onPrimary
+                      : colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+                child: Text(_getFilterTitle(filter), textAlign: TextAlign.center),
+              ),
             ),
           ),
         ),
@@ -701,9 +750,22 @@ class _AchievementGridItem extends StatelessWidget {
   Widget _buildStatus(BuildContext context) {
     return SizedBox(
       height: 28,
-      child: achievement.isEarned
-          ? _buildEarnedIcon(context)
-          : _buildProgress(context),
+      child: AnimatedSwitcher(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : AppAnimationDuration.normal,
+        layoutBuilder: (currentChild, previousChildren) => Stack(
+          alignment: Alignment.center,
+          fit: StackFit.passthrough,
+          children: [...previousChildren, if (currentChild != null) currentChild],
+        ),
+        child: KeyedSubtree(
+          key: ValueKey(achievement.isEarned),
+          child: achievement.isEarned
+              ? _buildEarnedIcon(context)
+              : _buildProgress(context),
+        ),
+      ),
     );
   }
 
@@ -743,11 +805,18 @@ class _AchievementProgressBar extends StatelessWidget {
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
-      child: LinearProgressIndicator(
-        value: progress,
-        minHeight: 5,
-        color: colorScheme.primary,
-        backgroundColor: colorScheme.outline.withValues(alpha: 0.25),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: progress.clamp(0.0, 1.0).toDouble()),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : AppAnimationDuration.progress,
+        curve: AppAnimationCurve.entrance,
+        builder: (context, value, child) => LinearProgressIndicator(
+          value: value,
+          minHeight: 5,
+          color: colorScheme.primary,
+          backgroundColor: colorScheme.outline.withValues(alpha: 0.25),
+        ),
       ),
     );
   }
@@ -773,15 +842,29 @@ class _AchievementDetailSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildHeader(context),
+            FadeSlideAnimation(
+              child: _buildHeader(context),
+            ),
             SizedBox(height: _sectionSpacing),
-            _buildBadge(),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 1,
+              child: _buildBadge(),
+            ),
             SizedBox(height: _sectionSpacing),
-            _buildDescription(context),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 2,
+              child: _buildDescription(context),
+            ),
             SizedBox(height: _sectionSpacing),
-            _buildProgressInformation(context),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 3,
+              child: _buildProgressInformation(context),
+            ),
             SizedBox(height: _sectionSpacing),
-            _buildStatus(context),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 4,
+              child: _buildStatus(context),
+            ),
           ],
         ),
       ),
@@ -797,9 +880,12 @@ class _AchievementDetailSheet extends StatelessWidget {
             style: Theme.of(context).textTheme.headlineSmall,
           ),
         ),
-        IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.close),
+        ScaleTapAnimation(
+          pressedScale: 0.90,
+          child: IconButton(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close),
+          ),
         ),
       ],
     );
@@ -907,7 +993,7 @@ class _AchievementCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Card(
+    final card = Card(
       margin: EdgeInsets.zero,
       elevation: 0,
       clipBehavior: Clip.antiAlias,
@@ -925,6 +1011,12 @@ class _AchievementCard extends StatelessWidget {
         child: Padding(padding: EdgeInsets.all(padding), child: child),
       ),
     );
+
+    return ScaleTapAnimation(
+      enabled: onTap != null,
+      pressedScale: 0.97,
+      child: card,
+    );
   }
 }
 
@@ -936,4 +1028,33 @@ String _formatAchievementDate(DateTime date) {
   return '${date.day} '
       '${strings.monthNames[date.month - 1]} '
       '${date.year}';
+}
+
+// Başarı sayaçları için ortak bileşen.
+class _AnimatedAchievementCount extends StatelessWidget {
+  const _AnimatedAchievementCount({
+    required this.value,
+    required this.style,
+    this.suffix = '',
+  });
+
+  final int value;
+  final TextStyle? style;
+  final String suffix;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return Text('$value$suffix', style: style);
+    }
+    return TweenAnimationBuilder<int>(
+      tween: IntTween(begin: 0, end: value),
+      duration: AppAnimationDuration.progress,
+      curve: AppAnimationCurve.entrance,
+      builder: (context, animatedValue, child) => Text(
+        '$animatedValue$suffix',
+        style: style,
+      ),
+    );
+  }
 }

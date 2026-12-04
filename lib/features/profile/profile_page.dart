@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../product/animation/app_animation_duration.dart';
+import '../../product/animation/app_page_transition.dart';
+import '../../product/animation/fade_slide_animation.dart';
+import '../../product/animation/scale_tap_animation.dart';
 import '../../product/constants/app_images.dart';
 import '../../product/language/app_strings.dart';
 import '../achievements/model/achievement.dart';
@@ -47,10 +51,13 @@ class _ProfilePageState extends State<ProfilePage> {
       leading: const Icon(Icons.bolt),
       title: Text(_strings.myProfile),
       actions: [
-        IconButton(
-          onPressed: _handleSettings,
-          tooltip: _strings.settings,
-          icon: const Icon(Icons.settings_outlined),
+        ScaleTapAnimation(
+          pressedScale: 0.90,
+          child: IconButton(
+            onPressed: _handleSettings,
+            tooltip: _strings.settings,
+            icon: const Icon(Icons.settings_outlined),
+          ),
         ),
       ],
     );
@@ -68,9 +75,12 @@ class _ProfilePageState extends State<ProfilePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildProfileInformation(),
+            FadeSlideAnimation(child: _buildProfileInformation()),
             SizedBox(height: _sectionSpacing),
-            _buildPanelTitle(),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval,
+              child: _buildPanelTitle(),
+            ),
             SizedBox(height: _itemSpacing),
             _buildAthletePanel(),
           ],
@@ -101,13 +111,13 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _buildAthletePanel() {
     return Column(
       children: [
-        _buildProgramCard(),
+        _buildAnimatedNavigationCard(index: 2, child: _buildProgramCard()),
         SizedBox(height: _itemSpacing),
         _buildFirstCardRow(),
         SizedBox(height: _itemSpacing),
         _buildSecondCardRow(),
         SizedBox(height: _itemSpacing),
-        _buildGymCard(),
+        _buildAnimatedNavigationCard(index: 7, child: _buildGymCard()),
       ],
     );
   }
@@ -116,9 +126,19 @@ class _ProfilePageState extends State<ProfilePage> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: _buildProgressCard()),
+        Expanded(
+          child: _buildAnimatedNavigationCard(
+            index: 3,
+            child: _buildProgressCard(),
+          ),
+        ),
         SizedBox(width: _itemSpacing),
-        Expanded(child: _buildCalendarCard()),
+        Expanded(
+          child: _buildAnimatedNavigationCard(
+            index: 4,
+            child: _buildCalendarCard(),
+          ),
+        ),
       ],
     );
   }
@@ -127,10 +147,33 @@ class _ProfilePageState extends State<ProfilePage> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: _buildAchievementsCard()),
+        Expanded(
+          child: _buildAnimatedNavigationCard(
+            index: 5,
+            child: _buildAchievementsCard(),
+          ),
+        ),
         SizedBox(width: _itemSpacing),
-        Expanded(child: _buildNutritionCard()),
+        Expanded(
+          child: _buildAnimatedNavigationCard(
+            index: 6,
+            child: _buildNutritionCard(),
+          ),
+        ),
       ],
+    );
+  }
+
+  Widget _buildAnimatedNavigationCard({
+    required int index,
+    required Widget child,
+  }) {
+    return FadeSlideAnimation(
+      delay: AppAnimationDuration.staggerInterval * index,
+      child: ScaleTapAnimation(
+        pressedScale: 0.97,
+        child: child,
+      ),
     );
   }
 
@@ -261,9 +304,9 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _navigateTo(Widget page) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (context) => page));
+    Navigator.of(context).push<void>(
+      AppPageTransition<void>(page: page),
+    );
   }
 
   // Geçici başarı verileri

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../controller/notification_controller.dart';
@@ -42,13 +45,13 @@ class NotificationSettingsPage extends StatelessWidget {
       slivers: [
         SliverPadding(
           padding: EdgeInsets.all(_padding),
-          sliver: SliverToBoxAdapter(child: _buildHeader(context)),
+          sliver: SliverToBoxAdapter(
+            child: FadeSlideAnimation(child: _buildHeader(context)),
+          ),
         ),
         SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: _padding),
-          sliver: SliverToBoxAdapter(
-            child: _buildSettings(context, preferences),
-          ),
+          sliver: _buildSettings(context, preferences),
         ),
         SliverToBoxAdapter(child: SizedBox(height: _padding)),
       ],
@@ -86,105 +89,108 @@ class NotificationSettingsPage extends StatelessWidget {
     BuildContext context,
     NotificationPreferences preferences,
   ) {
-    return Column(
-      children: [
-        _buildSettingItem(
-          context,
-          icon: Icons.campaign_outlined,
-          title: _strings.gymAnnouncementNotifications,
-          description: _strings.gymAnnouncementNotificationDescription,
-          value: preferences.gymAnnouncements,
-          onChanged: (value) {
-            _controller.updatePreferences(
-              preferences.copyWith(gymAnnouncements: value),
-            );
-          },
-        ),
-        SizedBox(height: _itemSpacing),
+    final settings = [
+      _NotificationSettingData(
+        icon: Icons.campaign_outlined,
+        title: _strings.gymAnnouncementNotifications,
+        description: _strings.gymAnnouncementNotificationDescription,
+        value: preferences.gymAnnouncements,
+        onChanged: (value) {
+          _controller.updatePreferences(
+            _controller.preferences.copyWith(gymAnnouncements: value),
+          );
+        },
+      ),
+      _NotificationSettingData(
+        icon: Icons.fitness_center_rounded,
+        title: _strings.workoutReminders,
+        description: _strings.workoutNotificationDescription,
+        value: preferences.workoutReminders,
+        onChanged: (value) {
+          _controller.updatePreferences(
+            _controller.preferences.copyWith(workoutReminders: value),
+          );
+        },
+      ),
+      _NotificationSettingData(
+        icon: Icons.calendar_month_outlined,
+        title: _strings.membershipReminders,
+        description: _strings.membershipNotificationDescription,
+        value: preferences.membershipReminders,
+        onChanged: (value) {
+          _controller.updatePreferences(
+            _controller.preferences.copyWith(membershipReminders: value),
+          );
+        },
+      ),
+      _NotificationSettingData(
+        icon: Icons.emoji_events_outlined,
+        title: _strings.personalRecordNotifications,
+        description: _strings.personalRecordNotificationDescription,
+        value: preferences.personalRecords,
+        onChanged: (value) {
+          _controller.updatePreferences(
+            _controller.preferences.copyWith(personalRecords: value),
+          );
+        },
+      ),
+      _NotificationSettingData(
+        icon: Icons.auto_awesome_outlined,
+        title: _strings.aiAnalysisNotifications,
+        description: _strings.aiNotificationDescription,
+        value: preferences.aiAnalysis,
+        onChanged: (value) {
+          _controller.updatePreferences(
+            _controller.preferences.copyWith(aiAnalysis: value),
+          );
+        },
+      ),
+      _NotificationSettingData(
+        icon: Icons.build_outlined,
+        title: _strings.gymFeedbackNotifications,
+        description: _strings.feedbackNotificationDescription,
+        value: preferences.gymFeedback,
+        onChanged: (value) {
+          _controller.updatePreferences(
+            _controller.preferences.copyWith(gymFeedback: value),
+          );
+        },
+      ),
+      _NotificationSettingData(
+        icon: Icons.local_offer_outlined,
+        title: _strings.campaignNotifications,
+        description: _strings.campaignNotificationDescription,
+        value: preferences.campaigns,
+        onChanged: (value) {
+          _controller.updatePreferences(
+            _controller.preferences.copyWith(campaigns: value),
+          );
+        },
+      ),
+    ];
 
-        _buildSettingItem(
-          context,
-          icon: Icons.fitness_center_rounded,
-          title: _strings.workoutReminders,
-          description: _strings.workoutNotificationDescription,
-          value: preferences.workoutReminders,
-          onChanged: (value) {
-            _controller.updatePreferences(
-              preferences.copyWith(workoutReminders: value),
-            );
-          },
-        ),
-        SizedBox(height: _itemSpacing),
+    return SliverList(
+      delegate: SliverChildBuilderDelegate((context, index) {
+        final setting = settings[index];
 
-        _buildSettingItem(
-          context,
-          icon: Icons.calendar_month_outlined,
-          title: _strings.membershipReminders,
-          description: _strings.membershipNotificationDescription,
-          value: preferences.membershipReminders,
-          onChanged: (value) {
-            _controller.updatePreferences(
-              preferences.copyWith(membershipReminders: value),
-            );
-          },
-        ),
-        SizedBox(height: _itemSpacing),
-
-        _buildSettingItem(
-          context,
-          icon: Icons.emoji_events_outlined,
-          title: _strings.personalRecordNotifications,
-          description: _strings.personalRecordNotificationDescription,
-          value: preferences.personalRecords,
-          onChanged: (value) {
-            _controller.updatePreferences(
-              preferences.copyWith(personalRecords: value),
-            );
-          },
-        ),
-        SizedBox(height: _itemSpacing),
-
-        _buildSettingItem(
-          context,
-          icon: Icons.auto_awesome_outlined,
-          title: _strings.aiAnalysisNotifications,
-          description: _strings.aiNotificationDescription,
-          value: preferences.aiAnalysis,
-          onChanged: (value) {
-            _controller.updatePreferences(
-              preferences.copyWith(aiAnalysis: value),
-            );
-          },
-        ),
-        SizedBox(height: _itemSpacing),
-
-        _buildSettingItem(
-          context,
-          icon: Icons.build_outlined,
-          title: _strings.gymFeedbackNotifications,
-          description: _strings.feedbackNotificationDescription,
-          value: preferences.gymFeedback,
-          onChanged: (value) {
-            _controller.updatePreferences(
-              preferences.copyWith(gymFeedback: value),
-            );
-          },
-        ),
-        SizedBox(height: _itemSpacing),
-
-        _buildSettingItem(
-          context,
-          icon: Icons.local_offer_outlined,
-          title: _strings.campaignNotifications,
-          description: _strings.campaignNotificationDescription,
-          value: preferences.campaigns,
-          onChanged: (value) {
-            _controller.updatePreferences(
-              preferences.copyWith(campaigns: value),
-            );
-          },
-        ),
-      ],
+        return FadeSlideAnimation(
+          key: ValueKey(setting.title),
+          delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: index == settings.length - 1 ? 0 : _itemSpacing,
+            ),
+            child: _buildSettingItem(
+              context,
+              icon: setting.icon,
+              title: setting.title,
+              description: setting.description,
+              value: setting.value,
+              onChanged: setting.onChanged,
+            ),
+          ),
+        );
+      }, childCount: settings.length),
     );
   }
 
@@ -199,25 +205,51 @@ class NotificationSettingsPage extends StatelessWidget {
     required ValueChanged<bool> onChanged,
   }) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
-    return Container(
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    final duration = animationsDisabled
+        ? Duration.zero
+        : AppAnimationDuration.notification;
+
+    return AnimatedContainer(
+      duration: duration,
+      curve: AppAnimationCurve.smooth,
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: theme.colorScheme.outline),
+        border: Border.all(
+          color: value
+              ? colorScheme.primary.withValues(alpha: 0.30)
+              : colorScheme.outline,
+        ),
       ),
       child: SwitchListTile(
         contentPadding: const EdgeInsets.all(14),
         value: value,
         onChanged: onChanged,
-        secondary: Container(
+        secondary: AnimatedContainer(
+          duration: duration,
+          curve: AppAnimationCurve.smooth,
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: theme.colorScheme.primary.withValues(alpha: 0.10),
+            color: value
+                ? colorScheme.primary.withValues(alpha: 0.12)
+                : colorScheme.onSurface.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(icon, size: 23, color: theme.colorScheme.primary),
+          child: AnimatedScale(
+            scale: value ? 1.0 : 0.85,
+            duration: duration,
+            curve: AppAnimationCurve.smooth,
+            child: Icon(
+              icon,
+              size: 23,
+              color: value ? colorScheme.primary : colorScheme.onSurfaceVariant,
+            ),
+          ),
         ),
         title: Text(
           title,
@@ -230,7 +262,7 @@ class NotificationSettingsPage extends StatelessWidget {
           child: Text(
             description,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+              color: colorScheme.onSurfaceVariant,
               height: 1.4,
             ),
           ),
@@ -238,4 +270,20 @@ class NotificationSettingsPage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _NotificationSettingData {
+  const _NotificationSettingData({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final bool value;
+  final ValueChanged<bool> onChanged;
 }

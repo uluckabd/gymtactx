@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../product/animation/app_animation_curve.dart';
+import '../../product/animation/app_animation_duration.dart';
+import '../../product/animation/fade_slide_animation.dart';
+import '../../product/animation/scale_tap_animation.dart';
 import '../../product/language/app_strings.dart';
 
 class MyGymPage extends StatelessWidget {
@@ -49,13 +53,24 @@ class MyGymPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildGymInformation(),
+            FadeSlideAnimation(
+              child: _buildGymInformation(),
+            ),
             SizedBox(height: _sectionSpacing),
-            _buildMembership(context),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 1,
+              child: _buildMembership(context),
+            ),
             SizedBox(height: _sectionSpacing),
-            _buildGymStatistics(context),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 2,
+              child: _buildGymStatistics(context),
+            ),
             SizedBox(height: _sectionSpacing),
-            _buildMembershipPackages(context),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 3,
+              child: _buildMembershipPackages(context),
+            ),
           ],
         ),
       ),
@@ -258,11 +273,23 @@ class MyGymPage extends StatelessWidget {
       children: [
         _SectionTitle(title: _strings.membershipPackages),
         SizedBox(height: _itemSpacing),
-        ...packages.map(
-          (package) => Padding(
-            padding: EdgeInsets.only(bottom: _itemSpacing),
-            child: _MembershipPackageCard(package: package),
-          ),
+        ListView.builder(
+          shrinkWrap: true,
+          primary: false,
+          padding: EdgeInsets.zero,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: packages.length,
+          itemBuilder: (context, index) {
+            final package = packages[index];
+            return FadeSlideAnimation(
+              key: ValueKey(package.months),
+              delay: AppAnimationDuration.staggerInterval * index,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: _itemSpacing),
+                child: _MembershipPackageCard(package: package),
+              ),
+            );
+          },
         ),
       ],
     );
@@ -392,7 +419,11 @@ class _GymHeader extends StatelessWidget {
         color: primaryColor.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Icon(Icons.fitness_center, size: 36, color: primaryColor),
+      child: _GymAnimatedIcon(
+        icon: Icons.fitness_center,
+        size: 36,
+        color: primaryColor,
+      ),
     );
   }
 
@@ -430,18 +461,21 @@ class _GymContactCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Material(
-      color: colorScheme.onSurface.withValues(alpha: 0.07),
-      borderRadius: BorderRadius.circular(_radius),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
+    return ScaleTapAnimation(
+      pressedScale: 0.95,
+      child: Material(
+        color: colorScheme.onSurface.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(_radius),
-        child: SizedBox(
-          height: _height,
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: _buildContent(context),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(_radius),
+          child: SizedBox(
+            height: _height,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: _buildContent(context),
+            ),
           ),
         ),
       ),
@@ -543,7 +577,11 @@ class _MembershipStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color color = _getStatusColor(context);
 
-    return Container(
+    return AnimatedContainer(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppAnimationDuration.normal,
+      curve: AppAnimationCurve.smooth,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
@@ -592,46 +630,47 @@ class _MembershipProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: _size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned.fill(child: _buildProgressIndicator(context)),
-          _buildRemainingDays(context),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProgressIndicator(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
+    // Tek animasyon ile halka ve gün sayısını eş zamanlı güncelle.
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: progress),
-      duration: const Duration(milliseconds: 900),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, child) {
-        return CircularProgressIndicator(
-          value: value,
-          strokeWidth: _strokeWidth,
-          strokeCap: StrokeCap.round,
-          color: colorScheme.primary,
-          backgroundColor: colorScheme.outline.withValues(alpha: 0.25),
+      key: ValueKey((remainingDays, progress, animationsDisabled)),
+      tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.0, end: 1.0),
+      duration: animationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.progress,
+      curve: AppAnimationCurve.entrance,
+      builder: (context, fraction, child) {
+        return SizedBox.square(
+          dimension: _size,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: CircularProgressIndicator(
+                  value: progress * fraction,
+                  strokeWidth: _strokeWidth,
+                  strokeCap: StrokeCap.round,
+                  color: colorScheme.primary,
+                  backgroundColor: colorScheme.outline.withValues(alpha: 0.25),
+                ),
+              ),
+              _buildRemainingDays(context, (remainingDays * fraction).round()),
+            ],
+          ),
         );
       },
     );
   }
 
-  Widget _buildRemainingDays(BuildContext context) {
+  Widget _buildRemainingDays(BuildContext context, int days) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          remainingDays.toString(),
-          style: Theme.of(
-            context,
-          ).textTheme.headlineLarge?.copyWith(fontSize: 44),
+          days.toString(),
+          style: Theme.of(context).textTheme.headlineLarge?.copyWith(fontSize: 44),
         ),
         Text(
           _strings.remainingDays,
@@ -702,9 +741,21 @@ class _GymStatisticCard extends StatelessWidget {
         children: [
           _buildIcon(context),
           const SizedBox(height: 12),
-          Text(
-            value.toString(),
-            style: Theme.of(context).textTheme.headlineLarge,
+          TweenAnimationBuilder<int>(
+            tween: IntTween(
+              begin: MediaQuery.disableAnimationsOf(context) ? value : 0,
+              end: value,
+            ),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppAnimationDuration.progress,
+            curve: AppAnimationCurve.entrance,
+            builder: (context, animatedValue, child) {
+              return Text(
+                animatedValue.toString(),
+                style: Theme.of(context).textTheme.headlineLarge,
+              );
+            },
           ),
           const SizedBox(height: 4),
           Text(title, style: Theme.of(context).textTheme.bodyMedium),
@@ -722,7 +773,7 @@ class _GymStatisticCard extends StatelessWidget {
         color: primaryColor.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Icon(icon, color: primaryColor, size: 26),
+      child: _GymAnimatedIcon(icon: icon, color: primaryColor, size: 26),
     );
   }
 }
@@ -798,6 +849,27 @@ class _MembershipPackageCard extends StatelessWidget {
     return price.replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+(?!\d))'),
       (match) => '.',
+    );
+  }
+}
+
+// Salon ekranına özel ikon animasyonu.
+class _GymAnimatedIcon extends StatelessWidget {
+  const _GymAnimatedIcon({required this.icon, required this.color, required this.size});
+
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.7, end: 1.0),
+      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.slow,
+      curve: AppAnimationCurve.softBounce,
+      builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+      child: Icon(icon, color: color, size: size),
     );
   }
 }

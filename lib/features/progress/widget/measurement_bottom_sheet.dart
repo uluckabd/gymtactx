@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../model/body_measurement.dart';
@@ -65,15 +69,27 @@ class _MeasurementBottomSheetState extends State<MeasurementBottomSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildHeader(),
+          FadeSlideAnimation(child: _buildHeader()),
           SizedBox(height: _sectionSpacing),
-          _buildMeasurementTypeField(),
+          FadeSlideAnimation(
+            delay: AppAnimationDuration.staggerInterval,
+            child: _buildMeasurementTypeField(),
+          ),
           SizedBox(height: _inputSpacing),
-          _buildMeasurementValueField(),
+          FadeSlideAnimation(
+            delay: AppAnimationDuration.staggerInterval * 2,
+            child: _buildMeasurementValueField(),
+          ),
           SizedBox(height: _inputSpacing),
-          _buildDateField(),
+          FadeSlideAnimation(
+            delay: AppAnimationDuration.staggerInterval * 3,
+            child: _buildDateField(),
+          ),
           SizedBox(height: _sectionSpacing),
-          _buildSaveButton(),
+          FadeSlideAnimation(
+            delay: AppAnimationDuration.staggerInterval * 4,
+            child: _buildSaveButton(),
+          ),
         ],
       ),
     );
@@ -88,7 +104,13 @@ class _MeasurementBottomSheetState extends State<MeasurementBottomSheet> {
             style: Theme.of(context).textTheme.headlineSmall,
           ),
         ),
-        IconButton(onPressed: _handleClose, icon: const Icon(Icons.close)),
+        ScaleTapAnimation(
+          pressedScale: 0.90,
+          child: IconButton(
+            onPressed: _handleClose,
+            icon: const Icon(Icons.close),
+          ),
+        ),
       ],
     );
   }
@@ -99,16 +121,33 @@ class _MeasurementBottomSheetState extends State<MeasurementBottomSheet> {
       child: OverlayPortal(
         controller: _overlayController,
         overlayChildBuilder: _buildMeasurementOverlay,
-        child: InkWell(
-          onTap: _overlayController.toggle,
-          borderRadius: BorderRadius.circular(12),
-          child: InputDecorator(
-            decoration: InputDecoration(
-              labelText: _strings.measurementType,
-              prefixIcon: const Icon(Icons.straighten),
-              suffixIcon: const Icon(Icons.keyboard_arrow_down),
+        child: ScaleTapAnimation(
+          pressedScale: 0.98,
+          child: InkWell(
+            onTap: _overlayController.toggle,
+            borderRadius: BorderRadius.circular(12),
+            child: InputDecorator(
+              decoration: InputDecoration(
+                labelText: _strings.measurementType,
+                prefixIcon: const Icon(Icons.straighten),
+                suffixIcon: const Icon(Icons.keyboard_arrow_down),
+              ),
+              child: AnimatedSwitcher(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : AppAnimationDuration.normal,
+                layoutBuilder: (currentChild, previousChildren) {
+                  return Stack(
+                    alignment: Alignment.centerLeft,
+                    children: [
+                      ...previousChildren,
+                      if (currentChild != null) currentChild,
+                    ],
+                  );
+                },
+                child: Text(_selectedType.title, key: ValueKey(_selectedType)),
+              ),
             ),
-            child: Text(_selectedType.title),
           ),
         ),
       ),
@@ -127,20 +166,24 @@ class _MeasurementBottomSheetState extends State<MeasurementBottomSheet> {
         targetAnchor: Alignment.bottomLeft,
         followerAnchor: Alignment.topLeft,
         offset: const Offset(0, 4),
-        child: Material(
-          elevation: 8,
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(12),
-          clipBehavior: Clip.antiAlias,
-          child: SizedBox(
-            height: 150,
-            child: ListView.builder(
-              padding: EdgeInsets.zero,
-              primary: false,
-              itemCount: MeasurementType.values.length,
-              itemBuilder: (context, index) {
-                return _buildMeasurementOption(MeasurementType.values[index]);
-              },
+        child: FadeSlideAnimation(
+          duration: AppAnimationDuration.normal,
+          beginOffset: const Offset(0, -0.06),
+          child: Material(
+            elevation: 8,
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(12),
+            clipBehavior: Clip.antiAlias,
+            child: SizedBox(
+              height: 150,
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                primary: false,
+                itemCount: MeasurementType.values.length,
+                itemBuilder: (context, index) {
+                  return _buildMeasurementOption(MeasurementType.values[index]);
+                },
+              ),
             ),
           ),
         ),
@@ -178,24 +221,52 @@ class _MeasurementBottomSheetState extends State<MeasurementBottomSheet> {
   }
 
   Widget _buildDateField() {
-    return InkWell(
-      onTap: _handleDateSelection,
-      borderRadius: BorderRadius.circular(12),
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: _strings.measurementDate,
-          prefixIcon: const Icon(Icons.calendar_today_outlined),
-          suffixIcon: const Icon(Icons.keyboard_arrow_down),
+    return ScaleTapAnimation(
+      pressedScale: 0.98,
+      child: InkWell(
+        onTap: _handleDateSelection,
+        borderRadius: BorderRadius.circular(12),
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: _strings.measurementDate,
+            prefixIcon: const Icon(Icons.calendar_today_outlined),
+            suffixIcon: const Icon(Icons.keyboard_arrow_down),
+          ),
+          child: AnimatedSwitcher(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppAnimationDuration.normal,
+            switchInCurve: AppAnimationCurve.entrance,
+            switchOutCurve: AppAnimationCurve.exit,
+            layoutBuilder: (currentChild, previousChildren) {
+              return Stack(
+                alignment: Alignment.centerLeft,
+                children: [
+                  ...previousChildren,
+                  if (currentChild != null) currentChild,
+                ],
+              );
+            },
+            child: Text(
+              _formatDate(_selectedDate),
+              key: ValueKey(_selectedDate),
+            ),
+          ),
         ),
-        child: Text(_formatDate(_selectedDate)),
       ),
     );
   }
 
   Widget _buildSaveButton() {
-    return SizedBox(
-      height: _buttonHeight,
-      child: ElevatedButton(onPressed: _handleSave, child: Text(_strings.save)),
+    return ScaleTapAnimation(
+      pressedScale: 0.96,
+      child: SizedBox(
+        height: _buttonHeight,
+        child: ElevatedButton(
+          onPressed: _handleSave,
+          child: Text(_strings.save),
+        ),
+      ),
     );
   }
 

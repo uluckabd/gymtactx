@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../product/language/app_strings.dart';
 import '../../product/theme/app_theme.dart';
@@ -27,45 +31,75 @@ class AppearancePage extends StatelessWidget {
     final controller = ThemeScope.of(context);
 
     return SafeArea(
-      child: SingleChildScrollView(
+      child: ListView.builder(
         padding: EdgeInsets.all(_padding),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildHeader(context),
-            SizedBox(height: _spacing),
-            ...AppThemeType.values.map(
-              (type) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+        itemCount: AppThemeType.values.length + 1,
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: _spacing),
+              child: FadeSlideAnimation(child: _buildHeader(context)),
+            );
+          }
+
+          final type = AppThemeType.values[index - 1];
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: FadeSlideAnimation(
+              key: ValueKey(type),
+              delay: AppAnimationDuration.staggerInterval * index,
+              child: ScaleTapAnimation(
+                pressedScale: 0.97,
                 child: _ThemeOptionCard(
                   title: _getThemeName(type),
                   palette: AppTheme.getPalette(type),
                   isSelected: controller.currentTheme == type,
                   onTap: () {
+                    if (controller.currentTheme == type) return;
+
                     controller.changeTheme(type);
                   },
                 ),
               ),
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
 
   Widget _buildHeader(BuildContext context) {
     final theme = Theme.of(context);
+    final currentTheme = ThemeScope.of(context).currentTheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(_strings.selectTheme, style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),
-        Text(
-          '${_strings.activeTheme}: '
-          '${_getThemeName(ThemeScope.of(context).currentTheme)}',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.primary,
+        AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.normal,
+          switchInCurve: AppAnimationCurve.entrance,
+          switchOutCurve: AppAnimationCurve.exit,
+          layoutBuilder: (currentChild, previousChildren) {
+            return Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                ...previousChildren,
+                if (currentChild != null) currentChild,
+              ],
+            );
+          },
+          child: Text(
+            '${_strings.activeTheme}: '
+            '${_getThemeName(currentTheme)}',
+            key: ValueKey(currentTheme),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
           ),
         ),
       ],
@@ -108,30 +142,37 @@ class _ThemeOptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
-      color: colorScheme.surface,
-      shape: RoundedRectangleBorder(
+    return AnimatedContainer(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppAnimationDuration.theme,
+      curve: AppAnimationCurve.smooth,
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
+        border: Border.all(
           color: isSelected ? colorScheme.primary : colorScheme.outline,
           width: isSelected ? 2 : 1,
         ),
       ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            children: [
-              _buildHeader(context),
-              const SizedBox(height: 12),
-              _buildPreview(),
-              const SizedBox(height: 12),
-              _buildColorPalette(),
-            ],
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              children: [
+                _buildHeader(context),
+                const SizedBox(height: 12),
+                _buildPreview(),
+                const SizedBox(height: 12),
+                _buildColorPalette(),
+              ],
+            ),
           ),
         ),
       ),
@@ -171,12 +212,7 @@ class _ThemeOptionCard extends StatelessWidget {
             ],
           ),
         ),
-        Icon(
-          isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
-          color: isSelected
-              ? theme.colorScheme.primary
-              : theme.colorScheme.outline,
-        ),
+        _buildSelectionIndicator(context),
       ],
     );
   }
@@ -237,15 +273,7 @@ class _ThemeOptionCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: 0.65,
-              minHeight: 5,
-              color: palette.primary,
-              backgroundColor: palette.border,
-            ),
-          ),
+          _buildAnimatedPreviewProgress(),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -291,6 +319,62 @@ class _ThemeOptionCard extends StatelessWidget {
           ),
         );
       }),
+    );
+  }
+
+  Widget _buildSelectionIndicator(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    return AnimatedSwitcher(
+      duration: animationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.normal,
+      transitionBuilder: (child, animation) {
+        return FadeTransition(
+          opacity: animation,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.65, end: 1.0).animate(animation),
+            child: child,
+          ),
+        );
+      },
+      child: Icon(
+        isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+        key: ValueKey(isSelected),
+        color: isSelected ? colorScheme.primary : colorScheme.outline,
+      ),
+    );
+  }
+
+  Widget _buildAnimatedPreviewProgress() {
+    return Builder(
+      builder: (context) {
+        final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+        return TweenAnimationBuilder<double>(
+          tween: Tween<double>(
+            begin: animationsDisabled ? 0.65 : 0.0,
+            end: 0.65,
+          ),
+          duration: animationsDisabled
+              ? Duration.zero
+              : AppAnimationDuration.progress,
+          curve: AppAnimationCurve.entrance,
+          builder: (context, value, child) {
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: value,
+                minHeight: 5,
+                color: palette.primary,
+                backgroundColor: palette.border,
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

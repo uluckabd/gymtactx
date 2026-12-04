@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../product/animation/app_animation_curve.dart';
+import '../../product/animation/app_animation_duration.dart';
+import '../../product/animation/fade_slide_animation.dart';
+import '../../product/animation/scale_tap_animation.dart';
 import '../../product/language/app_strings.dart';
 import '../program/model/exercise.dart';
 import 'model/scheduled_workout.dart';
@@ -43,10 +47,13 @@ class _CalendarPageState extends State<CalendarPage> {
     return AppBar(
       title: Text(_strings.myCalendar),
       actions: [
-        IconButton(
-          onPressed: _handleToday,
-          tooltip: _strings.today,
-          icon: const Icon(Icons.today_outlined),
+        ScaleTapAnimation(
+          pressedScale: 0.90,
+          child: IconButton(
+            onPressed: _handleToday,
+            tooltip: _strings.today,
+            icon: const Icon(Icons.today_outlined),
+          ),
         ),
       ],
     );
@@ -61,7 +68,7 @@ class _CalendarPageState extends State<CalendarPage> {
         ),
         child: Column(
           children: [
-            _buildCalendar(),
+            FadeSlideAnimation(child: _buildCalendar()),
             SizedBox(height: _sectionSpacing),
             Expanded(child: _buildDailyProgram()),
           ],
@@ -90,9 +97,26 @@ class _CalendarPageState extends State<CalendarPage> {
     return ValueListenableBuilder<DateTime>(
       valueListenable: _selectedDate,
       builder: (context, selectedDate, child) {
-        return _DailyProgramView(
-          date: selectedDate,
-          workout: _findWorkout(selectedDate),
+        return AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.normal,
+          switchInCurve: AppAnimationCurve.entrance,
+          layoutBuilder: (currentChild, previousChildren) {
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                for (final child in previousChildren)
+                  IgnorePointer(child: ExcludeSemantics(child: child)),
+                if (currentChild != null) currentChild,
+              ],
+            );
+          },
+          child: _DailyProgramView(
+            key: ValueKey(selectedDate),
+            date: selectedDate,
+            workout: _findWorkout(selectedDate),
+          ),
         );
       },
     );
@@ -329,7 +353,26 @@ class _CalendarCard extends StatelessWidget {
           SizedBox(height: _itemSpacing),
           _buildWeekDays(context),
           SizedBox(height: _itemSpacing),
-          _buildCalendarGrid(),
+          AnimatedSwitcher(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppAnimationDuration.navigation,
+            switchInCurve: AppAnimationCurve.entrance,
+            layoutBuilder: (currentChild, previousChildren) {
+              return Stack(
+                alignment: Alignment.topCenter,
+                children: [
+                  for (final child in previousChildren)
+                    IgnorePointer(child: ExcludeSemantics(child: child)),
+                  if (currentChild != null) currentChild,
+                ],
+              );
+            },
+            child: KeyedSubtree(
+              key: ValueKey(visibleMonth),
+              child: _buildCalendarGrid(),
+            ),
+          ),
           const Divider(height: 24),
           _buildStatusLegend(),
         ],
@@ -341,10 +384,23 @@ class _CalendarCard extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            '${_strings.monthNames[visibleMonth.month - 1]} '
-            '${visibleMonth.year}',
-            style: Theme.of(context).textTheme.titleLarge,
+          child: AnimatedSwitcher(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppAnimationDuration.normal,
+            layoutBuilder: (currentChild, previousChildren) => Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                ...previousChildren,
+                if (currentChild != null) currentChild,
+              ],
+            ),
+            child: Text(
+              '${_strings.monthNames[visibleMonth.month - 1]} '
+              '${visibleMonth.year}',
+              key: ValueKey(visibleMonth),
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
           ),
         ),
         _CalendarArrowButton(
@@ -461,7 +517,10 @@ class _CalendarDay extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppAnimationDuration.fast,
+      curve: AppAnimationCurve.smooth,
       decoration: BoxDecoration(
         color: isSelected ? colorScheme.primary : Colors.transparent,
         borderRadius: BorderRadius.circular(_radius),
@@ -496,7 +555,11 @@ class _CalendarDay extends StatelessWidget {
   }
 
   Widget _buildStatusDot(BuildContext context) {
-    return Container(
+    return AnimatedContainer(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppAnimationDuration.fast,
+      curve: AppAnimationCurve.smooth,
       width: _dotSize,
       height: _dotSize,
       decoration: BoxDecoration(
@@ -539,13 +602,16 @@ class _CalendarArrowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Material(
-      color: colorScheme.onSurface.withValues(alpha: 0.07),
-      borderRadius: BorderRadius.circular(10),
-      child: IconButton(
-        onPressed: onPressed,
-        visualDensity: VisualDensity.compact,
-        icon: Icon(icon, color: colorScheme.primary),
+    return ScaleTapAnimation(
+      pressedScale: 0.90,
+      child: Material(
+        color: colorScheme.onSurface.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(10),
+        child: IconButton(
+          onPressed: onPressed,
+          visualDensity: VisualDensity.compact,
+          icon: Icon(icon, color: colorScheme.primary),
+        ),
       ),
     );
   }
@@ -599,7 +665,7 @@ class _WorkoutLegendItem extends StatelessWidget {
 // Seçilen günün programı
 
 class _DailyProgramView extends StatelessWidget {
-  const _DailyProgramView({required this.date, required this.workout});
+  const _DailyProgramView({super.key, required this.date, required this.workout});
 
   final DateTime date;
   final ScheduledWorkout? workout;
@@ -696,10 +762,22 @@ class _RestDayCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
           children: [
-            Icon(
-              Icons.self_improvement,
-              size: 48,
-              color: Theme.of(context).colorScheme.primary,
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(
+                begin: MediaQuery.disableAnimationsOf(context) ? 1.0 : 0.75,
+                end: 1.0,
+              ),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : AppAnimationDuration.slow,
+              curve: AppAnimationCurve.softBounce,
+              builder: (context, scale, child) =>
+                  Transform.scale(scale: scale, child: child),
+              child: Icon(
+                Icons.self_improvement,
+                size: 48,
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
             const SizedBox(height: 16),
             Text(
@@ -784,21 +862,22 @@ class _DailyWorkoutCard extends StatelessWidget {
           child: _WorkoutStatistic(
             icon: Icons.format_list_numbered,
             title: _strings.exercise,
-            value: workout.exerciseCount.toString(),
+            value: workout.exerciseCount,
           ),
         ),
         Expanded(
           child: _WorkoutStatistic(
             icon: Icons.access_time,
             title: _strings.estimatedDuration,
-            value: '${workout.estimatedMinutes} ${_strings.minute}',
+            value: workout.estimatedMinutes,
+            suffix: ' ${_strings.minute}',
           ),
         ),
         Expanded(
           child: _WorkoutStatistic(
             icon: Icons.layers_outlined,
             title: _strings.totalSets,
-            value: workout.totalSets.toString(),
+            value: workout.totalSets,
           ),
         ),
       ],
@@ -816,9 +895,12 @@ class _DailyWorkoutCard extends StatelessWidget {
         return const Divider(height: 16);
       },
       itemBuilder: (context, index) {
-        return _CalendarExerciseRow(
-          exercise: workout.exercises[index],
-          index: index,
+        return FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+          child: _CalendarExerciseRow(
+            exercise: workout.exercises[index],
+            index: index,
+          ),
         );
       },
     );
@@ -851,11 +933,13 @@ class _WorkoutStatistic extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.value,
+    this.suffix = '',
   });
 
   final IconData icon;
   final String title;
-  final String value;
+  final int value;
+  final String suffix;
 
   @override
   Widget build(BuildContext context) {
@@ -863,7 +947,23 @@ class _WorkoutStatistic extends StatelessWidget {
       children: [
         Icon(icon, color: Theme.of(context).colorScheme.primary),
         const SizedBox(height: 8),
-        Text(value, style: Theme.of(context).textTheme.titleMedium),
+        TweenAnimationBuilder<int>(
+          tween: IntTween(
+            begin: MediaQuery.disableAnimationsOf(context) ? value : 0,
+            end: value,
+          ),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.achievement,
+          curve: AppAnimationCurve.entrance,
+          builder: (context, animatedValue, child) => FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '$animatedValue$suffix',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        ),
         const SizedBox(height: 4),
         Text(
           title,

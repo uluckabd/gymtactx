@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/auth/login_page.dart';
-import 'package:gymtactx/features/explore/explore_page.dart';
-import 'package:gymtactx/features/main/main_page.dart';
-import 'package:gymtactx/features/profile/profile_page.dart';
-import 'package:gymtactx/features/splash/splash_page.dart';
 
-import 'features/workout/workout_page.dart';
+import 'features/auth/login_page.dart';
+import 'features/splash/splash_page.dart';
+import 'product/animation/app_animation_curve.dart';
+import 'product/animation/app_animation_duration.dart';
 import 'product/language/app_strings.dart';
 import 'product/theme/theme_controller.dart';
 import 'product/theme/theme_scope.dart';
-import 'features/statistics/statistics_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -44,6 +41,8 @@ class _MyAppState extends State<MyApp> {
             debugShowCheckedModeBanner: false,
             title: _strings.appName,
             theme: _themeController.themeData,
+            themeAnimationDuration: AppAnimationDuration.theme,
+            themeAnimationCurve: AppAnimationCurve.smooth,
             home: const SplashPage(nextPage: LoginPage()),
           );
         },

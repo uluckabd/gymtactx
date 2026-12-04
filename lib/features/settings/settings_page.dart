@@ -1,8 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/auth/login_page.dart';
-import 'package:gymtactx/features/explore/controller/explore_favorites_controller.dart';
-import 'package:gymtactx/features/notifications/controller/notification_controller.dart';
-import 'package:gymtactx/product/animation/app_page_transition.dart';
 
 import '../../product/language/app_strings.dart';
 import '../../product/theme/app_theme_type.dart';
@@ -11,7 +7,6 @@ import '../profile/model/user_profile.dart';
 import 'appearance_page.dart';
 import 'model/settings_item.dart';
 import 'widget/settings_section.dart';
-import '../notifications/view/notification_settings_page.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.profile});
@@ -105,7 +100,7 @@ class SettingsPage extends StatelessWidget {
           title: _strings.notifications,
           description: _strings.notificationDescription,
           icon: Icons.notifications_outlined,
-          onTap: () => _handleNotifications(context),
+          onTap: _handleNotifications,
         ),
         SettingsItem(
           title: _strings.appLanguage,
@@ -226,12 +221,8 @@ class SettingsPage extends StatelessWidget {
     // Gizlilik ve güvenlik sayfası.
   }
 
-  void _handleNotifications(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => const NotificationSettingsPage(),
-      ),
-    );
+  void _handleNotifications() {
+    // Bildirim tercihleri sayfası.
   }
 
   void _handleLanguage() {
@@ -244,7 +235,9 @@ class SettingsPage extends StatelessWidget {
 
   void _handleAppearance(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (context) => const AppearancePage()),
+      MaterialPageRoute<void>(
+        builder: (context) => const AppearancePage(),
+      ),
     );
   }
 
@@ -296,19 +289,7 @@ class SettingsPage extends StatelessWidget {
       return;
     }
 
-    FocusScope.of(context).unfocus();
-
-    NotificationController.instance.clearNotifications();
-
-    ExploreFavoritesController.instance.clearFavorites();
-
-    Navigator.of(context).pushAndRemoveUntil(
-      AppPageTransition<void>(
-        page: const LoginPage(),
-        beginOffset: Offset.zero,
-      ),
-      (route) => false,
-    );
+    // Gerçek çıkış işlemi daha sonra eklenecek.
   }
 
   // Hesap silme
