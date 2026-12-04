@@ -53,9 +53,7 @@ class MyGymPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            FadeSlideAnimation(
-              child: _buildGymInformation(),
-            ),
+            FadeSlideAnimation(child: _buildGymInformation()),
             SizedBox(height: _sectionSpacing),
             FadeSlideAnimation(
               delay: AppAnimationDuration.staggerInterval * 1,
@@ -337,11 +335,9 @@ class MyGymPage extends StatelessWidget {
 // Sayfaya özel genel kart yapısı
 
 class _GymSectionCard extends StatelessWidget {
-  const _GymSectionCard({required this.child, this.isHighlighted = false});
+  const _GymSectionCard({required this.child});
 
   final Widget child;
-  final bool isHighlighted;
-
   final double _radius = 16;
   final double _padding = 16;
 
@@ -355,11 +351,7 @@ class _GymSectionCard extends StatelessWidget {
       color: colorScheme.onSurface.withValues(alpha: 0.055),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(_radius),
-        side: BorderSide(
-          color: isHighlighted
-              ? colorScheme.primary
-              : colorScheme.outline.withValues(alpha: 0.25),
-        ),
+        side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.25)),
       ),
       child: Padding(padding: EdgeInsets.all(_padding), child: child),
     );
@@ -670,7 +662,9 @@ class _MembershipProgress extends StatelessWidget {
       children: [
         Text(
           days.toString(),
-          style: Theme.of(context).textTheme.headlineLarge?.copyWith(fontSize: 44),
+          style: Theme.of(
+            context,
+          ).textTheme.headlineLarge?.copyWith(fontSize: 44),
         ),
         Text(
           _strings.remainingDays,
@@ -855,7 +849,11 @@ class _MembershipPackageCard extends StatelessWidget {
 
 // Salon ekranına özel ikon animasyonu.
 class _GymAnimatedIcon extends StatelessWidget {
-  const _GymAnimatedIcon({required this.icon, required this.color, required this.size});
+  const _GymAnimatedIcon({
+    required this.icon,
+    required this.color,
+    required this.size,
+  });
 
   final IconData icon;
   final Color color;
@@ -868,7 +866,8 @@ class _GymAnimatedIcon extends StatelessWidget {
       tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.7, end: 1.0),
       duration: animationsDisabled ? Duration.zero : AppAnimationDuration.slow,
       curve: AppAnimationCurve.softBounce,
-      builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
       child: Icon(icon, color: color, size: size),
     );
   }

@@ -242,21 +242,16 @@ class _LoginPageState extends State<LoginPage> {
       _isNavigating = true;
     });
 
-    void _openMainPage() {
-      NotificationController.instance.initializeDemoNotifications();
-
-      Navigator.of(context).pushReplacement(
-        AppPageTransition<void>(
-          page: const MainPage(),
-          beginOffset: const Offset(0, 0.04),
-        ),
-      );
-    }
+    _openMainPage();
   }
 
   // Ana sayfaya geçiş
 
+  // Ana sayfaya geçiş
+
   void _openMainPage() {
+    NotificationController.instance.initializeDemoNotifications();
+
     Navigator.of(context).pushReplacement(
       AppPageTransition<void>(
         page: const MainPage(),

@@ -5,7 +5,6 @@ import '../../../product/language/app_strings.dart';
 import '../controller/workout_controller.dart';
 import 'dart:ui' show FontFeature;
 import '../../../product/animation/app_animation_duration.dart';
-import '../../../product/animation/app_animation_curve.dart';
 
 class WorkoutProgressCard extends StatelessWidget {
   const WorkoutProgressCard({super.key, required this.controller});

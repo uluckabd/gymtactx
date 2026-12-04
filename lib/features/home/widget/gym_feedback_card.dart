@@ -3,7 +3,6 @@ import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
-import '../../../product/animation/fade_slide_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../controller/gym_feedback_controller.dart';

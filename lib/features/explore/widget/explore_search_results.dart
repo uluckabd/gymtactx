@@ -9,7 +9,6 @@ import '../../program/model/exercise.dart';
 import '../model/exercise_detail.dart';
 import '../model/explore_search_result.dart';
 import '../model/fitness_article.dart';
-import '../model/workout_template.dart';
 
 class ExploreSearchResults extends StatefulWidget {
   const ExploreSearchResults({
