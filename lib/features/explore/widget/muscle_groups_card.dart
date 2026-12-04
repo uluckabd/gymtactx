@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../../program/model/exercise.dart';
@@ -55,7 +59,13 @@ class MuscleGroupsCard extends StatelessWidget {
             ),
           ),
         ),
-        TextButton(onPressed: onSeeAllTap, child: Text(_strings.seeAll)),
+        ScaleTapAnimation(
+          pressedScale: 0.94,
+          child: TextButton(
+            onPressed: onSeeAllTap,
+            child: Text(_strings.seeAll),
+          ),
+        ),
       ],
     );
   }
@@ -76,10 +86,17 @@ class MuscleGroupsCard extends StatelessWidget {
       itemBuilder: (context, index) {
         final MuscleGroup muscleGroup = _muscleGroups[index];
 
-        return _MuscleGroupItem(
-          muscleGroup: muscleGroup,
-          imagePath: imagePaths[muscleGroup],
-          onTap: () => onMuscleGroupSelected(muscleGroup),
+        return FadeSlideAnimation(
+          key: ValueKey(muscleGroup),
+          delay: AppAnimationDuration.staggerInterval * index,
+          child: ScaleTapAnimation(
+            pressedScale: 0.95,
+            child: _MuscleGroupItem(
+              muscleGroup: muscleGroup,
+              imagePath: imagePaths[muscleGroup],
+              onTap: () => onMuscleGroupSelected(muscleGroup),
+            ),
+          ),
         );
       },
     );
@@ -136,6 +153,20 @@ class _MuscleGroupItem extends StatelessWidget {
       path,
       width: double.infinity,
       fit: BoxFit.cover,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+        if (wasSynchronouslyLoaded || animationsDisabled) {
+          return child;
+        }
+
+        return AnimatedOpacity(
+          opacity: frame == null ? 0 : 1,
+          duration: AppAnimationDuration.cardEntrance,
+          curve: AppAnimationCurve.entrance,
+          child: child,
+        );
+      },
       errorBuilder: (context, error, stackTrace) {
         return _buildPlaceholder(context);
       },
@@ -144,6 +175,8 @@ class _MuscleGroupItem extends StatelessWidget {
 
   Widget _buildPlaceholder(BuildContext context) {
     final theme = Theme.of(context);
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       width: double.infinity,
@@ -158,7 +191,20 @@ class _MuscleGroupItem extends StatelessWidget {
         ),
       ),
       child: Center(
-        child: Icon(_muscleIcon, size: 38, color: theme.colorScheme.primary),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(
+            begin: animationsDisabled ? 1.0 : 0.70,
+            end: 1.0,
+          ),
+          duration: animationsDisabled
+              ? Duration.zero
+              : AppAnimationDuration.slow,
+          curve: AppAnimationCurve.softBounce,
+          builder: (context, scale, child) {
+            return Transform.scale(scale: scale, child: child);
+          },
+          child: Icon(_muscleIcon, size: 38, color: theme.colorScheme.primary),
+        ),
       ),
     );
   }

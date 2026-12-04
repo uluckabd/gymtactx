@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/explore/controller/explore_favorites_controller.dart';
 import 'package:gymtactx/features/explore/widget/explore_favorite_button.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../model/fitness_article.dart';
@@ -32,22 +35,46 @@ class FitnessArticleDetailPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _buildArticleImage(context),
+            FadeSlideAnimation(child: _buildArticleImage(context)),
             const SizedBox(height: 20),
-            _buildCategory(context),
+
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval,
+              child: _buildCategory(context),
+            ),
             const SizedBox(height: 10),
-            _buildTitle(context),
+
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 2,
+              child: _buildTitle(context),
+            ),
             const SizedBox(height: 14),
-            _buildArticleInformation(context),
+
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 3,
+              child: _buildArticleInformation(context),
+            ),
             const SizedBox(height: 16),
             const Divider(),
             const SizedBox(height: 16),
-            _buildSummary(context),
+
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 4,
+              child: _buildSummary(context),
+            ),
             const SizedBox(height: 20),
-            _buildContent(context),
+
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 4,
+              child: _buildContent(context),
+            ),
+
             if (article.sources.isNotEmpty) ...[
               const SizedBox(height: 24),
-              _buildSources(context),
+              FadeSlideAnimation(
+                delay: AppAnimationDuration.staggerInterval * 4,
+                child: _buildSources(context),
+              ),
             ],
           ],
         ),
@@ -69,6 +96,19 @@ class FitnessArticleDetailPage extends StatelessWidget {
         width: double.infinity,
         height: 200,
         fit: BoxFit.cover,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          if (wasSynchronouslyLoaded ||
+              MediaQuery.disableAnimationsOf(context)) {
+            return child;
+          }
+
+          return AnimatedOpacity(
+            opacity: frame == null ? 0 : 1,
+            duration: AppAnimationDuration.cardEntrance,
+            curve: AppAnimationCurve.entrance,
+            child: child,
+          );
+        },
         errorBuilder: (context, error, stackTrace) {
           return _buildPlaceholder(context);
         },
@@ -78,6 +118,8 @@ class FitnessArticleDetailPage extends StatelessWidget {
 
   Widget _buildPlaceholder(BuildContext context) {
     final theme = Theme.of(context);
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       width: double.infinity,
@@ -94,10 +136,20 @@ class FitnessArticleDetailPage extends StatelessWidget {
         ),
         border: Border.all(color: theme.colorScheme.outline),
       ),
-      child: Icon(
-        getFitnessArticleIcon(article.category),
-        size: 72,
-        color: theme.colorScheme.primary,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.65, end: 1.0),
+        duration: animationsDisabled
+            ? Duration.zero
+            : AppAnimationDuration.achievement,
+        curve: AppAnimationCurve.softBounce,
+        builder: (context, scale, child) {
+          return Transform.scale(scale: scale, child: child);
+        },
+        child: Icon(
+          getFitnessArticleIcon(article.category),
+          size: 72,
+          color: theme.colorScheme.primary,
+        ),
       ),
     );
   }
@@ -212,31 +264,36 @@ class FitnessArticleDetailPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: theme.colorScheme.outline),
           ),
-          child: Column(
-            children: article.sources
-                .map(
-                  (source) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.link_rounded,
-                          size: 18,
-                          color: theme.colorScheme.primary,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: SelectableText(
-                            source,
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ),
-                      ],
+          child: ListView.builder(
+            shrinkWrap: true,
+            primary: false,
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: article.sources.length,
+            itemBuilder: (context, index) {
+              final source = article.sources[index];
+
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.link_rounded,
+                      size: 18,
+                      color: theme.colorScheme.primary,
                     ),
-                  ),
-                )
-                .toList(),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: SelectableText(
+                        source,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
         ),
       ],

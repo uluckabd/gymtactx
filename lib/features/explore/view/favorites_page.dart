@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/app_page_transition.dart';
+import '../../../product/animation/fade_slide_animation.dart';
+import '../../../product/animation/scale_tap_animation.dart';
 import '../../../product/language/app_strings.dart';
 import '../../program/model/exercise.dart';
 import '../controller/explore_favorites_controller.dart';
@@ -31,7 +36,7 @@ class _FavoritesPageState extends State<FavoritesPage>
   void initState() {
     super.initState();
 
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 3, vsync: this, animationDuration: AppAnimationDuration.pageTransition);
   }
 
   @override
@@ -55,11 +60,19 @@ class _FavoritesPageState extends State<FavoritesPage>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildHeader(),
+                      FadeSlideAnimation(
+                        child: _buildHeader(),
+                      ),
                       const SizedBox(height: 20),
-                      _buildSummaryCard(),
+                      FadeSlideAnimation(
+                        delay: AppAnimationDuration.staggerInterval * 1,
+                        child: _buildSummaryCard(),
+                      ),
                       const SizedBox(height: 20),
-                      _buildTabBar(),
+                      FadeSlideAnimation(
+                        delay: AppAnimationDuration.staggerInterval * 2,
+                        child: _buildTabBar(),
+                      ),
                     ],
                   ),
                 ),
@@ -121,7 +134,7 @@ class _FavoritesPageState extends State<FavoritesPage>
               icon: Icons.fitness_center_rounded,
               title: _strings.savedExercises,
               count: _controller.exerciseCount,
-              onTap: () => _tabController.animateTo(0),
+              onTap: () => _selectTab(0),
             ),
           ),
           _buildSummaryDivider(),
@@ -130,7 +143,7 @@ class _FavoritesPageState extends State<FavoritesPage>
               icon: Icons.assignment_outlined,
               title: _strings.savedPrograms,
               count: _controller.programCount,
-              onTap: () => _tabController.animateTo(1),
+              onTap: () => _selectTab(1),
             ),
           ),
           _buildSummaryDivider(),
@@ -139,11 +152,22 @@ class _FavoritesPageState extends State<FavoritesPage>
               icon: Icons.menu_book_rounded,
               title: _strings.savedArticles,
               count: _controller.articleCount,
-              onTap: () => _tabController.animateTo(2),
+              onTap: () => _selectTab(2),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  void _selectTab(int index) {
+    if (_tabController.index == index) return;
+    _tabController.animateTo(
+      index,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppAnimationDuration.pageTransition,
+      curve: AppAnimationCurve.smooth,
     );
   }
 
@@ -199,6 +223,11 @@ class _FavoritesPageState extends State<FavoritesPage>
 
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      key: const PageStorageKey('exercises_favorites'),
+      findChildIndexCallback: (key) {
+        final index = exercises.indexWhere((item) => ValueKey(item.id) == key);
+        return index < 0 ? null : index * 2;
+      },
       itemCount: exercises.length,
       separatorBuilder: (context, index) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
@@ -210,13 +239,20 @@ class _FavoritesPageState extends State<FavoritesPage>
           detail.equipment.title,
         ].join(' · ');
 
-        return _FavoriteListItem(
-          icon: Icons.fitness_center_rounded,
-          title: detail.exercise.name,
-          subtitle: subtitle,
-          onTap: () => _openExercise(detail),
-          isFavorite: () => _controller.isExerciseFavorite(detail.id),
-          onFavoriteTap: () => _controller.toggleExercise(detail.id),
+        return FadeSlideAnimation(
+          key: ValueKey(detail.id),
+          delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+          child: ScaleTapAnimation(
+            pressedScale: 0.97,
+            child: _FavoriteListItem(
+              icon: Icons.fitness_center_rounded,
+              title: detail.exercise.name,
+              subtitle: subtitle,
+              onTap: () => _openExercise(detail),
+              isFavorite: () => _controller.isExerciseFavorite(detail.id),
+              onFavoriteTap: () => _controller.toggleExercise(detail.id),
+            ),
+          ),
         );
       },
     );
@@ -233,20 +269,32 @@ class _FavoritesPageState extends State<FavoritesPage>
 
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      key: const PageStorageKey('programs_favorites'),
+      findChildIndexCallback: (key) {
+        final index = programs.indexWhere((item) => ValueKey(item.id) == key);
+        return index < 0 ? null : index * 2;
+      },
       itemCount: programs.length,
       separatorBuilder: (context, index) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final WorkoutTemplate program = programs[index];
 
-        return _FavoriteListItem(
-          icon: Icons.assignment_outlined,
-          title: program.title,
-          subtitle:
-              '${program.difficulty.title} · '
-              '${program.daysPerWeek} ${_strings.daysPerWeek}',
-          onTap: () => _openProgram(program),
-          isFavorite: () => _controller.isProgramFavorite(program.id),
-          onFavoriteTap: () => _controller.toggleProgram(program.id),
+        return FadeSlideAnimation(
+          key: ValueKey(program.id),
+          delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+          child: ScaleTapAnimation(
+            pressedScale: 0.97,
+            child: _FavoriteListItem(
+              icon: Icons.assignment_outlined,
+              title: program.title,
+              subtitle:
+                  '${program.difficulty.title} · '
+                  '${program.daysPerWeek} ${_strings.daysPerWeek}',
+              onTap: () => _openProgram(program),
+              isFavorite: () => _controller.isProgramFavorite(program.id),
+              onFavoriteTap: () => _controller.toggleProgram(program.id),
+            ),
+          ),
         );
       },
     );
@@ -263,21 +311,33 @@ class _FavoritesPageState extends State<FavoritesPage>
 
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      key: const PageStorageKey('articles_favorites'),
+      findChildIndexCallback: (key) {
+        final index = articles.indexWhere((item) => ValueKey(item.id) == key);
+        return index < 0 ? null : index * 2;
+      },
       itemCount: articles.length,
       separatorBuilder: (context, index) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final FitnessArticle article = articles[index];
 
-        return _FavoriteListItem(
-          icon: Icons.menu_book_rounded,
-          title: article.title,
-          subtitle:
-              '${article.category.title} · '
-              '${article.readingTimeMinutes} '
-              '${_strings.minuteRead}',
-          onTap: () => _openArticle(article),
-          isFavorite: () => _controller.isArticleFavorite(article.id),
-          onFavoriteTap: () => _controller.toggleArticle(article.id),
+        return FadeSlideAnimation(
+          key: ValueKey(article.id),
+          delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+          child: ScaleTapAnimation(
+            pressedScale: 0.97,
+            child: _FavoriteListItem(
+              icon: Icons.menu_book_rounded,
+              title: article.title,
+              subtitle:
+                  '${article.category.title} · '
+                  '${article.readingTimeMinutes} '
+                  '${_strings.minuteRead}',
+              onTap: () => _openArticle(article),
+              isFavorite: () => _controller.isArticleFavorite(article.id),
+              onFavoriteTap: () => _controller.toggleArticle(article.id),
+            ),
+          ),
         );
       },
     );
@@ -292,10 +352,21 @@ class _FavoritesPageState extends State<FavoritesPage>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.bookmark_border_rounded,
-              color: theme.colorScheme.primary,
-              size: 64,
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0.70, end: 1.0),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : AppAnimationDuration.slow,
+              curve: AppAnimationCurve.softBounce,
+              builder: (context, scale, child) => Transform.scale(
+                scale: scale,
+                child: child,
+              ),
+              child: Icon(
+                Icons.bookmark_border_rounded,
+                color: theme.colorScheme.primary,
+                size: 64,
+              ),
             ),
             const SizedBox(height: 16),
             Text(
@@ -315,24 +386,24 @@ class _FavoritesPageState extends State<FavoritesPage>
 
   void _openExercise(ExerciseDetail detail) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => ExerciseDetailPage(detail: detail),
+      AppPageTransition<void>(
+        page: ExerciseDetailPage(detail: detail),
       ),
     );
   }
 
   void _openProgram(WorkoutTemplate program) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => WorkoutTemplateDetailPage(program: program),
+      AppPageTransition<void>(
+        page: WorkoutTemplateDetailPage(program: program),
       ),
     );
   }
 
   void _openArticle(FitnessArticle article) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => FitnessArticleDetailPage(article: article),
+      AppPageTransition<void>(
+        page: FitnessArticleDetailPage(article: article),
       ),
     );
   }
@@ -357,32 +428,42 @@ class _FavoriteSummaryItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(
-          children: [
-            Icon(icon, color: theme.colorScheme.primary, size: 26),
-            const SizedBox(height: 8),
-            Text(
-              '$count',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
+    return ScaleTapAnimation(
+      pressedScale: 0.95,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            children: [
+              Icon(icon, color: theme.colorScheme.primary, size: 26),
+              const SizedBox(height: 8),
+              TweenAnimationBuilder<int>(
+                tween: IntTween(begin: 0, end: count),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : AppAnimationDuration.achievement,
+                curve: AppAnimationCurve.entrance,
+                builder: (context, value, child) => Text(
+                  '$value',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+              const SizedBox(height: 4),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

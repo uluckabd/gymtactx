@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/explore/view/exercise_detail_page.dart';
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/app_page_transition.dart';
+import '../../../product/animation/fade_slide_animation.dart';
+import '../../../product/animation/scale_tap_animation.dart';
 import '../../../product/language/app_strings.dart';
 import '../../program/model/exercise.dart';
 import '../data/explore_mock_data.dart';
@@ -69,6 +74,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       appBar: AppBar(title: Text(_strings.exerciseLibrary), centerTitle: true),
       body: SafeArea(
         child: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
             SliverPadding(
               padding: EdgeInsets.all(_pagePadding),
@@ -76,19 +82,32 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildHeader(),
+                    FadeSlideAnimation(
+                      child: _buildHeader(),
+                    ),
                     SizedBox(height: _sectionSpacing),
-                    _buildSearchField(),
+                    FadeSlideAnimation(
+                      delay: AppAnimationDuration.staggerInterval * 1,
+                      child: _buildSearchField(),
+                    ),
                     const SizedBox(height: 16),
-                    _buildFilterCard(),
+                    FadeSlideAnimation(
+                      delay: AppAnimationDuration.staggerInterval * 2,
+                      child: _buildFilterCard(),
+                    ),
                     SizedBox(height: _sectionSpacing),
-                    _buildResultsHeader(exercises.length),
+                    FadeSlideAnimation(
+                      delay: AppAnimationDuration.staggerInterval * 3,
+                      child: _buildResultsHeader(exercises.length),
+                    ),
                   ],
                 ),
               ),
             ),
             if (exercises.isEmpty)
-              SliverToBoxAdapter(child: _buildEmptyState())
+              SliverToBoxAdapter(
+                child: FadeSlideAnimation(child: _buildEmptyState()),
+              )
             else
               SliverPadding(
                 padding: EdgeInsets.only(
@@ -132,13 +151,17 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       controller: _searchController,
       textInputAction: TextInputAction.search,
       onChanged: _onSearchChanged,
+      onSubmitted: (_) => FocusScope.of(context).unfocus(),
       decoration: InputDecoration(
         hintText: _strings.exerciseSearchHint,
         prefixIcon: const Icon(Icons.search_rounded),
         suffixIcon: _searchQuery.isNotEmpty
-            ? IconButton(
-                onPressed: _clearSearch,
-                icon: const Icon(Icons.close_rounded),
+            ? ScaleTapAnimation(
+                pressedScale: 0.90,
+                child: IconButton(
+                  onPressed: _clearSearch,
+                  icon: const Icon(Icons.close_rounded),
+                ),
               )
             : null,
       ),
@@ -159,12 +182,24 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildFilterHeader(),
-          if (_isFilterExpanded) ...[
-            const SizedBox(height: 12),
-            _buildMuscleGroupFilter(),
-            const SizedBox(height: 12),
-            _buildEquipmentAndDifficultyFilters(),
-          ],
+          AnimatedSize(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppAnimationDuration.normal,
+            curve: AppAnimationCurve.smooth,
+            alignment: Alignment.topCenter,
+            child: _isFilterExpanded
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 12),
+                      _buildMuscleGroupFilter(),
+                      const SizedBox(height: 12),
+                      _buildEquipmentAndDifficultyFilters(),
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
         ],
       ),
     );
@@ -185,16 +220,26 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
             ),
           ),
         ),
-        TextButton(
-          onPressed: _hasActiveFilters ? _clearAllFilters : null,
-          child: Text(_strings.clearFilters),
+        ScaleTapAnimation(
+          enabled: _hasActiveFilters,
+          pressedScale: 0.94,
+          child: TextButton(
+            onPressed: _hasActiveFilters ? _clearAllFilters : null,
+            child: Text(_strings.clearFilters),
+          ),
         ),
-        IconButton(
-          onPressed: _toggleFilters,
-          icon: Icon(
-            _isFilterExpanded
-                ? Icons.keyboard_arrow_up_rounded
-                : Icons.keyboard_arrow_down_rounded,
+        ScaleTapAnimation(
+          pressedScale: 0.92,
+          child: IconButton(
+            onPressed: _toggleFilters,
+            icon: AnimatedRotation(
+              turns: _isFilterExpanded ? 0.5 : 0,
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : AppAnimationDuration.normal,
+              curve: AppAnimationCurve.smooth,
+              child: const Icon(Icons.keyboard_arrow_down_rounded),
+            ),
           ),
         ),
       ],
@@ -270,10 +315,16 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
             ),
           ),
         ),
-        Text(
-          '$count ${_strings.exercisesFound}',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.counter,
+          child: Text(
+            '$count ${_strings.exercisesFound}',
+            key: ValueKey(count),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ],
@@ -282,17 +333,34 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
 
   Widget _buildExerciseList(List<ExerciseDetail> exercises) {
     return SliverList(
-      delegate: SliverChildBuilderDelegate((context, index) {
-        final ExerciseDetail detail = exercises[index];
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
+          final ExerciseDetail detail = exercises[index];
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: ExerciseLibraryCard(
-            detail: detail,
-            onTap: () => _openExerciseDetail(detail),
-          ),
-        );
-      }, childCount: exercises.length),
+          return FadeSlideAnimation(
+            key: ValueKey(detail.exercise.name),
+            delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: ScaleTapAnimation(
+                pressedScale: 0.97,
+                child: ExerciseLibraryCard(
+                  detail: detail,
+                  onTap: () => _openExerciseDetail(detail),
+                ),
+              ),
+            ),
+          );
+        },
+        childCount: exercises.length,
+        findChildIndexCallback: (key) {
+          if (key is! ValueKey<String>) return null;
+          final index = exercises.indexWhere(
+            (detail) => detail.exercise.name == key.value,
+          );
+          return index < 0 ? null : index;
+        },
+      ),
     );
   }
 
@@ -303,10 +371,19 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       padding: const EdgeInsets.all(32),
       child: Column(
         children: [
-          Icon(
-            Icons.search_off_rounded,
-            size: 54,
-            color: theme.colorScheme.primary,
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0.70, end: 1.0),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppAnimationDuration.slow,
+            curve: AppAnimationCurve.softBounce,
+            builder: (context, scale, child) =>
+                Transform.scale(scale: scale, child: child),
+            child: Icon(
+              Icons.search_off_rounded,
+              size: 54,
+              color: theme.colorScheme.primary,
+            ),
           ),
           const SizedBox(height: 16),
           Text(
@@ -317,9 +394,12 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
             ),
           ),
           const SizedBox(height: 12),
-          TextButton(
-            onPressed: _clearAllFilters,
-            child: Text(_strings.clearFilters),
+          ScaleTapAnimation(
+            pressedScale: 0.94,
+            child: TextButton(
+              onPressed: _clearAllFilters,
+              child: Text(_strings.clearFilters),
+            ),
           ),
         ],
       ),
@@ -355,10 +435,9 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   }
 
   void _openExerciseDetail(ExerciseDetail detail) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => ExerciseDetailPage(detail: detail),
-      ),
+    FocusScope.of(context).unfocus();
+    Navigator.of(context).push<void>(
+      AppPageTransition<void>(page: ExerciseDetailPage(detail: detail)),
     );
   }
 }
@@ -396,11 +475,19 @@ class _ExerciseFilterDropdown<T extends Enum> extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Container(
+        AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.normal,
+          curve: AppAnimationCurve.smooth,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: theme.colorScheme.outline),
+            border: Border.all(
+              color: value == null
+                  ? theme.colorScheme.outline
+                  : theme.colorScheme.primary,
+            ),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<int>(
@@ -428,7 +515,7 @@ class _ExerciseFilterDropdown<T extends Enum> extends StatelessWidget {
                   return;
                 }
 
-                onChanged(values[index]);
+                onChanged(values.firstWhere((item) => item.index == index));
               },
             ),
           ),

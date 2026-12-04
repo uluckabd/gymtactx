@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../model/workout_template.dart';
@@ -51,7 +52,13 @@ class PopularProgramsCard extends StatelessWidget {
             ),
           ),
         ),
-        TextButton(onPressed: onSeeAllTap, child: Text(_strings.seeAll)),
+        ScaleTapAnimation(
+          pressedScale: 0.94,
+          child: TextButton(
+            onPressed: onSeeAllTap,
+            child: Text(_strings.seeAll),
+          ),
+        ),
       ],
     );
   }
@@ -70,9 +77,18 @@ class PopularProgramsCard extends StatelessWidget {
 
           return SizedBox(
             width: _cardWidth,
-            child: WorkoutTemplateCard(
-              program: program,
-              onTap: () => onProgramSelected(program),
+            child: FadeSlideAnimation(
+              delay:
+                  AppAnimationDuration.staggerInterval *
+                  (index > 4 ? 4 : index),
+              beginOffset: const Offset(0.12, 0),
+              child: ScaleTapAnimation(
+                pressedScale: 0.97,
+                child: WorkoutTemplateCard(
+                  program: program,
+                  onTap: () => onProgramSelected(program),
+                ),
+              ),
             ),
           );
         },

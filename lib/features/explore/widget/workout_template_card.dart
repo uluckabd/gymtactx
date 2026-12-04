@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../model/exercise_detail.dart';
@@ -57,6 +59,18 @@ class WorkoutTemplateCard extends StatelessWidget {
       width: double.infinity,
       height: 110,
       fit: BoxFit.cover,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded || MediaQuery.disableAnimationsOf(context)) {
+          return child;
+        }
+
+        return AnimatedOpacity(
+          opacity: frame == null ? 0 : 1,
+          duration: AppAnimationDuration.cardEntrance,
+          curve: AppAnimationCurve.entrance,
+          child: child,
+        );
+      },
       errorBuilder: (context, error, stackTrace) {
         return _buildPlaceholder(context);
       },
@@ -65,6 +79,8 @@ class WorkoutTemplateCard extends StatelessWidget {
 
   Widget _buildPlaceholder(BuildContext context) {
     final theme = Theme.of(context);
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       width: double.infinity,
@@ -79,7 +95,17 @@ class WorkoutTemplateCard extends StatelessWidget {
           ],
         ),
       ),
-      child: Icon(_programIcon, size: 48, color: theme.colorScheme.primary),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.65, end: 1.0),
+        duration: animationsDisabled
+            ? Duration.zero
+            : AppAnimationDuration.slow,
+        curve: AppAnimationCurve.softBounce,
+        builder: (context, scale, child) {
+          return Transform.scale(scale: scale, child: child);
+        },
+        child: Icon(_programIcon, size: 48, color: theme.colorScheme.primary),
+      ),
     );
   }
 
@@ -110,12 +136,14 @@ class WorkoutTemplateCard extends StatelessWidget {
           const Spacer(),
           _ProgramInformationRow(
             icon: Icons.calendar_today_outlined,
-            title: '${program.daysPerWeek} ${_strings.daysPerWeek}',
+            value: program.daysPerWeek,
+            suffix: _strings.daysPerWeek,
           ),
           const SizedBox(height: 6),
           _ProgramInformationRow(
             icon: Icons.schedule_rounded,
-            title: '${program.durationWeeks} ${_strings.week}',
+            value: program.durationWeeks,
+            suffix: _strings.week,
           ),
           const Spacer(),
           const Divider(),
@@ -162,27 +190,43 @@ class WorkoutTemplateCard extends StatelessWidget {
 }
 
 class _ProgramInformationRow extends StatelessWidget {
-  const _ProgramInformationRow({required this.icon, required this.title});
+  const _ProgramInformationRow({
+    required this.icon,
+    required this.value,
+    required this.suffix,
+  });
 
   final IconData icon;
-  final String title;
+  final int value;
+  final String suffix;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Row(
       children: [
         Icon(icon, size: 15, color: theme.colorScheme.onSurfaceVariant),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+          child: TweenAnimationBuilder<int>(
+            tween: IntTween(begin: animationsDisabled ? value : 0, end: value),
+            duration: animationsDisabled
+                ? Duration.zero
+                : AppAnimationDuration.achievement,
+            curve: AppAnimationCurve.entrance,
+            builder: (context, animatedValue, child) {
+              return Text(
+                '$animatedValue $suffix',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              );
+            },
           ),
         ),
       ],

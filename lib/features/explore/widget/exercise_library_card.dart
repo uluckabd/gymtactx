@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
 
 import '../../program/model/exercise.dart';
 import '../model/exercise_detail.dart';
@@ -64,6 +66,19 @@ class ExerciseLibraryCard extends StatelessWidget {
         width: _imageSize,
         height: _imageSize,
         fit: BoxFit.cover,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          if (wasSynchronouslyLoaded ||
+              MediaQuery.disableAnimationsOf(context)) {
+            return child;
+          }
+
+          return AnimatedOpacity(
+            opacity: frame == null ? 0 : 1,
+            duration: AppAnimationDuration.cardEntrance,
+            curve: AppAnimationCurve.entrance,
+            child: child,
+          );
+        },
         errorBuilder: (context, error, stackTrace) {
           return _buildPlaceholderImage(context);
         },
@@ -74,6 +89,8 @@ class ExerciseLibraryCard extends StatelessWidget {
   Widget _buildPlaceholderImage(BuildContext context) {
     final theme = Theme.of(context);
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return Container(
       width: _imageSize,
       height: _imageSize,
@@ -81,10 +98,20 @@ class ExerciseLibraryCard extends StatelessWidget {
         color: theme.colorScheme.primary.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Icon(
-        Icons.fitness_center_rounded,
-        size: 30,
-        color: theme.colorScheme.primary,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.75, end: 1.0),
+        duration: animationsDisabled
+            ? Duration.zero
+            : AppAnimationDuration.slow,
+        curve: AppAnimationCurve.softBounce,
+        builder: (context, scale, child) {
+          return Transform.scale(scale: scale, child: child);
+        },
+        child: Icon(
+          Icons.fitness_center_rounded,
+          size: 30,
+          color: theme.colorScheme.primary,
+        ),
       ),
     );
   }

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/fade_slide_animation.dart';
 import '../../../product/language/app_strings.dart';
 import '../controller/explore_favorites_controller.dart';
 import '../model/exercise_detail.dart';
@@ -21,15 +24,27 @@ class WorkoutTemplateDetailPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _buildProgramImage(context),
+            FadeSlideAnimation(child: _buildProgramImage(context)),
             const SizedBox(height: 20),
-            _buildHeader(context),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 1,
+              child: _buildHeader(context),
+            ),
             const SizedBox(height: 20),
-            _buildSummaryCards(),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 2,
+              child: _buildSummaryCards(),
+            ),
             const SizedBox(height: 24),
-            _buildDescription(context),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 3,
+              child: _buildDescription(context),
+            ),
             const SizedBox(height: 24),
-            _buildWorkoutDays(context),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 4,
+              child: _buildWorkoutDays(context),
+            ),
           ],
         ),
       ),
@@ -65,6 +80,18 @@ class WorkoutTemplateDetailPage extends StatelessWidget {
         height: 200,
         width: double.infinity,
         fit: BoxFit.cover,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          if (wasSynchronouslyLoaded ||
+              MediaQuery.disableAnimationsOf(context)) {
+            return child;
+          }
+          return AnimatedOpacity(
+            opacity: frame == null ? 0 : 1,
+            duration: AppAnimationDuration.cardEntrance,
+            curve: AppAnimationCurve.entrance,
+            child: child,
+          );
+        },
         errorBuilder: (context, error, stackTrace) {
           return _buildPlaceholder(context);
         },
@@ -87,10 +114,19 @@ class WorkoutTemplateDetailPage extends StatelessWidget {
         ),
         border: Border.all(color: theme.colorScheme.outline),
       ),
-      child: Icon(
-        Icons.fitness_center_rounded,
-        size: 72,
-        color: theme.colorScheme.primary,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0.70, end: 1.0),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : AppAnimationDuration.slow,
+        curve: AppAnimationCurve.softBounce,
+        builder: (context, scale, child) =>
+            Transform.scale(scale: scale, child: child),
+        child: Icon(
+          Icons.fitness_center_rounded,
+          size: 72,
+          color: theme.colorScheme.primary,
+        ),
       ),
     );
   }
@@ -125,7 +161,7 @@ class WorkoutTemplateDetailPage extends StatelessWidget {
         Expanded(
           child: _TemplateSummaryCard(
             icon: Icons.calendar_today_outlined,
-            value: '${program.daysPerWeek}',
+            value: program.daysPerWeek,
             title: _strings.daysPerWeek,
           ),
         ),
@@ -133,7 +169,7 @@ class WorkoutTemplateDetailPage extends StatelessWidget {
         Expanded(
           child: _TemplateSummaryCard(
             icon: Icons.schedule_rounded,
-            value: '${program.durationWeeks}',
+            value: program.durationWeeks,
             title: _strings.week,
           ),
         ),
@@ -141,7 +177,7 @@ class WorkoutTemplateDetailPage extends StatelessWidget {
         Expanded(
           child: _TemplateSummaryCard(
             icon: Icons.fitness_center_rounded,
-            value: '${program.exerciseCount}',
+            value: program.exerciseCount,
             title: _strings.exercises,
           ),
         ),
@@ -186,15 +222,28 @@ class WorkoutTemplateDetailPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        ...program.workoutDays.asMap().entries.map(
-          (entry) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _TemplateWorkoutDayCard(
-              day: entry.value,
-              initiallyExpanded: entry.key == 0,
-            ),
-          ),
+        ListView.separated(
+          shrinkWrap: true,
+          primary: false,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          itemCount: program.workoutDays.length,
+          separatorBuilder: (context, index) => const SizedBox(height: 12),
+          itemBuilder: (context, index) {
+            final day = program.workoutDays[index];
+            return FadeSlideAnimation(
+              key: ValueKey(day.dayNumber),
+              delay:
+                  AppAnimationDuration.staggerInterval *
+                  (index > 4 ? 4 : index),
+              child: _TemplateWorkoutDayCard(
+                day: day,
+                initiallyExpanded: index == 0,
+              ),
+            );
+          },
         ),
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -210,7 +259,7 @@ class _TemplateSummaryCard extends StatelessWidget {
   });
 
   final IconData icon;
-  final String value;
+  final int value;
   final String title;
 
   @override
@@ -230,10 +279,17 @@ class _TemplateSummaryCard extends StatelessWidget {
         children: [
           Icon(icon, color: theme.colorScheme.primary, size: 23),
           const SizedBox(height: 6),
-          Text(
-            value,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
+          TweenAnimationBuilder<int>(
+            tween: IntTween(begin: 0, end: value),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppAnimationDuration.achievement,
+            curve: AppAnimationCurve.entrance,
+            builder: (context, animatedValue, child) => Text(
+              '$animatedValue',
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           const SizedBox(height: 4),
@@ -275,7 +331,15 @@ class _TemplateWorkoutDayCard extends StatelessWidget {
     );
 
     return ExpansionTile(
+      key: PageStorageKey(day.dayNumber),
       initiallyExpanded: initiallyExpanded,
+      expansionAnimationStyle: AnimationStyle(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : AppAnimationDuration.normal,
+        curve: AppAnimationCurve.smooth,
+        reverseCurve: AppAnimationCurve.standard,
+      ),
       backgroundColor: theme.colorScheme.surface,
       collapsedBackgroundColor: theme.colorScheme.surface,
       shape: border,
@@ -297,10 +361,15 @@ class _TemplateWorkoutDayCard extends StatelessWidget {
       ),
       children: [
         const Divider(),
-        ...day.exercises.map(
-          (exercise) => Padding(
+        ListView.builder(
+          shrinkWrap: true,
+          primary: false,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          itemCount: day.exercises.length,
+          itemBuilder: (context, index) => Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: _TemplateExerciseRow(exercise: exercise),
+            child: _TemplateExerciseRow(exercise: day.exercises[index]),
           ),
         ),
       ],

@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:gymtactx/features/explore/controller/explore_favorites_controller.dart';
 import 'package:gymtactx/features/explore/widget/explore_favorite_button.dart';
 
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_page_transition.dart';
+import '../../../product/animation/fade_slide_animation.dart';
+import '../../../product/animation/scale_tap_animation.dart';
 import '../../../product/language/app_strings.dart';
 import '../../program/model/exercise.dart';
 import '../data/explore_mock_data.dart';
@@ -34,29 +39,53 @@ class ExerciseDetailPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildExerciseMedia(context),
+              FadeSlideAnimation(
+                delay: AppAnimationDuration.staggerInterval * 0,
+                child: _buildExerciseMedia(context),
+              ),
               const SizedBox(height: 20),
-              _buildExerciseHeader(context),
+              FadeSlideAnimation(
+                delay: AppAnimationDuration.staggerInterval * 1,
+                child: _buildExerciseHeader(context),
+              ),
               const SizedBox(height: 12),
-              _buildExerciseTags(context),
+              FadeSlideAnimation(
+                delay: AppAnimationDuration.staggerInterval * 2,
+                child: _buildExerciseTags(context),
+              ),
               const SizedBox(height: 16),
-              _buildDescription(context),
+              FadeSlideAnimation(
+                delay: AppAnimationDuration.staggerInterval * 3,
+                child: _buildDescription(context),
+              ),
               SizedBox(height: _sectionSpacing),
               if (detail.exercise.muscleGroup != null ||
                   detail.secondaryMuscles.isNotEmpty) ...[
-                _buildMuscleSection(context),
+                FadeSlideAnimation(
+                  delay: AppAnimationDuration.staggerInterval * 4,
+                  child: _buildMuscleSection(context),
+                ),
                 SizedBox(height: _sectionSpacing),
               ],
               if (detail.instructions.isNotEmpty) ...[
-                _buildInstructionsSection(context),
+                FadeSlideAnimation(
+                  delay: AppAnimationDuration.staggerInterval * 4,
+                  child: _buildInstructionsSection(context),
+                ),
                 SizedBox(height: _sectionSpacing),
               ],
               if (detail.commonMistakes.isNotEmpty) ...[
-                _buildMistakesSection(context),
+                FadeSlideAnimation(
+                  delay: AppAnimationDuration.staggerInterval * 4,
+                  child: _buildMistakesSection(context),
+                ),
                 SizedBox(height: _sectionSpacing),
               ],
               if (alternatives.isNotEmpty)
-                _buildAlternativesSection(context, alternatives),
+                FadeSlideAnimation(
+                  delay: AppAnimationDuration.staggerInterval * 4,
+                  child: _buildAlternativesSection(context, alternatives),
+                ),
             ],
           ),
         ),
@@ -95,6 +124,18 @@ class ExerciseDetailPage extends StatelessWidget {
         child: Image.asset(
           mediaPath,
           fit: BoxFit.contain,
+          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+            if (wasSynchronouslyLoaded ||
+                MediaQuery.disableAnimationsOf(context)) {
+              return child;
+            }
+            return AnimatedOpacity(
+              opacity: frame == null ? 0.0 : 1.0,
+              duration: AppAnimationDuration.cardEntrance,
+              curve: AppAnimationCurve.entrance,
+              child: child,
+            );
+          },
           errorBuilder: (context, error, stackTrace) {
             return _buildMediaPlaceholder(context);
           },
@@ -124,10 +165,21 @@ class ExerciseDetailPage extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.fitness_center_rounded,
-            size: 64,
-            color: theme.colorScheme.primary,
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0.75, end: 1.0),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppAnimationDuration.slow,
+            curve: AppAnimationCurve.softBounce,
+            builder: (context, scale, child) => Transform.scale(
+              scale: scale,
+              child: child,
+            ),
+            child: Icon(
+              Icons.fitness_center_rounded,
+              size: 64,
+              color: theme.colorScheme.primary,
+            ),
           ),
           const SizedBox(height: 12),
           Padding(
@@ -286,18 +338,23 @@ class ExerciseDetailPage extends StatelessWidget {
   Widget _buildInstructionsSection(BuildContext context) {
     return _ExerciseDetailSection(
       title: _strings.exerciseInstructions,
-      child: Column(
-        children: List.generate(detail.instructions.length, (index) {
-          return Padding(
-            padding: EdgeInsets.only(
-              bottom: index == detail.instructions.length - 1 ? 0 : 14,
-            ),
+      child: ListView.separated(
+        shrinkWrap: true,
+        primary: false,
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: detail.instructions.length,
+        separatorBuilder: (context, index) => const SizedBox(height: 14),
+        itemBuilder: (context, index) {
+          return FadeSlideAnimation(
+            delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+            beginOffset: const Offset(0.04, 0),
             child: _InstructionRow(
               step: index + 1,
               instruction: detail.instructions[index],
             ),
           );
-        }),
+        },
       ),
     );
   }
@@ -309,12 +366,17 @@ class ExerciseDetailPage extends StatelessWidget {
 
     return _ExerciseDetailSection(
       title: _strings.commonMistakes,
-      child: Column(
-        children: List.generate(detail.commonMistakes.length, (index) {
-          return Padding(
-            padding: EdgeInsets.only(
-              bottom: index == detail.commonMistakes.length - 1 ? 0 : 14,
-            ),
+      child: ListView.separated(
+        shrinkWrap: true,
+        primary: false,
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: detail.commonMistakes.length,
+        separatorBuilder: (context, index) => const SizedBox(height: 14),
+        itemBuilder: (context, index) {
+          return FadeSlideAnimation(
+            delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+            beginOffset: const Offset(0.04, 0),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -333,7 +395,7 @@ class ExerciseDetailPage extends StatelessWidget {
               ],
             ),
           );
-        }),
+        },
       ),
     );
   }
@@ -356,23 +418,37 @@ class ExerciseDetailPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        ...alternatives.map(
-          (alternative) => Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: ExerciseLibraryCard(
-              detail: alternative,
-              onTap: () => _openAlternative(context, alternative),
-            ),
-          ),
+        ListView.separated(
+          shrinkWrap: true,
+          primary: false,
+          padding: EdgeInsets.zero,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: alternatives.length,
+          separatorBuilder: (context, index) => const SizedBox(height: 10),
+          itemBuilder: (context, index) {
+            final alternative = alternatives[index];
+            return FadeSlideAnimation(
+              key: ValueKey(alternative.id),
+              delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+              child: ScaleTapAnimation(
+                pressedScale: 0.97,
+                child: ExerciseLibraryCard(
+                  detail: alternative,
+                  onTap: () => _openAlternative(context, alternative),
+                ),
+              ),
+            );
+          },
         ),
+        const SizedBox(height: 10),
       ],
     );
   }
 
   void _openAlternative(BuildContext context, ExerciseDetail alternative) {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (context) => ExerciseDetailPage(detail: alternative),
+      AppPageTransition<void>(
+        page: ExerciseDetailPage(detail: alternative),
       ),
     );
   }

@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../../program/model/exercise.dart';
@@ -44,16 +48,41 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildFilters(),
+        FadeSlideAnimation(child: _buildFilters()),
         const SizedBox(height: 20),
-        _buildResultsHeader(results.length),
+        FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval,
+          child: _buildResultsHeader(results.length),
+        ),
         const SizedBox(height: 16),
-        if (results.isEmpty)
-          _buildEmptyState()
-        else
-          ...ExploreSearchType.values.map(
-            (type) => _buildResultGroup(type, results),
-          ),
+        AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.normal,
+          switchInCurve: AppAnimationCurve.entrance,
+          switchOutCurve: AppAnimationCurve.exit,
+          layoutBuilder: (currentChild, previousChildren) {
+            return Stack(
+              alignment: Alignment.topCenter,
+              children: [
+                ...previousChildren.map((child) => IgnorePointer(child: child)),
+                if (currentChild != null) currentChild,
+              ],
+            );
+          },
+          child: results.isEmpty
+              ? KeyedSubtree(
+                  key: const ValueKey('empty_results'),
+                  child: _buildEmptyState(),
+                )
+              : Column(
+                  key: ValueKey(_selectedType),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: ExploreSearchType.values
+                      .map((type) => _buildResultGroup(type, results))
+                      .toList(),
+                ),
+        ),
       ],
     );
   }
@@ -81,29 +110,42 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
 
     final bool isSelected = _selectedType == type;
 
-    return ChoiceChip(
-      label: Text(title),
-      selected: isSelected,
-      showCheckmark: false,
-      selectedColor: theme.colorScheme.primary,
-      backgroundColor: theme.colorScheme.surface,
-      labelStyle: theme.textTheme.labelMedium?.copyWith(
-        color: isSelected
-            ? theme.colorScheme.onPrimary
-            : theme.colorScheme.onSurfaceVariant,
-        fontWeight: FontWeight.w600,
+    return ScaleTapAnimation(
+      pressedScale: 0.94,
+      child: ChoiceChip(
+        label: Text(title),
+        selected: isSelected,
+        showCheckmark: false,
+        selectedColor: theme.colorScheme.primary,
+        backgroundColor: theme.colorScheme.surface,
+        chipAnimationStyle: ChipAnimationStyle(
+          selectAnimation: AnimationStyle(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppAnimationDuration.navigation,
+            curve: AppAnimationCurve.smooth,
+          ),
+        ),
+        labelStyle: theme.textTheme.labelMedium?.copyWith(
+          color: isSelected
+              ? theme.colorScheme.onPrimary
+              : theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+        ),
+        side: BorderSide(
+          color: isSelected
+              ? theme.colorScheme.primary
+              : theme.colorScheme.outline,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        onSelected: (_) {
+          if (_selectedType == type) return;
+
+          setState(() {
+            _selectedType = type;
+          });
+        },
       ),
-      side: BorderSide(
-        color: isSelected
-            ? theme.colorScheme.primary
-            : theme.colorScheme.outline,
-      ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      onSelected: (_) {
-        setState(() {
-          _selectedType = type;
-        });
-      },
     );
   }
 
@@ -122,10 +164,28 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
             ),
           ),
         ),
-        Text(
-          '$count ${_strings.resultsFound}',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.counter,
+          transitionBuilder: (child, animation) {
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.3),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            );
+          },
+          child: Text(
+            '$count ${_strings.resultsFound}',
+            key: ValueKey(count),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ],
@@ -149,37 +209,58 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
     }
 
     return Padding(
+      key: ValueKey(type),
       padding: const EdgeInsets.only(bottom: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  type.title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.bold,
+          FadeSlideAnimation(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    type.title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                AnimatedSwitcher(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : AppAnimationDuration.counter,
+                  child: Text(
+                    '${groupedResults.length}',
+                    key: ValueKey(groupedResults.length),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          ...groupedResults.asMap().entries.map((entry) {
+            final index = entry.key;
+            final result = entry.value;
+
+            return FadeSlideAnimation(
+              key: ValueKey('${result.type.name}_${result.title}'),
+              delay:
+                  AppAnimationDuration.staggerInterval *
+                  (index > 4 ? 4 : index),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: ScaleTapAnimation(
+                  pressedScale: 0.97,
+                  child: _SearchResultCard(
+                    result: result,
+                    onTap: () => widget.onResultSelected(result),
                   ),
                 ),
               ),
-              Text(
-                '${groupedResults.length}',
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ...groupedResults.map(
-            (result) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _SearchResultCard(
-                result: result,
-                onTap: () => widget.onResultSelected(result),
-              ),
-            ),
-          ),
+            );
+          }),
         ],
       ),
     );
@@ -190,30 +271,51 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
   Widget _buildEmptyState() {
     final theme = Theme.of(context);
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           children: [
-            Icon(
-              Icons.search_off_rounded,
-              size: 60,
-              color: theme.colorScheme.primary,
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(
+                begin: animationsDisabled ? 1.0 : 0.65,
+                end: 1.0,
+              ),
+              duration: animationsDisabled
+                  ? Duration.zero
+                  : AppAnimationDuration.slow,
+              curve: AppAnimationCurve.softBounce,
+              builder: (context, scale, child) {
+                return Transform.scale(scale: scale, child: child);
+              },
+              child: Icon(
+                Icons.search_off_rounded,
+                size: 60,
+                color: theme.colorScheme.primary,
+              ),
             ),
             const SizedBox(height: 16),
-            Text(
-              _strings.noResultsFound,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval,
+              child: Text(
+                _strings.noResultsFound,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             const SizedBox(height: 8),
-            Text(
-              _strings.searchAgain,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 2,
+              child: Text(
+                _strings.searchAgain,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           ],

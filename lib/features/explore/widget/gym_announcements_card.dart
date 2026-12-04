@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/scale_tap_animation.dart';
 import '../../../product/language/app_strings.dart';
 import '../model/gym_announcement.dart';
 
@@ -35,9 +38,13 @@ class _GymAnnouncementsCardState extends State<GymAnnouncementsCard> {
     if (_currentIndex >= widget.announcements.length) {
       _currentIndex = 0;
 
-      if (_pageController.hasClients && widget.announcements.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_pageController.hasClients ||
+            widget.announcements.isEmpty || !widget.hasGymMembership) {
+          return;
+        }
         _pageController.jumpToPage(0);
-      }
+      });
     }
   }
 
@@ -114,9 +121,30 @@ class _GymAnnouncementsCardState extends State<GymAnnouncementsCard> {
         itemCount: widget.announcements.length,
         onPageChanged: _onPageChanged,
         itemBuilder: (context, index) {
-          return Padding(
+          final card = Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: _AnnouncementCard(announcement: widget.announcements[index]),
+          );
+
+          if (MediaQuery.disableAnimationsOf(context)) {
+            return card;
+          }
+
+          return AnimatedBuilder(
+            animation: _pageController,
+            child: card,
+            builder: (context, child) {
+              final page = _pageController.hasClients &&
+                      _pageController.position.hasContentDimensions
+                  ? _pageController.page ?? _currentIndex.toDouble()
+                  : _currentIndex.toDouble();
+              final distance = (page - index).abs().clamp(0.0, 1.0);
+
+              return Transform.scale(
+                scale: 1.0 - distance * 0.04,
+                child: child,
+              );
+            },
           );
         },
       ),
@@ -125,30 +153,45 @@ class _GymAnnouncementsCardState extends State<GymAnnouncementsCard> {
 
   Widget _buildSliderIndicators() {
     final theme = Theme.of(context);
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppAnimationDuration.navigation;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(widget.announcements.length, (index) {
-        final bool isActive = index == _currentIndex;
+    return Center(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        children: List.generate(widget.announcements.length, (index) {
+          final bool isActive = index == _currentIndex;
 
-        return GestureDetector(
-          onTap: () => _animateToPage(index),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              width: isActive ? 24 : 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: isActive
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.outline,
-                borderRadius: BorderRadius.circular(12),
+          return Semantics(
+            button: true,
+            selected: isActive,
+            label: '${index + 1} / ${widget.announcements.length}',
+            child: ScaleTapAnimation(
+              pressedScale: 0.90,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _animateToPage(index),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                  child: AnimatedContainer(
+                    duration: duration,
+                    curve: AppAnimationCurve.smooth,
+                    width: isActive ? 24 : 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: isActive
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.outline,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        );
-      }),
+          );
+        }),
+      ),
     );
   }
 
@@ -200,12 +243,20 @@ class _GymAnnouncementsCardState extends State<GymAnnouncementsCard> {
   }
 
   void _animateToPage(int index) {
-    if (!_pageController.hasClients) return;
+    if (!_pageController.hasClients ||
+        index < 0 || index >= widget.announcements.length) {
+      return;
+    }
+
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pageController.jumpToPage(index);
+      return;
+    }
 
     _pageController.animateToPage(
       index,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
+      duration: AppAnimationDuration.pageTransition,
+      curve: AppAnimationCurve.smooth,
     );
   }
 }
@@ -264,6 +315,18 @@ class _AnnouncementCard extends StatelessWidget {
       width: double.infinity,
       height: _imageHeight,
       fit: BoxFit.cover,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded || MediaQuery.disableAnimationsOf(context)) {
+          return child;
+        }
+
+        return AnimatedOpacity(
+          opacity: frame == null ? 0.0 : 1.0,
+          duration: AppAnimationDuration.cardEntrance,
+          curve: AppAnimationCurve.entrance,
+          child: child,
+        );
+      },
       errorBuilder: (context, error, stackTrace) {
         return _buildPlaceholderImage(context);
       },

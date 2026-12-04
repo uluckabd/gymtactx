@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 
@@ -41,7 +44,34 @@ class ExploreCategories extends StatelessWidget {
   }
 
   Widget _buildCategoryGrid() {
-    return GridView(
+    final List<Widget> cards = [
+      _ExploreCategoryCard(
+        icon: Icons.fitness_center_rounded,
+        title: _strings.exercises,
+        description: _strings.exerciseLibrary,
+        onTap: onExercisesTap,
+      ),
+      _ExploreCategoryCard(
+        icon: Icons.assignment_outlined,
+        title: _strings.readyPrograms,
+        description: _strings.popularPrograms,
+        onTap: onProgramsTap,
+      ),
+      _ExploreCategoryCard(
+        icon: Icons.menu_book_rounded,
+        title: _strings.fitnessGuide,
+        description: _strings.fitnessGuideDescription,
+        onTap: onFitnessGuideTap,
+      ),
+      _ExploreCategoryCard(
+        icon: Icons.calculate_outlined,
+        title: _strings.calculators,
+        description: _strings.fitnessTools,
+        onTap: onCalculatorsTap,
+      ),
+    ];
+
+    return GridView.builder(
       shrinkWrap: true,
       primary: false,
       padding: EdgeInsets.zero,
@@ -52,32 +82,13 @@ class ExploreCategories extends StatelessWidget {
         mainAxisSpacing: _itemSpacing,
         mainAxisExtent: _cardHeight,
       ),
-      children: [
-        _ExploreCategoryCard(
-          icon: Icons.fitness_center_rounded,
-          title: _strings.exercises,
-          description: _strings.exerciseLibrary,
-          onTap: onExercisesTap,
-        ),
-        _ExploreCategoryCard(
-          icon: Icons.assignment_outlined,
-          title: _strings.readyPrograms,
-          description: _strings.popularPrograms,
-          onTap: onProgramsTap,
-        ),
-        _ExploreCategoryCard(
-          icon: Icons.menu_book_rounded,
-          title: _strings.fitnessGuide,
-          description: _strings.fitnessGuideDescription,
-          onTap: onFitnessGuideTap,
-        ),
-        _ExploreCategoryCard(
-          icon: Icons.calculate_outlined,
-          title: _strings.calculators,
-          description: _strings.fitnessTools,
-          onTap: onCalculatorsTap,
-        ),
-      ],
+      itemCount: cards.length,
+      itemBuilder: (context, index) {
+        return FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * index,
+          child: ScaleTapAnimation(pressedScale: 0.95, child: cards[index]),
+        );
+      },
     );
   }
 }
@@ -147,6 +158,8 @@ class _ExploreCategoryCard extends StatelessWidget {
   Widget _buildIconRow(BuildContext context) {
     final theme = Theme.of(context);
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return Row(
       children: [
         Container(
@@ -156,7 +169,20 @@ class _ExploreCategoryCard extends StatelessWidget {
             color: theme.colorScheme.primary.withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(icon, color: theme.colorScheme.primary, size: 24),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(
+              begin: animationsDisabled ? 1.0 : 0.70,
+              end: 1.0,
+            ),
+            duration: animationsDisabled
+                ? Duration.zero
+                : AppAnimationDuration.slow,
+            curve: AppAnimationCurve.softBounce,
+            builder: (context, scale, child) {
+              return Transform.scale(scale: scale, child: child);
+            },
+            child: Icon(icon, color: theme.colorScheme.primary, size: 24),
+          ),
         ),
         const Spacer(),
         Icon(

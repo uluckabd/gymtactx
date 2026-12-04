@@ -1,4 +1,10 @@
+import '../../product/animation/app_animation_curve.dart';
+
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/app_page_transition.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../product/language/app_strings.dart';
 import '../program/model/exercise.dart';
@@ -78,21 +84,53 @@ class _ExplorePageState extends State<ExplorePage>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeader(),
+              FadeSlideAnimation(child: _buildHeader()),
+
               const SizedBox(height: 20),
-              _buildSearchField(),
+
+              FadeSlideAnimation(
+                delay: AppAnimationDuration.staggerInterval,
+                child: _buildSearchField(),
+              ),
+
               SizedBox(height: _sectionSpacing),
-              if (_isSearching)
-                ExploreSearchResults(
-                  results: _searchResults,
-                  onResultSelected: _openSearchResult,
-                )
-              else
-                _buildExploreContent(),
+
+              _buildContentTransition(),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildContentTransition() {
+    return AnimatedSwitcher(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppAnimationDuration.normal,
+      switchInCurve: AppAnimationCurve.entrance,
+      switchOutCurve: AppAnimationCurve.exit,
+      layoutBuilder: (currentChild, previousChildren) {
+        return Stack(
+          alignment: Alignment.topCenter,
+          children: [
+            ...previousChildren.map((child) => IgnorePointer(child: child)),
+            if (currentChild != null) currentChild,
+          ],
+        );
+      },
+      child: _isSearching
+          ? KeyedSubtree(
+              key: const ValueKey('search_results'),
+              child: ExploreSearchResults(
+                results: _searchResults,
+                onResultSelected: _openSearchResult,
+              ),
+            )
+          : KeyedSubtree(
+              key: const ValueKey('explore_content'),
+              child: _buildExploreContent(),
+            ),
     );
   }
 
@@ -106,12 +144,15 @@ class _ExplorePageState extends State<ExplorePage>
       title: Text(_strings.explore),
       centerTitle: true,
       actions: [
-        IconButton(
-          onPressed: _openFavorites,
-          tooltip: _strings.favorites,
-          icon: Icon(
-            Icons.bookmark_border_rounded,
-            color: theme.colorScheme.primary,
+        ScaleTapAnimation(
+          pressedScale: 0.90,
+          child: IconButton(
+            onPressed: _openFavorites,
+            tooltip: _strings.favorites,
+            icon: Icon(
+              Icons.bookmark_border_rounded,
+              color: theme.colorScheme.primary,
+            ),
           ),
         ),
       ],
@@ -156,12 +197,21 @@ class _ExplorePageState extends State<ExplorePage>
       decoration: InputDecoration(
         hintText: _strings.exploreSearchHint,
         prefixIcon: const Icon(Icons.search_rounded),
-        suffixIcon: _searchQuery.isNotEmpty
-            ? IconButton(
-                onPressed: _clearSearch,
-                icon: const Icon(Icons.close_rounded),
-              )
-            : null,
+        suffixIcon: AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.fast,
+          child: _searchQuery.isNotEmpty
+              ? ScaleTapAnimation(
+                  key: const ValueKey('clear_search'),
+                  pressedScale: 0.90,
+                  child: IconButton(
+                    onPressed: _clearSearch,
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                )
+              : const SizedBox.shrink(key: ValueKey('empty_search')),
+        ),
       ),
     );
   }
@@ -172,30 +222,53 @@ class _ExplorePageState extends State<ExplorePage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildGymNewsSection(),
-        SizedBox(height: _sectionSpacing),
-        ExploreCategories(
-          onExercisesTap: _openExerciseLibrary,
-          onProgramsTap: _openPrograms,
-          onFitnessGuideTap: _openFitnessGuide,
-          onCalculatorsTap: _openCalculators,
+        FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * 2,
+          child: _buildGymNewsSection(),
         ),
+
         SizedBox(height: _sectionSpacing),
-        MuscleGroupsCard(
-          onMuscleGroupSelected: _openMuscleExercises,
-          onSeeAllTap: _openExerciseLibrary,
+
+        FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * 3,
+          child: ExploreCategories(
+            onExercisesTap: _openExerciseLibrary,
+            onProgramsTap: _openPrograms,
+            onFitnessGuideTap: _openFitnessGuide,
+            onCalculatorsTap: _openCalculators,
+          ),
         ),
+
         SizedBox(height: _sectionSpacing),
-        PopularProgramsCard(
-          programs: _mockData.getPopularPrograms(),
-          onProgramSelected: _openProgramDetail,
-          onSeeAllTap: _openPrograms,
+
+        FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * 4,
+          child: MuscleGroupsCard(
+            onMuscleGroupSelected: _openMuscleExercises,
+            onSeeAllTap: _openExerciseLibrary,
+          ),
         ),
+
         SizedBox(height: _sectionSpacing),
-        FitnessGuideCard(
-          articles: _mockData.getFitnessArticles(),
-          onArticleSelected: _openArticleDetail,
-          onSeeAllTap: _openFitnessGuide,
+
+        FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * 5,
+          child: PopularProgramsCard(
+            programs: _mockData.getPopularPrograms(),
+            onProgramSelected: _openProgramDetail,
+            onSeeAllTap: _openPrograms,
+          ),
+        ),
+
+        SizedBox(height: _sectionSpacing),
+
+        FadeSlideAnimation(
+          delay: AppAnimationDuration.staggerInterval * 6,
+          child: FitnessGuideCard(
+            articles: _mockData.getFitnessArticles(),
+            onArticleSelected: _openArticleDetail,
+            onSeeAllTap: _openFitnessGuide,
+          ),
         ),
       ],
     );
@@ -248,77 +321,52 @@ class _ExplorePageState extends State<ExplorePage>
   // Favoriler
 
   void _openFavorites() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (context) => const FavoritesPage()),
-    );
+    _openPage(const FavoritesPage());
   }
 
   // Hareket kütüphanesi
 
   void _openExerciseLibrary() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => const ExerciseLibraryPage(),
-      ),
-    );
+    _openPage(const ExerciseLibraryPage());
   }
 
   void _openMuscleExercises(MuscleGroup muscleGroup) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) =>
-            ExerciseLibraryPage(initialMuscleGroup: muscleGroup),
-      ),
-    );
+    _openPage(ExerciseLibraryPage(initialMuscleGroup: muscleGroup));
   }
 
   void _openExerciseDetail(ExerciseDetail detail) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => ExerciseDetailPage(detail: detail),
-      ),
-    );
+    _openPage(ExerciseDetailPage(detail: detail));
   }
 
   // Hazır programlar
 
   void _openPrograms() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => const WorkoutTemplatesPage(),
-      ),
-    );
+    _openPage(const WorkoutTemplatesPage());
   }
 
   void _openProgramDetail(WorkoutTemplate program) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => WorkoutTemplateDetailPage(program: program),
-      ),
-    );
+    _openPage(WorkoutTemplateDetailPage(program: program));
   }
 
   // Fitness rehberi
 
   void _openFitnessGuide() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (context) => const FitnessGuidePage()),
-    );
+    _openPage(const FitnessGuidePage());
   }
 
   void _openArticleDetail(FitnessArticle article) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => FitnessArticleDetailPage(article: article),
-      ),
-    );
+    _openPage(FitnessArticleDetailPage(article: article));
   }
 
   // Hesaplayıcılar
 
   void _openCalculators() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (context) => const CalculatorsPage()),
-    );
+    _openPage(const CalculatorsPage());
+  }
+
+  void _openPage(Widget page) {
+    FocusScope.of(context).unfocus();
+
+    Navigator.of(context).push<void>(AppPageTransition<void>(page: page));
   }
 }

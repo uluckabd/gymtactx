@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/fade_slide_animation.dart';
+import '../../../product/animation/scale_tap_animation.dart';
+
 import '../../../product/language/app_strings.dart';
 import '../model/fitness_calculator_type.dart';
 import '../service/fitness_calculator_service.dart';
@@ -67,14 +72,18 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           children: [
-            _buildHeader(),
+            FadeSlideAnimation(child: _buildHeader()),
             const SizedBox(height: 20),
             _buildCalculatorGrid(),
             const SizedBox(height: 24),
-            _buildCalculatorForm(),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 2,
+              child: _buildCalculatorForm(),
+            ),
             const SizedBox(height: 20),
-            _buildResults(),
+            _buildAnimatedResults(),
           ],
         ),
       ),
@@ -120,12 +129,19 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
       itemBuilder: (context, index) {
         final FitnessCalculatorType type = FitnessCalculatorType.values[index];
 
-        return _CalculatorTypeCard(
-          title: type.title,
-          description: type.description,
-          icon: _getCalculatorIcon(type),
-          isSelected: _selectedType == type,
-          onTap: () => _selectCalculator(type),
+        return FadeSlideAnimation(
+          key: ValueKey(type),
+          delay: AppAnimationDuration.staggerInterval * (index + 1),
+          child: ScaleTapAnimation(
+            pressedScale: 0.95,
+            child: _CalculatorTypeCard(
+              title: type.title,
+              description: type.description,
+              icon: _getCalculatorIcon(type),
+              isSelected: _selectedType == type,
+              onTap: () => _selectCalculator(type),
+            ),
+          ),
         );
       },
     );
@@ -169,15 +185,27 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
               ),
             ),
             const SizedBox(height: 20),
-            _buildSelectedFields(),
+            AnimatedSize(
+              duration: _motionDuration(AppAnimationDuration.normal),
+              curve: AppAnimationCurve.smooth,
+              alignment: Alignment.topCenter,
+              child: FadeSlideAnimation(
+                key: ValueKey(_selectedType),
+                duration: AppAnimationDuration.normal,
+                child: _buildSelectedFields(),
+              ),
+            ),
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _calculate,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text(_strings.calculate),
+              child: ScaleTapAnimation(
+                pressedScale: 0.97,
+                child: ElevatedButton(
+                  onPressed: _calculate,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(_strings.calculate),
+                  ),
                 ),
               ),
             ),
@@ -240,15 +268,19 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
         Wrap(
           spacing: 10,
           children: CalculatorGender.values.map((gender) {
-            return ChoiceChip(
-              label: Text(gender.title),
-              selected: _selectedGender == gender,
-              onSelected: (_) {
-                setState(() {
-                  _selectedGender = gender;
-                  _calorieResult = null;
-                });
-              },
+            return ScaleTapAnimation(
+              pressedScale: 0.94,
+              child: ChoiceChip(
+                label: Text(gender.title),
+                selected: _selectedGender == gender,
+                onSelected: (_) {
+                  if (_selectedGender == gender) return;
+                  setState(() {
+                    _selectedGender = gender;
+                    _calorieResult = null;
+                  });
+                },
+              ),
             );
           }).toList(),
         ),
@@ -273,7 +305,7 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
               )
               .toList(),
           onChanged: (value) {
-            if (value == null) return;
+            if (value == null || value == _selectedActivity) return;
 
             setState(() {
               _selectedActivity = value;
@@ -432,21 +464,34 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
       borderRadius: BorderRadius.circular(20),
       child: SizedBox(
         height: 12,
-        child: Row(
-          children: [
-            Expanded(
-              flex: _proteinPercentage.round(),
-              child: ColoredBox(color: colorScheme.primary),
-            ),
-            Expanded(
-              flex: _carbohydratePercentage.round(),
-              child: ColoredBox(color: colorScheme.secondary),
-            ),
-            Expanded(
-              flex: _fatPercentage.round(),
-              child: ColoredBox(color: colorScheme.tertiary),
-            ),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                ColoredBox(color: colorScheme.tertiary),
+                AnimatedPositioned(
+                  duration: _motionDuration(AppAnimationDuration.fast),
+                  curve: AppAnimationCurve.standard,
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: width * (100 - _fatPercentage) / 100,
+                  child: ColoredBox(color: colorScheme.secondary),
+                ),
+                AnimatedPositioned(
+                  duration: _motionDuration(AppAnimationDuration.fast),
+                  curve: AppAnimationCurve.standard,
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: width * _proteinPercentage / 100,
+                  child: ColoredBox(color: colorScheme.primary),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -589,6 +634,37 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
 
   // Hesaplama sonuçları
 
+  Duration _motionDuration(Duration duration) {
+    return MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
+  }
+
+  bool get _hasResult {
+    switch (_selectedType) {
+      case FitnessCalculatorType.calories:
+        return _calorieResult != null;
+      case FitnessCalculatorType.bmi:
+        return _bmiResult != null;
+      case FitnessCalculatorType.macros:
+        return _macroResult != null;
+      case FitnessCalculatorType.oneRepMax:
+        return _oneRepMaxResult != null;
+    }
+  }
+
+  Widget _buildAnimatedResults() {
+    return AnimatedSize(
+      duration: _motionDuration(AppAnimationDuration.normal),
+      curve: AppAnimationCurve.smooth,
+      alignment: Alignment.topCenter,
+      child: _hasResult
+          ? FadeSlideAnimation(
+              key: ValueKey(_selectedType),
+              child: _buildResults(),
+            )
+          : const SizedBox.shrink(),
+    );
+  }
+
   Widget _buildResults() {
     switch (_selectedType) {
       case FitnessCalculatorType.calories:
@@ -616,13 +692,15 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
       children: [
         _CalculatorResultItem(
           title: _strings.restingEnergy,
-          value: result.restingEnergy.toStringAsFixed(0),
+          value: result.restingEnergy.toDouble(),
+          decimalPlaces: 0,
           unit: _strings.kcal,
         ),
         const Divider(),
         _CalculatorResultItem(
           title: _strings.dailyEnergy,
-          value: result.dailyEnergy.toStringAsFixed(0),
+          value: result.dailyEnergy.toDouble(),
+          decimalPlaces: 0,
           unit: _strings.kcal,
         ),
       ],
@@ -640,7 +718,8 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
       children: [
         _CalculatorResultItem(
           title: _strings.bmiCalculator,
-          value: result.toStringAsFixed(1),
+          value: result.toDouble(),
+          decimalPlaces: 1,
           unit: _strings.bmiUnit,
         ),
       ],
@@ -658,19 +737,22 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
       children: [
         _CalculatorResultItem(
           title: _strings.protein,
-          value: result.proteinGrams.toStringAsFixed(1),
+          value: result.proteinGrams.toDouble(),
+          decimalPlaces: 1,
           unit: _strings.gram,
         ),
         const Divider(),
         _CalculatorResultItem(
           title: _strings.carbohydrate,
-          value: result.carbohydrateGrams.toStringAsFixed(1),
+          value: result.carbohydrateGrams.toDouble(),
+          decimalPlaces: 1,
           unit: _strings.gram,
         ),
         const Divider(),
         _CalculatorResultItem(
           title: _strings.fat,
-          value: result.fatGrams.toStringAsFixed(1),
+          value: result.fatGrams.toDouble(),
+          decimalPlaces: 1,
           unit: _strings.gram,
         ),
       ],
@@ -688,7 +770,8 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
       children: [
         _CalculatorResultItem(
           title: _strings.oneRepMaxCalculator,
-          value: result.toStringAsFixed(1),
+          value: result.toDouble(),
+          decimalPlaces: 1,
           unit: _strings.kilogram,
         ),
       ],
@@ -736,6 +819,7 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
   }
 
   void _clearResults() {
+    if (!_hasResult) return;
     setState(_resetResults);
   }
 
@@ -774,22 +858,38 @@ class _CalculatorTypeCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Ink(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isSelected
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.outline,
-              width: isSelected ? 1.5 : 1,
-            ),
-          ),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: isSelected ? 1.0 : 0.0),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.normal,
+          curve: AppAnimationCurve.smooth,
+          builder: (context, selection, child) {
+            return Ink(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: Color.lerp(theme.colorScheme.outline,
+                      theme.colorScheme.primary, selection)!,
+                  width: 1 + selection * 0.5,
+                ),
+              ),
+              child: child,
+            );
+          },
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: theme.colorScheme.primary, size: 28),
+              AnimatedScale(
+                scale: isSelected ? 1.1 : 1.0,
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : AppAnimationDuration.normal,
+                curve: AppAnimationCurve.smooth,
+                child: Icon(icon, color: theme.colorScheme.primary, size: 28),
+              ),
               const Spacer(),
               Text(
                 title,
@@ -877,11 +977,13 @@ class _CalculatorResultItem extends StatelessWidget {
     required this.title,
     required this.value,
     required this.unit,
+    required this.decimalPlaces,
   });
 
   final String title;
-  final String value;
+  final double value;
   final String unit;
+  final int decimalPlaces;
 
   @override
   Widget build(BuildContext context) {
@@ -903,12 +1005,24 @@ class _CalculatorResultItem extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Flexible(
-                child: Text(
-                  value,
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.bold,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(
+                    begin: MediaQuery.disableAnimationsOf(context) ? value : 0,
+                    end: value,
                   ),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : AppAnimationDuration.progress,
+                  curve: AppAnimationCurve.entrance,
+                  builder: (context, animatedValue, child) {
+                    return Text(
+                      animatedValue.toStringAsFixed(decimalPlaces),
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(width: 6),

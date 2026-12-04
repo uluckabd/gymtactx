@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/app_page_transition.dart';
+import 'package:gymtactx/product/animation/fade_slide_animation.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../data/explore_mock_data.dart';
@@ -44,6 +49,7 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
       appBar: AppBar(title: Text(_strings.fitnessGuide), centerTitle: true),
       body: SafeArea(
         child: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.all(16),
@@ -51,19 +57,30 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildHeader(),
+                    FadeSlideAnimation(child: _buildHeader()),
                     const SizedBox(height: 20),
-                    _buildSearchField(),
+                    FadeSlideAnimation(
+                      delay: AppAnimationDuration.staggerInterval,
+                      child: _buildSearchField(),
+                    ),
                     const SizedBox(height: 16),
-                    _buildCategoryFilters(),
+                    FadeSlideAnimation(
+                      delay: AppAnimationDuration.staggerInterval * 2,
+                      child: _buildCategoryFilters(),
+                    ),
                     const SizedBox(height: 24),
-                    _buildResultsHeader(articles.length),
+                    FadeSlideAnimation(
+                      delay: AppAnimationDuration.staggerInterval * 3,
+                      child: _buildResultsHeader(articles.length),
+                    ),
                   ],
                 ),
               ),
             ),
             if (articles.isEmpty)
-              SliverToBoxAdapter(child: _buildEmptyState())
+              SliverToBoxAdapter(
+                child: FadeSlideAnimation(child: _buildEmptyState()),
+              )
             else
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -103,15 +120,25 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
       controller: _searchController,
       textInputAction: TextInputAction.search,
       onChanged: _onSearchChanged,
+      onSubmitted: (_) => FocusScope.of(context).unfocus(),
       decoration: InputDecoration(
         hintText: _strings.articleSearchHint,
         prefixIcon: const Icon(Icons.search_rounded),
-        suffixIcon: _searchQuery.isNotEmpty
-            ? IconButton(
-                onPressed: _clearSearch,
-                icon: const Icon(Icons.close_rounded),
-              )
-            : null,
+        suffixIcon: AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.fast,
+          child: _searchQuery.isNotEmpty
+              ? ScaleTapAnimation(
+                  key: const ValueKey('clear_search'),
+                  pressedScale: 0.90,
+                  child: IconButton(
+                    onPressed: _clearSearch,
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                )
+              : const SizedBox.shrink(key: ValueKey('empty_search')),
+        ),
       ),
     );
   }
@@ -138,29 +165,42 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
 
     final bool isSelected = _selectedCategory == category;
 
-    return ChoiceChip(
-      label: Text(title),
-      selected: isSelected,
-      showCheckmark: false,
-      selectedColor: theme.colorScheme.primary,
-      backgroundColor: theme.colorScheme.surface,
-      labelStyle: theme.textTheme.labelMedium?.copyWith(
-        color: isSelected
-            ? theme.colorScheme.onPrimary
-            : theme.colorScheme.onSurfaceVariant,
-        fontWeight: FontWeight.w600,
+    return ScaleTapAnimation(
+      pressedScale: 0.94,
+      child: ChoiceChip(
+        label: Text(title),
+        selected: isSelected,
+        showCheckmark: false,
+        selectedColor: theme.colorScheme.primary,
+        backgroundColor: theme.colorScheme.surface,
+        chipAnimationStyle: ChipAnimationStyle(
+          selectAnimation: AnimationStyle(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppAnimationDuration.navigation,
+            curve: AppAnimationCurve.smooth,
+          ),
+        ),
+        labelStyle: theme.textTheme.labelMedium?.copyWith(
+          color: isSelected
+              ? theme.colorScheme.onPrimary
+              : theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+        ),
+        side: BorderSide(
+          color: isSelected
+              ? theme.colorScheme.primary
+              : theme.colorScheme.outline,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        onSelected: (_) {
+          if (_selectedCategory == category) return;
+
+          setState(() {
+            _selectedCategory = category;
+          });
+        },
       ),
-      side: BorderSide(
-        color: isSelected
-            ? theme.colorScheme.primary
-            : theme.colorScheme.outline,
-      ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      onSelected: (_) {
-        setState(() {
-          _selectedCategory = category;
-        });
-      },
     );
   }
 
@@ -177,10 +217,16 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
             ),
           ),
         ),
-        Text(
-          '$count ${_strings.articlesFound}',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.counter,
+          child: Text(
+            '$count ${_strings.articlesFound}',
+            key: ValueKey(count),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ],
@@ -188,33 +234,65 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
   }
 
   Widget _buildArticleList(List<FitnessArticle> articles) {
-    return SliverList(
-      delegate: SliverChildBuilderDelegate((context, index) {
-        final FitnessArticle article = articles[index];
+    final articleIndices = {
+      for (int index = 0; index < articles.length; index++)
+        ValueKey(articles[index].id): index,
+    };
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: FitnessArticleCard(
-            article: article,
-            showSummary: true,
-            onTap: () => _openArticle(article),
-          ),
-        );
-      }, childCount: articles.length),
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
+          final FitnessArticle article = articles[index];
+
+          return FadeSlideAnimation(
+            key: ValueKey(article.id),
+            delay:
+                AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: ScaleTapAnimation(
+                pressedScale: 0.97,
+                child: FitnessArticleCard(
+                  article: article,
+                  showSummary: true,
+                  onTap: () => _openArticle(article),
+                ),
+              ),
+            ),
+          );
+        },
+        childCount: articles.length,
+        findChildIndexCallback: (key) => articleIndices[key],
+      ),
     );
   }
 
   Widget _buildEmptyState() {
     final theme = Theme.of(context);
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return Padding(
       padding: const EdgeInsets.all(32),
       child: Column(
         children: [
-          Icon(
-            Icons.search_off_rounded,
-            size: 50,
-            color: theme.colorScheme.primary,
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(
+              begin: animationsDisabled ? 1.0 : 0.65,
+              end: 1.0,
+            ),
+            duration: animationsDisabled
+                ? Duration.zero
+                : AppAnimationDuration.slow,
+            curve: AppAnimationCurve.softBounce,
+            builder: (context, scale, child) {
+              return Transform.scale(scale: scale, child: child);
+            },
+            child: Icon(
+              Icons.search_off_rounded,
+              size: 50,
+              color: theme.colorScheme.primary,
+            ),
           ),
           const SizedBox(height: 14),
           Text(
@@ -225,9 +303,12 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
             ),
           ),
           const SizedBox(height: 8),
-          TextButton(
-            onPressed: _clearFilters,
-            child: Text(_strings.clearFilters),
+          ScaleTapAnimation(
+            pressedScale: 0.94,
+            child: TextButton(
+              onPressed: _clearFilters,
+              child: Text(_strings.clearFilters),
+            ),
           ),
         ],
       ),
@@ -235,6 +316,8 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
   }
 
   void _onSearchChanged(String value) {
+    if (_searchQuery == value) return;
+
     setState(() {
       _searchQuery = value;
     });
@@ -255,10 +338,10 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
   }
 
   void _openArticle(FitnessArticle article) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => FitnessArticleDetailPage(article: article),
-      ),
+    FocusScope.of(context).unfocus();
+
+    Navigator.of(context).push<void>(
+      AppPageTransition<void>(page: FitnessArticleDetailPage(article: article)),
     );
   }
 }

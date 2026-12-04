@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../model/fitness_article.dart';
@@ -83,6 +85,19 @@ class FitnessArticleCard extends StatelessWidget {
         width: 60,
         height: 60,
         fit: BoxFit.cover,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          if (wasSynchronouslyLoaded ||
+              MediaQuery.disableAnimationsOf(context)) {
+            return child;
+          }
+
+          return AnimatedOpacity(
+            opacity: frame == null ? 0 : 1,
+            duration: AppAnimationDuration.cardEntrance,
+            curve: AppAnimationCurve.entrance,
+            child: child,
+          );
+        },
         errorBuilder: (context, error, stackTrace) {
           return _buildPlaceholder(context);
         },
@@ -93,6 +108,8 @@ class FitnessArticleCard extends StatelessWidget {
   Widget _buildPlaceholder(BuildContext context) {
     final theme = Theme.of(context);
 
+    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     return Container(
       width: 60,
       height: 60,
@@ -100,10 +117,20 @@ class FitnessArticleCard extends StatelessWidget {
         color: theme.colorScheme.primary.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Icon(
-        getFitnessArticleIcon(article.category),
-        size: 28,
-        color: theme.colorScheme.primary,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.70, end: 1.0),
+        duration: animationsDisabled
+            ? Duration.zero
+            : AppAnimationDuration.slow,
+        curve: AppAnimationCurve.softBounce,
+        builder: (context, scale, child) {
+          return Transform.scale(scale: scale, child: child);
+        },
+        child: Icon(
+          getFitnessArticleIcon(article.category),
+          size: 28,
+          color: theme.colorScheme.primary,
+        ),
       ),
     );
   }
@@ -140,11 +167,26 @@ class FitnessArticleCard extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             Expanded(
-              child: Text(
-                '${article.readingTimeMinutes} '
-                '${_strings.minuteRead}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+              child: AnimatedSwitcher(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : AppAnimationDuration.counter,
+                layoutBuilder: (currentChild, previousChildren) {
+                  return Stack(
+                    alignment: Alignment.centerLeft,
+                    children: [
+                      ...previousChildren,
+                      if (currentChild != null) currentChild,
+                    ],
+                  );
+                },
+                child: Text(
+                  '${article.readingTimeMinutes} '
+                  '${_strings.minuteRead}',
+                  key: ValueKey(article.readingTimeMinutes),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
