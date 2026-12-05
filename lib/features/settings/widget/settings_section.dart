@@ -55,18 +55,14 @@ class SettingsSection extends StatelessWidget {
   }
 
   Widget _buildItems() {
-    return ListView.separated(
-      shrinkWrap: true,
-      primary: false,
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: items.length,
-      separatorBuilder: (context, index) {
-        return const Divider(height: 1, indent: 16, endIndent: 16);
-      },
-      itemBuilder: (context, index) {
-        return _SettingsTile(item: items[index]);
-      },
+    return Column(
+      children: [
+        for (int index = 0; index < items.length; index++) ...[
+          _SettingsTile(item: items[index]),
+          if (index < items.length - 1)
+            const Divider(height: 1, indent: 16, endIndent: 16),
+        ],
+      ],
     );
   }
 }

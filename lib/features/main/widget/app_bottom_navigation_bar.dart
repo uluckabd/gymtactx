@@ -52,10 +52,12 @@ class AppBottomNavigationBar extends StatelessWidget {
       right: 0,
       bottom: 0,
       height: _barHeight,
-      child: CustomPaint(
-        painter: _NavigationBarPainter(
-          backgroundColor: theme.colorScheme.surface,
-          borderColor: theme.colorScheme.outline,
+      child: RepaintBoundary(
+        child: CustomPaint(
+          painter: _NavigationBarPainter(
+            backgroundColor: theme.colorScheme.surface,
+            borderColor: theme.colorScheme.outline,
+          ),
         ),
       ),
     );

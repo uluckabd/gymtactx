@@ -62,30 +62,35 @@ class AchievementBadge extends StatelessWidget {
   }
 
   Widget _buildIcon() {
+    final Color badgeColor = _badgeColor;
+    final IconData badgeIcon = _badgeIcon;
+    final bool isEarned = achievement.isEarned;
+    final double iconSize = size * 0.38;
+
+    if (!isEarned) {
+      return Icon(badgeIcon, color: badgeColor, size: iconSize);
+    }
+
     return Builder(
       builder: (context) {
         final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
         return TweenAnimationBuilder<double>(
-          tween: Tween<double>(
-            begin: animationsDisabled || !achievement.isEarned ? 1.0 : 0.0,
-            end: 1.0,
-          ),
-          duration: animationsDisabled || !achievement.isEarned
+          tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.0, end: 1.0),
+          duration: animationsDisabled
               ? Duration.zero
               : AppAnimationDuration.achievement,
           curve: AppAnimationCurve.entrance,
           builder: (context, value, child) {
             return Icon(
-              _badgeIcon,
-              color: _badgeColor,
-              size: size * 0.38,
+              badgeIcon,
+              color: badgeColor,
+              size: iconSize,
               shadows: [
-                if (achievement.isEarned)
-                  Shadow(
-                    color: _badgeColor.withValues(alpha: 0.6 * value),
-                    blurRadius: 12 * value,
-                  ),
+                Shadow(
+                  color: badgeColor.withValues(alpha: 0.6 * value),
+                  blurRadius: 12 * value,
+                ),
               ],
             );
           },
@@ -176,7 +181,11 @@ class _AchievementBadgePainter extends CustomPainter {
   final Color color;
   final bool isEarned;
 
-  final int _sideCount = 6;
+  static final List<Offset> _hexagonVertices = List.generate(6, (index) {
+    final double angle = (math.pi * 2 / 6) * index - math.pi / 2;
+
+    return Offset(math.cos(angle), math.sin(angle));
+  }, growable: false);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -289,12 +298,11 @@ class _AchievementBadgePainter extends CustomPainter {
   Path _buildHexagon(Offset center, double radius) {
     final Path path = Path();
 
-    for (int i = 0; i < _sideCount; i++) {
-      final double angle = (math.pi * 2 / _sideCount) * i - math.pi / 2;
+    for (int i = 0; i < _hexagonVertices.length; i++) {
+      final Offset vertex = _hexagonVertices[i];
 
-      final double x = center.dx + radius * math.cos(angle);
-
-      final double y = center.dy + radius * math.sin(angle);
+      final double x = center.dx + radius * vertex.dx;
+      final double y = center.dy + radius * vertex.dy;
 
       if (i == 0) {
         path.moveTo(x, y);
@@ -303,9 +311,7 @@ class _AchievementBadgePainter extends CustomPainter {
       }
     }
 
-    path.close();
-
-    return path;
+    return path..close();
   }
 
   @override

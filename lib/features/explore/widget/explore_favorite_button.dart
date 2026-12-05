@@ -7,7 +7,7 @@ import '../../../product/animation/scale_tap_animation.dart';
 import '../../../product/language/app_strings.dart';
 import '../controller/explore_favorites_controller.dart';
 
-class ExploreFavoriteButton extends StatelessWidget {
+class ExploreFavoriteButton extends StatefulWidget {
   const ExploreFavoriteButton({
     super.key,
     required this.isFavorite,
@@ -17,26 +17,56 @@ class ExploreFavoriteButton extends StatelessWidget {
   final bool Function() isFavorite;
   final VoidCallback onTap;
 
+  @override
+  State<ExploreFavoriteButton> createState() => _ExploreFavoriteButtonState();
+}
+
+class _ExploreFavoriteButtonState extends State<ExploreFavoriteButton> {
   final AppStrings _strings = const AppStrings();
+
+  final ExploreFavoritesController _controller =
+      ExploreFavoritesController.instance;
+
+  late bool _isSaved;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _isSaved = widget.isFavorite();
+    _controller.addListener(_handleFavoriteChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant ExploreFavoriteButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    _isSaved = widget.isFavorite();
+  }
+
+  void _handleFavoriteChanged() {
+    if (!mounted) return;
+
+    final bool isSaved = widget.isFavorite();
+
+    if (_isSaved == isSaved) return;
+
+    setState(() {
+      _isSaved = isSaved;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: ExploreFavoritesController.instance,
-      builder: (context, child) {
-        final bool isSaved = isFavorite();
-
-        return ScaleTapAnimation(
-          pressedScale: 0.85,
-          child: IconButton(
-            onPressed: _handleTap,
-            tooltip: isSaved
-                ? _strings.removeFromFavorites
-                : _strings.addToFavorites,
-            icon: _buildAnimatedIcon(context, isSaved),
-          ),
-        );
-      },
+    return ScaleTapAnimation(
+      pressedScale: 0.85,
+      child: IconButton(
+        onPressed: _handleTap,
+        tooltip: _isSaved
+            ? _strings.removeFromFavorites
+            : _strings.addToFavorites,
+        icon: _buildAnimatedIcon(context, _isSaved),
+      ),
     );
   }
 
@@ -82,16 +112,24 @@ class ExploreFavoriteButton extends StatelessWidget {
   }
 
   void _handleTap() {
-    final bool wasSaved = isFavorite();
+    final bool wasSaved = widget.isFavorite();
 
-    onTap();
+    widget.onTap();
 
-    if (wasSaved != isFavorite()) {
-      if (isFavorite()) {
-        HapticFeedback.lightImpact();
-      } else {
-        HapticFeedback.selectionClick();
-      }
+    final bool isSaved = widget.isFavorite();
+
+    if (wasSaved == isSaved) return;
+
+    if (isSaved) {
+      HapticFeedback.lightImpact();
+    } else {
+      HapticFeedback.selectionClick();
     }
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_handleFavoriteChanged);
+    super.dispose();
   }
 }
