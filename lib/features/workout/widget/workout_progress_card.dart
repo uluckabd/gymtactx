@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/workout/controller/workout_controller_optimized.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 
 import '../../../product/language/app_strings.dart';
-import '../controller/workout_controller.dart';
 
 import '../../../product/animation/app_animation_duration.dart';
 
@@ -15,24 +15,28 @@ class WorkoutProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, child) {
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: _buildDecoration(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildTitle(context),
-              const SizedBox(height: 16),
-              _buildStatistics(),
-              const SizedBox(height: 16),
-              _buildProgress(context),
-            ],
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: _buildDecoration(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _ProgressValueBuilder<String>(
+            controller: controller,
+            selector: () => controller.session.title,
+            builder: (context, title) => _buildTitle(context),
           ),
-        );
-      },
+          const SizedBox(height: 16),
+          _buildStatistics(),
+          const SizedBox(height: 16),
+          _ProgressValueBuilder<double>(
+            controller: controller,
+            selector: () =>
+                controller.session.progress.clamp(0.0, 1.0).toDouble(),
+            builder: (context, progress) => _buildProgress(context),
+          ),
+        ],
+      ),
     );
   }
 
@@ -56,39 +60,54 @@ class WorkoutProgressCard extends StatelessWidget {
   }
 
   Widget _buildStatistics() {
-    final session = controller.session;
-
     return Row(
       children: [
         Expanded(
-          child: _ProgressStatistic(
-            icon: Icons.timer_outlined,
-            value: _formattedDuration,
-            title: _strings.duration,
-            animateDigits: true,
+          child: _ProgressValueBuilder<String>(
+            controller: controller,
+            selector: () => _formattedDuration,
+            builder: (context, duration) {
+              return _ProgressStatistic(
+                icon: Icons.timer_outlined,
+                value: duration,
+                title: _strings.duration,
+                animateDigits: true,
+              );
+            },
           ),
         ),
         Expanded(
-          child: _ProgressStatistic(
-            icon: Icons.layers_outlined,
-            value:
-                '${session.completedSetCount}/'
-                '${session.totalSetCount}',
-            title: _strings.set,
-            animateDigits: true,
+          child: _ProgressValueBuilder<String>(
+            controller: controller,
+            selector: () =>
+                '${controller.session.completedSetCount}/'
+                '${controller.session.totalSetCount}',
+            builder: (context, sets) {
+              return _ProgressStatistic(
+                icon: Icons.layers_outlined,
+                value: sets,
+                title: _strings.set,
+                animateDigits: true,
+              );
+            },
           ),
         ),
         Expanded(
-          child: _ProgressStatistic(
-            icon: Icons.monitor_weight_outlined,
-            value:
-                '${_formatVolume(session.totalVolume)} '
-                '${_strings.kilogram}',
-            title: _strings.workoutVolume,
-            numericValue: session.totalVolume,
-            valueFormatter: (value) {
-              return '${_formatVolume(value)} '
-                  '${_strings.kilogram}';
+          child: _ProgressValueBuilder<double>(
+            controller: controller,
+            selector: () => controller.session.totalVolume,
+            builder: (context, volume) {
+              return _ProgressStatistic(
+                icon: Icons.monitor_weight_outlined,
+                value:
+                    '${_formatVolume(volume)} '
+                    '${_strings.kilogram}',
+                title: _strings.workoutVolume,
+                numericValue: volume,
+                valueFormatter: (value) =>
+                    '${_formatVolume(value)} '
+                    '${_strings.kilogram}',
+              );
             },
           ),
         ),
@@ -261,5 +280,68 @@ class _ProgressStatistic extends StatelessWidget {
     }
 
     return Text(value, style: style);
+  }
+}
+
+class _ProgressValueBuilder<T> extends StatefulWidget {
+  const _ProgressValueBuilder({
+    required this.controller,
+    required this.selector,
+    required this.builder,
+  });
+
+  final WorkoutController controller;
+  final T Function() selector;
+  final Widget Function(BuildContext context, T value) builder;
+
+  @override
+  State<_ProgressValueBuilder<T>> createState() =>
+      _ProgressValueBuilderState<T>();
+}
+
+class _ProgressValueBuilderState<T> extends State<_ProgressValueBuilder<T>> {
+  late T _value;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _value = widget.selector();
+    widget.controller.addListener(_handleChange);
+  }
+
+  @override
+  void didUpdateWidget(covariant _ProgressValueBuilder<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_handleChange);
+      widget.controller.addListener(_handleChange);
+    }
+
+    _value = widget.selector();
+  }
+
+  void _handleChange() {
+    if (!mounted) return;
+
+    final newValue = widget.selector();
+
+    if (_value == newValue) return;
+
+    setState(() {
+      _value = newValue;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return widget.builder(context, _value);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_handleChange);
+    super.dispose();
   }
 }

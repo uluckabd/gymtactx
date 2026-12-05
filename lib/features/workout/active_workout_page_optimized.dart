@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/workout/controller/workout_controller_optimized.dart';
+import 'package:gymtactx/features/workout/widget/active_exercise_card_optimized.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/app_page_transition.dart';
@@ -6,9 +8,7 @@ import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../product/language/app_strings.dart';
-import 'controller/workout_controller.dart';
 import 'widget/workout_progress_card.dart';
-import 'widget/active_exercise_card.dart';
 import 'widget/rest_timer_card.dart';
 import 'widget/workout_exercise_list.dart';
 import 'widget/workout_tools.dart';
@@ -163,13 +163,14 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
   }
 
   Widget _buildWorkoutHeader(BuildContext context) {
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, child) {
+    return _WorkoutSelectionBuilder<bool>(
+      controller: controller,
+      select: (controller) => controller.isPaused,
+      builder: (context, isPaused) {
         return Row(
           children: [
-            Expanded(child: _buildWorkoutStatus(context)),
-            _buildPauseButton(context),
+            Expanded(child: _buildWorkoutStatus(context, isPaused)),
+            _buildPauseButton(context, isPaused),
             const SizedBox(width: 8),
             _buildFinishButton(context),
           ],
@@ -178,10 +179,8 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
     );
   }
 
-  Widget _buildWorkoutStatus(BuildContext context) {
+  Widget _buildWorkoutStatus(BuildContext context, bool isPaused) {
     final theme = Theme.of(context);
-
-    final bool isPaused = controller.isPaused;
 
     final Color color = isPaused ? Colors.orange : theme.colorScheme.primary;
 
@@ -236,10 +235,8 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
     );
   }
 
-  Widget _buildPauseButton(BuildContext context) {
+  Widget _buildPauseButton(BuildContext context, bool isPaused) {
     final colorScheme = Theme.of(context).colorScheme;
-
-    final bool isPaused = controller.isPaused;
 
     return ScaleTapAnimation(
       pressedScale: 0.92,
@@ -279,14 +276,22 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
   }
 
   Widget _buildExerciseNavigation(BuildContext context) {
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, child) {
+    return _WorkoutSelectionBuilder<
+      ({int index, int total, bool canGoPrevious, bool canGoNext})
+    >(
+      controller: controller,
+      select: (controller) => (
+        index: controller.currentExerciseIndex + 1,
+        total: controller.session.exerciseCount,
+        canGoPrevious: controller.canGoPrevious,
+        canGoNext: controller.canGoNext,
+      ),
+      builder: (context, selection) {
         final theme = Theme.of(context);
 
-        final int currentIndex = controller.currentExerciseIndex + 1;
+        final int currentIndex = selection.index;
 
-        final int totalExercises = controller.session.exerciseCount;
+        final int totalExercises = selection.total;
 
         return Row(
           children: [
@@ -320,7 +325,7 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
             _buildNavigationButton(
               context: context,
               icon: Icons.chevron_left,
-              onPressed: controller.canGoPrevious
+              onPressed: selection.canGoPrevious
                   ? controller.previousExercise
                   : null,
             ),
@@ -330,7 +335,7 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
             _buildNavigationButton(
               context: context,
               icon: Icons.chevron_right,
-              onPressed: controller.canGoNext ? controller.nextExercise : null,
+              onPressed: selection.canGoNext ? controller.nextExercise : null,
             ),
           ],
         );
@@ -497,5 +502,61 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
         );
       },
     );
+  }
+}
+
+// Controller bildirimlerini yalnızca seçilen değer değiştiğinde UI'a yansıtır.
+class _WorkoutSelectionBuilder<T> extends StatefulWidget {
+  const _WorkoutSelectionBuilder({
+    required this.controller,
+    required this.select,
+    required this.builder,
+  });
+
+  final WorkoutController controller;
+  final T Function(WorkoutController) select;
+  final Widget Function(BuildContext, T) builder;
+
+  @override
+  State<_WorkoutSelectionBuilder<T>> createState() =>
+      _WorkoutSelectionBuilderState<T>();
+}
+
+class _WorkoutSelectionBuilderState<T>
+    extends State<_WorkoutSelectionBuilder<T>> {
+  late T _selection;
+
+  @override
+  void initState() {
+    super.initState();
+    _selection = widget.select(widget.controller);
+    widget.controller.addListener(_handleChange);
+  }
+
+  @override
+  void didUpdateWidget(covariant _WorkoutSelectionBuilder<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_handleChange);
+      widget.controller.addListener(_handleChange);
+    }
+    _selection = widget.select(widget.controller);
+  }
+
+  void _handleChange() {
+    if (!mounted) return;
+    final next = widget.select(widget.controller);
+    if (next == _selection) return;
+
+    setState(() => _selection = next);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _selection);
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_handleChange);
+    super.dispose();
   }
 }

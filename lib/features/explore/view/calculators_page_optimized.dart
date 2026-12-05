@@ -41,8 +41,12 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
 
   ActivityLevel _selectedActivity = ActivityLevel.moderatelyActive;
 
-  double _proteinPercentage = 30;
-  double _fatPercentage = 25;
+  final ValueNotifier<({double protein, double fat})> _macroPercentages =
+      ValueNotifier((protein: 30.0, fat: 25.0));
+  final ValueNotifier<int> _resultRevision = ValueNotifier(0);
+
+  double get _proteinPercentage => _macroPercentages.value.protein;
+  double get _fatPercentage => _macroPercentages.value.fat;
 
   double get _carbohydratePercentage =>
       100 - _proteinPercentage - _fatPercentage;
@@ -61,6 +65,8 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
     _calorieController.dispose();
     _liftedWeightController.dispose();
     _repetitionController.dispose();
+    _macroPercentages.dispose();
+    _resultRevision.dispose();
 
     super.dispose();
   }
@@ -83,7 +89,10 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
               child: _buildCalculatorForm(),
             ),
             const SizedBox(height: 20),
-            _buildAnimatedResults(),
+            ValueListenableBuilder<int>(
+              valueListenable: _resultRevision,
+              builder: (context, revision, child) => _buildAnimatedResults(),
+            ),
           ],
         ),
       ),
@@ -378,40 +387,48 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
           onChanged: _clearResults,
         ),
         const SizedBox(height: 20),
-        _buildMacroSlider(
-          title: _strings.protein,
-          value: _proteinPercentage,
-          min: 10,
-          max: 35,
-          divisions: 5,
-          onChanged: (value) {
-            setState(() {
-              _proteinPercentage = value;
-              _macroResult = null;
-            });
+        ValueListenableBuilder<({double protein, double fat})>(
+          valueListenable: _macroPercentages,
+          builder: (context, percentages, child) {
+            return Column(
+              children: [
+                _buildMacroSlider(
+                  title: _strings.protein,
+                  value: percentages.protein,
+                  min: 10,
+                  max: 35,
+                  divisions: 5,
+                  onChanged: (value) => _updateMacroPercentages(protein: value),
+                ),
+                _buildMacroSlider(
+                  title: _strings.fat,
+                  value: percentages.fat,
+                  min: 20,
+                  max: 35,
+                  divisions: 3,
+                  onChanged: (value) => _updateMacroPercentages(fat: value),
+                ),
+                _buildMacroPercentageRow(
+                  title: _strings.carbohydrate,
+                  value: _carbohydratePercentage,
+                ),
+                const SizedBox(height: 16),
+                _buildMacroDistributionBar(),
+              ],
+            );
           },
         ),
-        _buildMacroSlider(
-          title: _strings.fat,
-          value: _fatPercentage,
-          min: 20,
-          max: 35,
-          divisions: 3,
-          onChanged: (value) {
-            setState(() {
-              _fatPercentage = value;
-              _macroResult = null;
-            });
-          },
-        ),
-        _buildMacroPercentageRow(
-          title: _strings.carbohydrate,
-          value: _carbohydratePercentage,
-        ),
-        const SizedBox(height: 16),
-        _buildMacroDistributionBar(),
       ],
     );
+  }
+
+  void _updateMacroPercentages({double? protein, double? fat}) {
+    final current = _macroPercentages.value;
+    final next = (protein: protein ?? current.protein, fat: fat ?? current.fat);
+    if (current == next) return;
+
+    _macroPercentages.value = next;
+    _clearResults();
   }
 
   Widget _buildMacroSlider({
@@ -594,38 +611,34 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
       return;
     }
 
-    setState(() {
-      _calorieResult = result;
-    });
+    _calorieResult = result;
+    _resultRevision.value++;
   }
 
   void _calculateBmi() {
-    setState(() {
-      _bmiResult = _service.calculateBmi(
-        weight: _readNumber(_weightController),
-        height: _readNumber(_heightController),
-      );
-    });
+    _bmiResult = _service.calculateBmi(
+      weight: _readNumber(_weightController),
+      height: _readNumber(_heightController),
+    );
+    _resultRevision.value++;
   }
 
   void _calculateMacros() {
-    setState(() {
-      _macroResult = _service.calculateMacros(
-        calories: _readNumber(_calorieController),
-        proteinPercentage: _proteinPercentage,
-        carbohydratePercentage: _carbohydratePercentage,
-        fatPercentage: _fatPercentage,
-      );
-    });
+    _macroResult = _service.calculateMacros(
+      calories: _readNumber(_calorieController),
+      proteinPercentage: _proteinPercentage,
+      carbohydratePercentage: _carbohydratePercentage,
+      fatPercentage: _fatPercentage,
+    );
+    _resultRevision.value++;
   }
 
   void _calculateOneRepMax() {
-    setState(() {
-      _oneRepMaxResult = _service.calculateOneRepMax(
-        weight: _readNumber(_liftedWeightController),
-        repetitions: _readNumber(_repetitionController).toInt(),
-      );
-    });
+    _oneRepMaxResult = _service.calculateOneRepMax(
+      weight: _readNumber(_liftedWeightController),
+      repetitions: _readNumber(_repetitionController).toInt(),
+    );
+    _resultRevision.value++;
   }
 
   double _readNumber(TextEditingController controller) {
@@ -820,7 +833,8 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
 
   void _clearResults() {
     if (!_hasResult) return;
-    setState(_resetResults);
+    _resetResults();
+    _resultRevision.value++;
   }
 
   void _resetResults() {

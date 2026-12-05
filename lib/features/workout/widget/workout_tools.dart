@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/workout/controller/workout_controller_optimized.dart';
 
 import '../../../product/language/app_strings.dart';
-import '../controller/workout_controller.dart';
 
 class WorkoutTools extends StatelessWidget {
   const WorkoutTools({super.key, required this.controller});
@@ -251,8 +251,12 @@ class _RestSettingsSheetState extends State<_RestSettingsSheet> {
   }
 
   void _handleSlider(double value) {
+    final seconds = value.round();
+
+    if (_seconds == seconds) return;
+
     setState(() {
-      _seconds = value.round();
+      _seconds = seconds;
     });
   }
 

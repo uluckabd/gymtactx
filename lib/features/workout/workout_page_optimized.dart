@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/workout/active_workout_page_optimized.dart';
+import 'package:gymtactx/features/workout/controller/workout_controller_optimized.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/app_page_transition.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
@@ -6,7 +8,6 @@ import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../product/language/app_strings.dart';
 import '../program/model/exercise.dart';
-import 'controller/workout_controller.dart';
 import 'model/workout_day_status.dart';
 import 'model/workout_exercise.dart';
 import 'model/workout_session.dart';
@@ -16,7 +17,7 @@ import 'widget/ongoing_workout_card.dart';
 import 'widget/rest_day_card.dart';
 import 'widget/workout_exercise_card.dart';
 import 'widget/workout_overview_card.dart';
-import 'active_workout_page.dart';
+
 import 'workout_history_page.dart';
 import 'free_workout_page.dart';
 
@@ -80,15 +81,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: _buildAppBar(),
-      body: ListenableBuilder(
-        listenable: _controller,
-        builder: (context, child) {
-          return _buildBody();
-        },
-      ),
-    );
+    return Scaffold(appBar: _buildAppBar(), body: _buildBody());
   }
 
   AppBar _buildAppBar() {
@@ -107,29 +100,38 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   Widget _buildBody() {
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          _padding,
-          _padding,
-          _padding,
-          _padding + 50,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ..._buildWorkoutContent(),
-
-            SizedBox(height: _sectionSpacing),
-
-            FadeSlideAnimation(
-              delay: const Duration(milliseconds: 400),
-              child: ScaleTapAnimation(
-                pressedScale: 0.97,
-                child: _buildLastWorkout(),
+      child: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(_padding, _padding, _padding, 0),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate(_buildWorkoutContent()),
+            ),
+          ),
+          if (_dayStatus == WorkoutDayStatus.planned ||
+              _dayStatus == WorkoutDayStatus.ongoing)
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: _padding),
+              sliver: _buildExerciseList(),
+            ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              _padding,
+              _sectionSpacing,
+              _padding,
+              _padding + 50,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: FadeSlideAnimation(
+                delay: const Duration(milliseconds: 400),
+                child: ScaleTapAnimation(
+                  pressedScale: 0.97,
+                  child: _buildLastWorkout(),
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -150,10 +152,16 @@ class _WorkoutPageState extends State<WorkoutPage> {
         ];
 
       case WorkoutDayStatus.ongoing:
+        final controller = _controller;
         return _buildPlannedWorkout(
-          header: OngoingWorkoutCard(
-            session: _session,
-            onResumePressed: _handleStartWorkout,
+          header: ListenableBuilder(
+            listenable: controller,
+            builder: (context, child) {
+              return OngoingWorkoutCard(
+                session: controller.session,
+                onResumePressed: _handleStartWorkout,
+              );
+            },
           ),
         );
     }
@@ -174,8 +182,6 @@ class _WorkoutPageState extends State<WorkoutPage> {
       ),
 
       SizedBox(height: _itemSpacing),
-
-      _buildExerciseList(),
     ];
   }
 
@@ -267,34 +273,36 @@ class _WorkoutPageState extends State<WorkoutPage> {
   // Hareket listesi
 
   Widget _buildExerciseList() {
-    return ListView.separated(
-      shrinkWrap: true,
-      primary: false,
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: _session.exercises.length,
-      separatorBuilder: (context, index) {
-        return SizedBox(height: _itemSpacing);
-      },
-      itemBuilder: (context, index) {
-        final workoutExercise = _session.exercises[index];
+    final exercises = _session.exercises;
+    final indices = <Key, int>{
+      for (int index = 0; index < exercises.length; index++)
+        ObjectKey(exercises[index]): index * 2,
+    };
 
-        final int delayIndex = index > 4 ? 4 : index;
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
+          if (index.isOdd) return SizedBox(height: _itemSpacing);
 
-        return FadeSlideAnimation(
-          key: ObjectKey(workoutExercise),
-          delay: AppAnimationDuration.staggerInterval * (delayIndex + 2),
-          child: ScaleTapAnimation(
-            pressedScale: 0.97,
-            child: WorkoutExerciseCard(
-              workoutExercise: workoutExercise,
-              onTap: () {
-                _handleExerciseDetail(workoutExercise);
-              },
+          final exerciseIndex = index ~/ 2;
+          final workoutExercise = exercises[exerciseIndex];
+          final delayIndex = exerciseIndex > 4 ? 4 : exerciseIndex;
+
+          return FadeSlideAnimation(
+            key: ObjectKey(workoutExercise),
+            delay: AppAnimationDuration.staggerInterval * (delayIndex + 2),
+            child: ScaleTapAnimation(
+              pressedScale: 0.97,
+              child: WorkoutExerciseCard(
+                workoutExercise: workoutExercise,
+                onTap: () => _handleExerciseDetail(workoutExercise),
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+        childCount: exercises.isEmpty ? 0 : exercises.length * 2 - 1,
+        findChildIndexCallback: (key) => indices[key],
+      ),
     );
   }
 
@@ -316,6 +324,9 @@ class _WorkoutPageState extends State<WorkoutPage> {
   Future<void> _handleStartWorkout() async {
     if (_session.status == WorkoutSessionStatus.notStarted) {
       _controller.startWorkout();
+      if (_session.isOngoing) {
+        setState(() {});
+      }
     }
 
     if (!_session.isOngoing) {
@@ -326,11 +337,14 @@ class _WorkoutPageState extends State<WorkoutPage> {
       AppPageTransition<bool>(page: ActiveWorkoutPage(controller: _controller)),
     );
 
-    if (saved != true || !mounted) {
-      return;
-    }
+    if (!mounted) return;
 
-    _handleWorkoutSaved();
+    if (saved == true) {
+      _handleWorkoutSaved();
+    } else {
+      // Aktif ekranda değişen hareketleri ve oturum durumunu yenile.
+      setState(() {});
+    }
   }
 
   void _handleWorkoutSaved() {

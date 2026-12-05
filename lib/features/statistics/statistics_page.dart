@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/statistics/widget/exercise_performance_view_optimized.dart';
+import 'package:gymtactx/features/statistics/widget/personal_records_view_optimized.dart';
 
 import '../../product/animation/app_animation_duration.dart';
 import '../../product/animation/app_animation_curve.dart';
 import '../../product/animation/fade_slide_animation.dart';
 import '../../product/language/app_strings.dart';
 import '../program/model/exercise.dart';
-import 'widget/exercise_performance_view.dart';
-import 'widget/personal_records_view.dart';
 import 'widget/statistics_overview.dart';
 
 class StatisticsPage extends StatefulWidget {
@@ -26,7 +26,8 @@ class _StatisticsPageState extends State<StatisticsPage>
 
   late final TabController _tabController;
 
-  Exercise? _selectedRecordExercise;
+  final ValueNotifier<Exercise?> _selectedRecordExercise =
+      ValueNotifier<Exercise?>(null);
 
   @override
   void initState() {
@@ -41,6 +42,7 @@ class _StatisticsPageState extends State<StatisticsPage>
 
   @override
   void dispose() {
+    _selectedRecordExercise.dispose();
     _tabController.dispose();
     super.dispose();
   }
@@ -111,9 +113,14 @@ class _StatisticsPageState extends State<StatisticsPage>
         children: [
           const StatisticsOverview(),
 
-          ExercisePerformanceView(
-            selectedExercise: _selectedRecordExercise,
-            onExerciseChanged: _handleExerciseChanged,
+          ValueListenableBuilder<Exercise?>(
+            valueListenable: _selectedRecordExercise,
+            builder: (context, selectedExercise, child) {
+              return ExercisePerformanceView(
+                selectedExercise: selectedExercise,
+                onExerciseChanged: _handleExerciseChanged,
+              );
+            },
           ),
 
           PersonalRecordsView(onRecordSelected: _handleRecordSelected),
@@ -123,9 +130,9 @@ class _StatisticsPageState extends State<StatisticsPage>
   }
 
   void _handleExerciseChanged(Exercise exercise) {
-    setState(() {
-      _selectedRecordExercise = exercise;
-    });
+    if (_selectedRecordExercise.value == exercise) return;
+
+    _selectedRecordExercise.value = exercise;
   }
 
   void _handleRecordSelected(Exercise exercise) {

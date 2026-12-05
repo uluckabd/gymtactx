@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/explore/view/fitness_guide_page_optimized.dart';
+import 'package:gymtactx/features/explore/widget/explore_search_results_optimized%20(1).dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/app_page_transition.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
@@ -12,16 +16,14 @@ import 'model/explore_search_result.dart';
 import 'model/fitness_article.dart';
 import 'model/workout_template.dart';
 import 'service/explore_search_service.dart';
-import 'view/calculators_page.dart';
+import 'view/calculators_page_optimized.dart';
 import 'view/exercise_detail_page.dart';
-import 'view/exercise_library_page.dart';
+import 'view/exercise_library_page_optimized.dart';
 import 'view/favorites_page.dart';
 import 'view/fitness_article_detail_page.dart';
-import 'view/fitness_guide_page.dart';
 import 'view/workout_template_detail_page.dart';
 import 'view/workout_templates_page_optimized.dart';
 import 'widget/explore_categories.dart';
-import 'widget/explore_search_results.dart';
 import 'widget/fitness_guide_card.dart';
 import 'widget/gym_announcements_card.dart';
 import 'widget/muscle_groups_card.dart';
@@ -49,17 +51,26 @@ class _ExplorePageState extends State<ExplorePage>
   final double _pagePadding = 16;
   final double _sectionSpacing = 24;
 
+  static const _searchDebounceDuration = Duration(milliseconds: 300);
+
+  Timer? _searchDebounce;
   String _searchQuery = '';
 
-  List<ExploreSearchResult> _searchResults = [];
+  // null: normal Keşfet içeriği; pending: arama bekleniyor.
+  final ValueNotifier<({bool pending, List<ExploreSearchResult> results})?>
+  _searchState =
+      ValueNotifier<({bool pending, List<ExploreSearchResult> results})?>(null);
 
-  bool get _isSearching => _searchQuery.trim().isNotEmpty;
+  late final _popularPrograms = _mockData.getPopularPrograms();
+  late final _fitnessArticles = _mockData.getFitnessArticles();
 
   @override
   bool get wantKeepAlive => true;
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
+    _searchState.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -95,19 +106,45 @@ class _ExplorePageState extends State<ExplorePage>
                 ),
               ),
             ),
-            SliverPadding(
-              padding: EdgeInsets.symmetric(horizontal: _pagePadding),
-              sliver: _isSearching
-                  ? ExploreSearchResults(
-                      key: const ValueKey('search_results'),
-                      results: _searchResults,
-                      onResultSelected: _openSearchResult,
-                    )
-                  : _buildExploreContent(),
+            ValueListenableBuilder<
+              ({bool pending, List<ExploreSearchResult> results})?
+            >(
+              valueListenable: _searchState,
+              child: _buildExploreContent(),
+              builder: (context, state, child) {
+                return SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: _pagePadding),
+                  sliver: state == null
+                      ? child!
+                      : SliverMainAxisGroup(
+                          slivers: [
+                            SliverToBoxAdapter(
+                              child: state.pending
+                                  ? const Padding(
+                                      padding: EdgeInsets.all(24),
+                                      child: Center(
+                                        child: CircularProgressIndicator(),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                            SliverOffstage(
+                              offstage: state.pending,
+                              sliver: TickerMode(
+                                enabled: !state.pending,
+                                child: ExploreSearchResults(
+                                  key: const ValueKey('search_results'),
+                                  results: state.results,
+                                  onResultSelected: _openSearchResult,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                );
+              },
             ),
-            SliverToBoxAdapter(
-              child: SizedBox(height: _pagePadding + 50),
-            ),
+            SliverToBoxAdapter(child: SizedBox(height: _pagePadding + 50)),
           ],
         ),
       ),
@@ -171,26 +208,32 @@ class _ExplorePageState extends State<ExplorePage>
       controller: _searchController,
       textInputAction: TextInputAction.search,
       onChanged: _onSearchChanged,
-      onSubmitted: (_) {
+      onSubmitted: (value) {
+        _submitSearch(value);
         FocusScope.of(context).unfocus();
       },
       decoration: InputDecoration(
         hintText: _strings.exploreSearchHint,
         prefixIcon: const Icon(Icons.search_rounded),
-        suffixIcon: AnimatedSwitcher(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : AppAnimationDuration.fast,
-          child: _searchQuery.isNotEmpty
-              ? ScaleTapAnimation(
-                  key: const ValueKey('clear_search'),
-                  pressedScale: 0.90,
-                  child: IconButton(
-                    onPressed: _clearSearch,
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                )
-              : const SizedBox.shrink(key: ValueKey('empty_search')),
+        suffixIcon: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _searchController,
+          builder: (context, value, child) {
+            return AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : AppAnimationDuration.fast,
+              child: value.text.isNotEmpty
+                  ? ScaleTapAnimation(
+                      key: const ValueKey('clear_search'),
+                      pressedScale: 0.90,
+                      child: IconButton(
+                        onPressed: _clearSearch,
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    )
+                  : const SizedBox.shrink(key: ValueKey('empty_search')),
+            );
+          },
         ),
       ),
     );
@@ -201,18 +244,15 @@ class _ExplorePageState extends State<ExplorePage>
   Widget _buildExploreContent() {
     return SliverList(
       key: const ValueKey('explore_content'),
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          return Padding(
-            padding: EdgeInsets.only(bottom: index == 4 ? 0 : _sectionSpacing),
-            child: FadeSlideAnimation(
-              delay: AppAnimationDuration.staggerInterval * (index + 2),
-              child: _buildExploreSection(index),
-            ),
-          );
-        },
-        childCount: 5,
-      ),
+      delegate: SliverChildBuilderDelegate((context, index) {
+        return Padding(
+          padding: EdgeInsets.only(bottom: index == 4 ? 0 : _sectionSpacing),
+          child: FadeSlideAnimation(
+            delay: AppAnimationDuration.staggerInterval * (index + 2),
+            child: _buildExploreSection(index),
+          ),
+        );
+      }, childCount: 5),
     );
   }
 
@@ -234,13 +274,13 @@ class _ExplorePageState extends State<ExplorePage>
         );
       case 3:
         return PopularProgramsCard(
-          programs: _mockData.getPopularPrograms(),
+          programs: _popularPrograms,
           onProgramSelected: _openProgramDetail,
           onSeeAllTap: _openPrograms,
         );
       case 4:
         return FitnessGuideCard(
-          articles: _mockData.getFitnessArticles(),
+          articles: _fitnessArticles,
           onArticleSelected: _openArticleDetail,
           onSeeAllTap: _openFitnessGuide,
         );
@@ -262,21 +302,46 @@ class _ExplorePageState extends State<ExplorePage>
   // Arama işlemleri
 
   void _onSearchChanged(String value) {
-    if (value == _searchQuery) return;
-
     final query = value.trim();
-    final queryChanged = query != _searchQuery.trim();
+    if (query == _searchQuery) return;
 
-    final results = queryChanged
-        ? (query.isEmpty
-            ? <ExploreSearchResult>[]
-            : _searchService.search(query))
-        : _searchResults;
+    _searchDebounce?.cancel();
+    _searchQuery = query;
 
-    setState(() {
-      _searchQuery = value;
-      _searchResults = results;
-    });
+    if (query.isEmpty) {
+      _searchState.value = null;
+      return;
+    }
+
+    if (_searchState.value?.pending != true) {
+      _searchState.value = (
+        pending: true,
+        results: _searchState.value?.results ?? const <ExploreSearchResult>[],
+      );
+    }
+
+    _searchDebounce = Timer(
+      _searchDebounceDuration,
+      () => _performSearch(query),
+    );
+  }
+
+  void _performSearch(String query) {
+    if (!mounted || query != _searchQuery || query.isEmpty) return;
+
+    _searchState.value = (
+      pending: false,
+      results: _searchService.search(query),
+    );
+  }
+
+  void _submitSearch(String value) {
+    _onSearchChanged(value);
+    _searchDebounce?.cancel();
+
+    if (_searchState.value?.pending == true) {
+      _performSearch(_searchQuery);
+    }
   }
 
   void _clearSearch() {

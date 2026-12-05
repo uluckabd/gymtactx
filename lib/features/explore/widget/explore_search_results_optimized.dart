@@ -30,17 +30,43 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
 
   ExploreSearchType? _selectedType;
 
+  final _groups = <ExploreSearchType, List<ExploreSearchResult>>{};
+  final _groupIndices = <ExploreSearchType, Map<Key, int>>{};
+  int _totalCount = 0;
+
   @override
-  Widget build(BuildContext context) {
-    // Tek geçişte gruplandır; sadece seçili kategoriyi dahil et.
-    final groups = <ExploreSearchType, List<ExploreSearchResult>>{};
-    int count = 0;
+  void initState() {
+    super.initState();
+    _prepareResults();
+  }
+
+  @override
+  void didUpdateWidget(covariant ExploreSearchResults oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.results, widget.results)) {
+      _prepareResults();
+    }
+  }
+
+  void _prepareResults() {
+    _groups.clear();
+    _groupIndices.clear();
+    _totalCount = widget.results.length;
 
     for (final result in widget.results) {
-      if (_selectedType != null && result.type != _selectedType) continue;
-      (groups[result.type] ??= <ExploreSearchResult>[]).add(result);
-      count++;
+      final group = _groups.putIfAbsent(result.type, () => []);
+      final indices = _groupIndices.putIfAbsent(result.type, () => {});
+      indices[_resultKey(result)] = group.length;
+      group.add(result);
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final selectedType = _selectedType;
+    final count = selectedType == null
+        ? _totalCount
+        : (_groups[selectedType]?.length ?? 0);
 
     // Bu bileşen bir sliver'dır; CustomScrollView.slivers içinde kullanılır.
     return SliverMainAxisGroup(
@@ -66,8 +92,9 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
           )
         else
           for (final type in ExploreSearchType.values)
-            if (groups.containsKey(type))
-              _buildResultGroup(type, groups[type]!),
+            if ((selectedType == null || selectedType == type) &&
+                _groups.containsKey(type))
+              _buildResultGroup(type, _groups[type]!),
       ],
     );
   }
@@ -183,10 +210,7 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
     ExploreSearchType type,
     List<ExploreSearchResult> results,
   ) {
-    final indices = <Key, int>{
-      for (int index = 0; index < results.length; index++)
-        _resultKey(results[index]): index,
-    };
+    final indices = _groupIndices[type]!;
 
     return SliverMainAxisGroup(
       key: ValueKey(type),

@@ -43,7 +43,8 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage>
     with AutomaticKeepAliveClientMixin {
   final AppStrings _strings = const AppStrings();
-  final HomeMockData _mockData = const HomeMockData();
+  late _HomeGymDemoData _gymData;
+  late _HomeMemberDemoData _memberData;
   final GymFeedbackController _feedbackController =
       GymFeedbackController.instance;
 
@@ -69,73 +70,7 @@ class _HomePageState extends State<HomePage>
             SliverPadding(
               padding: EdgeInsets.all(_pagePadding),
               sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  _buildAnimatedSection(
-                    id: 'header',
-                    index: 0,
-                    child: _buildHomeHeader(),
-                  ),
-
-                  SizedBox(height: _sectionSpacing),
-
-                  if (_hasGymMembership) ...[
-                    _buildAnimatedSection(
-                      id: 'occupancy',
-                      index: 1,
-                      child: _buildGymOccupancySection(),
-                    ),
-
-                    SizedBox(height: _sectionSpacing),
-
-                    _buildAnimatedSection(
-                      id: 'forecast',
-                      index: 2,
-                      child: _buildOccupancyForecastSection(),
-                    ),
-
-                    SizedBox(height: _sectionSpacing),
-
-                    _buildAnimatedSection(
-                      id: 'live_usage',
-                      index: 3,
-                      child: _buildLiveUsageSection(),
-                    ),
-
-                    SizedBox(height: _sectionSpacing),
-                  ] else ...[
-                    _buildAnimatedSection(
-                      id: 'no_membership',
-                      index: 1,
-                      child: _buildNoGymMembership(),
-                    ),
-
-                    SizedBox(height: _sectionSpacing),
-                  ],
-
-                  _buildAnimatedSection(
-                    id: 'smart_progress',
-                    index: _hasGymMembership ? 4 : 2,
-                    child: _buildSmartProgressSection(),
-                  ),
-
-                  if (_hasGymMembership) ...[
-                    SizedBox(height: _sectionSpacing),
-
-                    _buildAnimatedSection(
-                      id: 'gym_conditions',
-                      index: 5,
-                      child: _buildGymConditionsSection(),
-                    ),
-
-                    SizedBox(height: _sectionSpacing),
-
-                    _buildAnimatedSection(
-                      id: 'gym_feedback',
-                      index: 6,
-                      child: _buildGymFeedbackSection(),
-                    ),
-                  ],
-                ]),
+                delegate: _buildSectionDelegate(),
               ),
             ),
 
@@ -146,21 +81,73 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  Widget _buildAnimatedSection({
-    required String id,
-    required int index,
-    required Widget child,
-  }) {
-    return _HomeAnimatedSection(
-      key: ValueKey(id),
-      delay: AppAnimationDuration.staggerInterval * index,
-      child: child,
+  SliverChildBuilderDelegate _buildSectionDelegate() {
+    final sections = <_HomeSection>[
+      _HomeSection.header,
+      if (_hasGymMembership) ...[
+        _HomeSection.occupancy,
+        _HomeSection.forecast,
+        _HomeSection.liveUsage,
+      ] else
+        _HomeSection.noMembership,
+      _HomeSection.smartProgress,
+      if (_hasGymMembership) ...[
+        _HomeSection.gymConditions,
+        _HomeSection.gymFeedback,
+      ],
+    ];
+
+    return SliverChildBuilderDelegate(
+      (context, index) {
+        final section = sections[index];
+
+        return _HomeAnimatedSection(
+          key: ValueKey(section),
+          delay: AppAnimationDuration.staggerInterval * index,
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: index == sections.length - 1 ? 0 : _sectionSpacing,
+            ),
+            child: _buildSection(section),
+          ),
+        );
+      },
+      childCount: sections.length,
+      findChildIndexCallback: (key) {
+        if (key is! ValueKey<_HomeSection>) return null;
+        final index = sections.indexOf(key.value);
+        return index < 0 ? null : index;
+      },
     );
+  }
+
+  Widget _buildSection(_HomeSection section) {
+    switch (section) {
+      case _HomeSection.header:
+        return _buildHomeHeader();
+      case _HomeSection.occupancy:
+        return _buildGymOccupancySection();
+      case _HomeSection.forecast:
+        return _buildOccupancyForecastSection();
+      case _HomeSection.liveUsage:
+        return _buildLiveUsageSection();
+      case _HomeSection.noMembership:
+        return _buildNoGymMembership();
+      case _HomeSection.smartProgress:
+        return _buildSmartProgressSection();
+      case _HomeSection.gymConditions:
+        return _buildGymConditionsSection();
+      case _HomeSection.gymFeedback:
+        return _buildGymFeedbackSection();
+    }
   }
 
   @override
   void initState() {
     super.initState();
+
+    _gymData = _HomeGymDemoData(widget.gymId);
+    _memberData = _HomeMemberDemoData(widget.memberId);
 
     _feedbackController.initialize(
       gymId: widget.gymId,
@@ -171,6 +158,13 @@ class _HomePageState extends State<HomePage>
   @override
   void didUpdateWidget(covariant HomePage oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.gymId != widget.gymId) {
+      _gymData = _HomeGymDemoData(widget.gymId);
+    }
+    if (oldWidget.memberId != widget.memberId) {
+      _memberData = _HomeMemberDemoData(widget.memberId);
+    }
 
     if (oldWidget.gymId != widget.gymId ||
         oldWidget.memberId != widget.memberId) {
@@ -202,7 +196,7 @@ class _HomePageState extends State<HomePage>
       return;
     }
 
-    final occupancy = _mockData.getGymOccupancy(gymId);
+    final occupancy = _gymData.occupancy;
 
     final bool? isCreated = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
@@ -308,7 +302,7 @@ class _HomePageState extends State<HomePage>
 
   Widget _buildGymOccupancySection() {
     return GymOccupancyCard(
-      occupancy: _mockData.getGymOccupancy(widget.gymId),
+      occupancy: _gymData.occupancy,
       isDemo: true,
     );
   }
@@ -317,7 +311,7 @@ class _HomePageState extends State<HomePage>
 
   Widget _buildOccupancyForecastSection() {
     return GymOccupancyForecastCard(
-      forecasts: _mockData.getOccupancyForecasts(widget.gymId),
+      forecasts: _gymData.forecasts,
       isDemo: true,
     );
   }
@@ -325,13 +319,13 @@ class _HomePageState extends State<HomePage>
   // 3. Anlık hareket ve ekipman kullanımı
 
   Widget _buildLiveUsageSection() {
-    final occupancy = _mockData.getGymOccupancy(widget.gymId);
+    final occupancy = _gymData.occupancy;
 
     return LiveUsageCard(
-      exercises: _mockData.getLiveExerciseUsage(widget.gymId),
-      equipment: _mockData.getLiveEquipmentUsage(widget.gymId),
+      exercises: _gymData.exercises,
+      equipment: _gymData.equipment,
       totalPeople: occupancy?.currentPeople ?? 0,
-      suggestion: _mockData.getLiveUsageSuggestion(widget.gymId),
+      suggestion: _gymData.suggestion,
       isDemo: true,
     );
   }
@@ -340,7 +334,7 @@ class _HomePageState extends State<HomePage>
 
   Widget _buildSmartProgressSection() {
     return SmartProgressCard(
-      analysis: _mockData.getSmartProgressAnalysis(widget.memberId),
+      analysis: _memberData.analysis,
       isDemo: true,
     );
   }
@@ -349,7 +343,7 @@ class _HomePageState extends State<HomePage>
 
   Widget _buildGymConditionsSection() {
     return GymConditionsCard(
-      conditions: _mockData.getGymConditions(widget.gymId),
+      conditions: _gymData.conditions,
       isDemo: true,
     );
   }
@@ -396,7 +390,43 @@ class _HomePageState extends State<HomePage>
   }
 }
 
-// Geçici bölüm kartı
+enum _HomeSection {
+  header,
+  occupancy,
+  forecast,
+  liveUsage,
+  noMembership,
+  smartProgress,
+  gymConditions,
+  gymFeedback,
+}
+
+// Sadece demo verileri için: ilk kullanımda hesapla, aynı kimlikte yeniden kullan.
+// Gerçek API verilerinde güncellik ve yenileme politikası ayrıca yönetilecek.
+class _HomeGymDemoData {
+  _HomeGymDemoData(this.gymId);
+
+  final String? gymId;
+  final HomeMockData _mockData = const HomeMockData();
+
+  late final occupancy = _mockData.getGymOccupancy(gymId);
+  late final forecasts = _mockData.getOccupancyForecasts(gymId);
+  late final exercises = _mockData.getLiveExerciseUsage(gymId);
+  late final equipment = _mockData.getLiveEquipmentUsage(gymId);
+  late final suggestion = _mockData.getLiveUsageSuggestion(gymId);
+  late final conditions = _mockData.getGymConditions(gymId);
+}
+
+class _HomeMemberDemoData {
+  _HomeMemberDemoData(this.memberId);
+
+  final String? memberId;
+  final HomeMockData _mockData = const HomeMockData();
+
+  late final analysis = _mockData.getSmartProgressAnalysis(memberId);
+}
+
+// Animasyon durumunu ve kartların yerel durumunu koruyan bölüm.
 
 class _HomeAnimatedSection extends StatefulWidget {
   const _HomeAnimatedSection({

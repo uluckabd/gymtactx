@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/statistics/widget/muscle_distribution_card_optimized.dart';
+import 'package:gymtactx/features/statistics/widget/workout_analysis_chart_optimized.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
@@ -8,9 +10,7 @@ import '../data/statistics_mock_data.dart';
 import '../model/statistics_period.dart';
 import '../model/workout_statistics.dart';
 import 'frequent_exercises_card.dart';
-import 'muscle_distribution_card.dart';
 import 'statistics_summary_card.dart';
-import 'workout_analysis_chart.dart';
 
 class StatisticsOverview extends StatefulWidget {
   const StatisticsOverview({super.key});
@@ -30,7 +30,29 @@ class _StatisticsOverviewState extends State<StatisticsOverview>
 
   StatisticsPeriod _selectedPeriod = StatisticsPeriod.weekly;
 
-  WorkoutStatistics get _statistics => _mockData.getStatistics(_selectedPeriod);
+  final Map<StatisticsPeriod, WorkoutStatistics> _statisticsCache = {};
+
+  WorkoutStatistics get _statistics {
+    return _statisticsCache.putIfAbsent(
+      _selectedPeriod,
+      () => _mockData.getStatistics(_selectedPeriod),
+    );
+  }
+
+  late final _chartPointsCache = {
+    for (final period in <StatisticsPeriod>[])
+      period: _mockData.getChartPoints(period),
+  };
+
+  late final _muscleStatisticsCache = {
+    for (final period in <StatisticsPeriod>[])
+      period: _mockData.getMuscleStatistics(period),
+  };
+
+  late final _frequentExercisesCache = {
+    for (final period in <StatisticsPeriod>[])
+      period: _mockData.getFrequentExercises(period),
+  };
 
   @override
   bool get wantKeepAlive => true;
@@ -55,7 +77,10 @@ class _StatisticsOverviewState extends State<StatisticsOverview>
           FadeSlideAnimation(
             delay: const Duration(milliseconds: 400),
             child: WorkoutAnalysisChart(
-              points: _mockData.getChartPoints(_selectedPeriod),
+              points: _chartPointsCache.putIfAbsent(
+                _selectedPeriod,
+                () => _mockData.getChartPoints(_selectedPeriod),
+              ),
               statistics: _statistics,
             ),
           ),
@@ -65,7 +90,10 @@ class _StatisticsOverviewState extends State<StatisticsOverview>
           FadeSlideAnimation(
             delay: const Duration(milliseconds: 500),
             child: MuscleDistributionCard(
-              statistics: _mockData.getMuscleStatistics(_selectedPeriod),
+              statistics: _muscleStatisticsCache.putIfAbsent(
+                _selectedPeriod,
+                () => _mockData.getMuscleStatistics(_selectedPeriod),
+              ),
             ),
           ),
 
@@ -74,7 +102,10 @@ class _StatisticsOverviewState extends State<StatisticsOverview>
           FadeSlideAnimation(
             delay: const Duration(milliseconds: 600),
             child: FrequentExercisesCard(
-              exercises: _mockData.getFrequentExercises(_selectedPeriod),
+              exercises: _frequentExercisesCache.putIfAbsent(
+                _selectedPeriod,
+                () => _mockData.getFrequentExercises(_selectedPeriod),
+              ),
             ),
           ),
         ],

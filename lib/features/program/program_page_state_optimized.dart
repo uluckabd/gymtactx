@@ -24,6 +24,12 @@ class _ProgramPageState extends State<ProgramPage>
   final double _verticalPadding = 16;
   final double _sectionSpacing = 16;
 
+  late final Map<ExerciseCategory, List<Exercise>> _categoryExercises;
+  late final Map<MuscleGroup, List<Exercise>> _strengthGroups;
+  late final List<MuscleGroup> _muscleGroups;
+  late final Map<Key, int> _groupIndices;
+  late final List<Widget> _categoryViews;
+
   // Geçici program verileri
 
   final TrainingProgram _program = const TrainingProgram(
@@ -204,6 +210,8 @@ class _ProgramPageState extends State<ProgramPage>
   void initState() {
     super.initState();
 
+    _prepareProgramData();
+
     _tabController = TabController(
       length: ExerciseCategory.values.length,
       vsync: this,
@@ -270,19 +278,49 @@ class _ProgramPageState extends State<ProgramPage>
     );
   }
 
-  Widget _buildTabBarView() {
-    return TabBarView(
-      controller: _tabController,
-      children: ExerciseCategory.values
-          .map(
-            (category) => _ExerciseCategoryView(
-              key: ValueKey(category),
-              category: category,
-              program: _program,
-            ),
-          )
-          .toList(),
+  void _prepareProgramData() {
+    final categories = <ExerciseCategory, List<Exercise>>{};
+    final strengthGroups = <MuscleGroup, List<Exercise>>{};
+
+    for (final exercise in _program.exercises) {
+      (categories[exercise.category] ??= <Exercise>[]).add(exercise);
+      final group = exercise.muscleGroup;
+      if (exercise.category == ExerciseCategory.strength && group != null) {
+        (strengthGroups[group] ??= <Exercise>[]).add(exercise);
+      }
+    }
+
+    _categoryExercises = Map.unmodifiable({
+      for (final entry in categories.entries)
+        entry.key: List<Exercise>.unmodifiable(entry.value),
+    });
+    _strengthGroups = Map.unmodifiable({
+      for (final entry in strengthGroups.entries)
+        entry.key: List<Exercise>.unmodifiable(entry.value),
+    });
+    _muscleGroups = List.unmodifiable(
+      MuscleGroup.values.where(_strengthGroups.containsKey),
     );
+    _groupIndices = Map.unmodifiable({
+      for (int index = 0; index < _muscleGroups.length; index++)
+        ValueKey(_muscleGroups[index]): index,
+    });
+
+    _categoryViews = [
+      for (final category in ExerciseCategory.values)
+        _ExerciseCategoryView(
+          key: ValueKey(category),
+          category: category,
+          exercises: _categoryExercises[category] ?? const <Exercise>[],
+          groupedExercises: _strengthGroups,
+          groups: _muscleGroups,
+          groupIndices: _groupIndices,
+        ),
+    ];
+  }
+
+  Widget _buildTabBarView() {
+    return TabBarView(controller: _tabController, children: _categoryViews);
   }
 
   @override
@@ -461,11 +499,17 @@ class _ExerciseCategoryView extends StatelessWidget {
   const _ExerciseCategoryView({
     super.key,
     required this.category,
-    required this.program,
+    required this.exercises,
+    required this.groupedExercises,
+    required this.groups,
+    required this.groupIndices,
   });
 
   final ExerciseCategory category;
-  final TrainingProgram program;
+  final List<Exercise> exercises;
+  final Map<MuscleGroup, List<Exercise>> groupedExercises;
+  final List<MuscleGroup> groups;
+  final Map<Key, int> groupIndices;
 
   final _strings = const AppStrings();
 
@@ -474,8 +518,6 @@ class _ExerciseCategoryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Exercise> exercises = program.getExercisesByCategory(category);
-
     if (exercises.isEmpty) {
       return FadeSlideAnimation(child: _buildEmptyState(context));
     }
@@ -488,7 +530,7 @@ class _ExerciseCategoryView extends StatelessWidget {
             child: _buildCategoryHeader(context, exercises.length),
           ),
           SizedBox(height: _itemSpacing),
-          Expanded(child: _buildCategoryContent(exercises)),
+          Expanded(child: _buildCategoryContent()),
         ],
       ),
     );
@@ -517,31 +559,15 @@ class _ExerciseCategoryView extends StatelessWidget {
     );
   }
 
-  Widget _buildCategoryContent(List<Exercise> exercises) {
+  Widget _buildCategoryContent() {
     if (category == ExerciseCategory.strength) {
-      return _buildMuscleGroups(exercises);
+      return _buildMuscleGroups();
     }
 
     return _ExerciseListCard(exercises: exercises, category: category);
   }
 
-  Widget _buildMuscleGroups(List<Exercise> exercises) {
-    // Kas gruplarını tek geçişte hazırla.
-    final groupedExercises = <MuscleGroup, List<Exercise>>{};
-    for (final exercise in exercises) {
-      final group = exercise.muscleGroup;
-      if (group != null) {
-        (groupedExercises[group] ??= <Exercise>[]).add(exercise);
-      }
-    }
-    final groups = MuscleGroup.values
-        .where(groupedExercises.containsKey)
-        .toList();
-    final groupIndices = {
-      for (int index = 0; index < groups.length; index++)
-        ValueKey(groups[index]): index,
-    };
-
+  Widget _buildMuscleGroups() {
     return ListView.builder(
       key: PageStorageKey(category),
       padding: EdgeInsets.zero,
@@ -745,6 +771,8 @@ class _ExerciseRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final details = _exerciseDetails;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -758,7 +786,7 @@ class _ExerciseRow extends StatelessWidget {
             ),
           ),
           SizedBox(width: _itemSpacing),
-          if (_exerciseDetails.isNotEmpty) _buildExerciseDetails(context),
+          if (details.isNotEmpty) _buildExerciseDetails(context, details),
           _buildVideoButton(context),
         ],
       ),
@@ -811,7 +839,7 @@ class _ExerciseRow extends StatelessWidget {
     return const SizedBox.shrink();
   }
 
-  Widget _buildExerciseDetails(BuildContext context) {
+  Widget _buildExerciseDetails(BuildContext context, String details) {
     final Color primaryColor = Theme.of(context).colorScheme.primary;
 
     return Container(
@@ -821,7 +849,7 @@ class _ExerciseRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        _exerciseDetails,
+        details,
         style: Theme.of(
           context,
         ).textTheme.labelLarge?.copyWith(color: primaryColor),

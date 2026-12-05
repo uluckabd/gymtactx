@@ -22,10 +22,13 @@ class _CalendarPageState extends State<CalendarPage> {
   final double _verticalPadding = 16;
   final double _sectionSpacing = 16;
 
-  late DateTime _visibleMonth;
-
   late final ValueNotifier<DateTime> _selectedDate;
-  late final List<ScheduledWorkout> _workouts;
+  late final Map<DateTime, ScheduledWorkout> _workoutsByDate;
+
+  DateTime get _visibleMonth {
+    final date = _selectedDate.value;
+    return DateTime(date.year, date.month);
+  }
 
   @override
   void initState() {
@@ -33,9 +36,13 @@ class _CalendarPageState extends State<CalendarPage> {
 
     final DateTime today = DateUtils.dateOnly(DateTime.now());
 
-    _visibleMonth = DateTime(today.year, today.month);
     _selectedDate = ValueNotifier<DateTime>(today);
-    _workouts = _createSampleWorkouts();
+    final workoutsByDate = <DateTime, ScheduledWorkout>{};
+    for (final workout in _createSampleWorkouts()) {
+      // Aynı gün için önceki ilk eşleşme davranışını koru.
+      workoutsByDate.putIfAbsent(DateUtils.dateOnly(workout.date), () => workout);
+    }
+    _workoutsByDate = Map.unmodifiable(workoutsByDate);
   }
 
   @override
@@ -82,9 +89,9 @@ class _CalendarPageState extends State<CalendarPage> {
       valueListenable: _selectedDate,
       builder: (context, selectedDate, child) {
         return _CalendarCard(
-          visibleMonth: _visibleMonth,
+          visibleMonth: DateTime(selectedDate.year, selectedDate.month),
           selectedDate: selectedDate,
-          workouts: _workouts,
+          workoutsByDate: _workoutsByDate,
           onDateSelected: _handleDateSelected,
           onPreviousMonth: _handlePreviousMonth,
           onNextMonth: _handleNextMonth,
@@ -125,7 +132,7 @@ class _CalendarPageState extends State<CalendarPage> {
   // Tarih seçimi
 
   void _handleDateSelected(DateTime date) {
-    _selectedDate.value = date;
+    _selectedDate.value = DateUtils.dateOnly(date);
   }
 
   void _handlePreviousMonth() {
@@ -142,19 +149,11 @@ class _CalendarPageState extends State<CalendarPage> {
       _visibleMonth.month + direction,
     );
 
-    setState(() {
-      _visibleMonth = newMonth;
-    });
-
     _selectedDate.value = newMonth;
   }
 
   void _handleToday() {
     final DateTime today = DateUtils.dateOnly(DateTime.now());
-
-    setState(() {
-      _visibleMonth = DateTime(today.year, today.month);
-    });
 
     _selectedDate.value = today;
   }
@@ -162,13 +161,7 @@ class _CalendarPageState extends State<CalendarPage> {
   // Seçilen güne ait antrenmanı bulma
 
   ScheduledWorkout? _findWorkout(DateTime date) {
-    for (final ScheduledWorkout workout in _workouts) {
-      if (DateUtils.isSameDay(workout.date, date)) {
-        return workout;
-      }
-    }
-
-    return null;
+    return _workoutsByDate[DateUtils.dateOnly(date)];
   }
 
   // Geçici antrenman verileri
@@ -325,7 +318,7 @@ class _CalendarCard extends StatelessWidget {
   const _CalendarCard({
     required this.visibleMonth,
     required this.selectedDate,
-    required this.workouts,
+    required this.workoutsByDate,
     required this.onDateSelected,
     required this.onPreviousMonth,
     required this.onNextMonth,
@@ -333,7 +326,7 @@ class _CalendarCard extends StatelessWidget {
 
   final DateTime visibleMonth;
   final DateTime selectedDate;
-  final List<ScheduledWorkout> workouts;
+  final Map<DateTime, ScheduledWorkout> workoutsByDate;
 
   final ValueChanged<DateTime> onDateSelected;
   final VoidCallback onPreviousMonth;
@@ -428,6 +421,13 @@ class _CalendarCard extends StatelessWidget {
   }
 
   Widget _buildCalendarGrid() {
+    final firstWeekday = visibleMonth.weekday - 1;
+    final daysInMonth = DateUtils.getDaysInMonth(
+      visibleMonth.year,
+      visibleMonth.month,
+    );
+    final today = DateUtils.dateOnly(DateTime.now());
+
     return GridView.builder(
       shrinkWrap: true,
       primary: false,
@@ -440,14 +440,24 @@ class _CalendarCard extends StatelessWidget {
         crossAxisSpacing: 4,
       ),
       itemCount: 42,
-      itemBuilder: _buildCalendarDay,
+      itemBuilder: (context, index) => _buildCalendarDay(
+        index,
+        firstWeekday: firstWeekday,
+        daysInMonth: daysInMonth,
+        today: today,
+      ),
     );
   }
 
-  Widget _buildCalendarDay(BuildContext context, int index) {
-    final int day = index - _firstWeekday + 1;
+  Widget _buildCalendarDay(
+    int index, {
+    required int firstWeekday,
+    required int daysInMonth,
+    required DateTime today,
+  }) {
+    final int day = index - firstWeekday + 1;
 
-    if (day < 1 || day > _daysInMonth) {
+    if (day < 1 || day > daysInMonth) {
       return const SizedBox.shrink();
     }
 
@@ -456,8 +466,8 @@ class _CalendarCard extends StatelessWidget {
     return _CalendarDay(
       date: date,
       isSelected: DateUtils.isSameDay(date, selectedDate),
-      isToday: DateUtils.isSameDay(date, DateTime.now()),
-      status: _getWorkoutStatus(date),
+      isToday: DateUtils.isSameDay(date, today),
+      status: workoutsByDate[date]?.status,
       onTap: () => onDateSelected(date),
     );
   }
@@ -473,23 +483,6 @@ class _CalendarCard extends StatelessWidget {
     );
   }
 
-  WorkoutStatus? _getWorkoutStatus(DateTime date) {
-    for (final ScheduledWorkout workout in workouts) {
-      if (DateUtils.isSameDay(workout.date, date)) {
-        return workout.status;
-      }
-    }
-
-    return null;
-  }
-
-  int get _firstWeekday {
-    return DateTime(visibleMonth.year, visibleMonth.month, 1).weekday - 1;
-  }
-
-  int get _daysInMonth {
-    return DateUtils.getDaysInMonth(visibleMonth.year, visibleMonth.month);
-  }
 }
 
 // Tek bir takvim günü

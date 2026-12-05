@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/explore/view/exercise_detail_page.dart';
 import '../../../product/animation/app_animation_curve.dart';
@@ -31,6 +33,9 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   final double _sectionSpacing = 20;
 
   String _searchQuery = '';
+  Timer? _searchDebounce;
+  late List<ExerciseDetail> _filteredExercises;
+  Map<Key, int> _exerciseIndices = {};
 
   MuscleGroup? _selectedMuscleGroup;
   ExerciseEquipment? _selectedEquipment;
@@ -38,13 +43,17 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
 
   bool _isFilterExpanded = true;
 
-  List<ExerciseDetail> get _filteredExercises {
-    return _mockData.filterExercises(
+  void _refreshExercises() {
+    _filteredExercises = _mockData.filterExercises(
       query: _searchQuery,
       muscleGroup: _selectedMuscleGroup,
       equipment: _selectedEquipment,
       difficulty: _selectedDifficulty,
     );
+    _exerciseIndices = {
+      for (int index = 0; index < _filteredExercises.length; index++)
+        ValueKey(_filteredExercises[index].id): index,
+    };
   }
 
   bool get _hasActiveFilters =>
@@ -58,10 +67,12 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
     super.initState();
 
     _selectedMuscleGroup = widget.initialMuscleGroup;
+    _refreshExercises();
   }
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -151,19 +162,27 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       controller: _searchController,
       textInputAction: TextInputAction.search,
       onChanged: _onSearchChanged,
-      onSubmitted: (_) => FocusScope.of(context).unfocus(),
+      onSubmitted: (_) {
+        _applySearchImmediately();
+        FocusScope.of(context).unfocus();
+      },
       decoration: InputDecoration(
         hintText: _strings.exerciseSearchHint,
         prefixIcon: const Icon(Icons.search_rounded),
-        suffixIcon: _searchQuery.isNotEmpty
-            ? ScaleTapAnimation(
-                pressedScale: 0.90,
-                child: IconButton(
-                  onPressed: _clearSearch,
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              )
-            : null,
+        suffixIcon: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _searchController,
+          builder: (context, value, child) {
+            return value.text.isNotEmpty
+                ? ScaleTapAnimation(
+                    pressedScale: 0.90,
+                    child: IconButton(
+                      onPressed: _clearSearch,
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  )
+                : const SizedBox.shrink();
+          },
+        ),
       ),
     );
   }
@@ -220,13 +239,19 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
             ),
           ),
         ),
-        ScaleTapAnimation(
-          enabled: _hasActiveFilters,
-          pressedScale: 0.94,
-          child: TextButton(
-            onPressed: _hasActiveFilters ? _clearAllFilters : null,
-            child: Text(_strings.clearFilters),
-          ),
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _searchController,
+          builder: (context, value, child) {
+            final enabled = _hasActiveFilters || value.text.isNotEmpty;
+            return ScaleTapAnimation(
+              enabled: enabled,
+              pressedScale: 0.94,
+              child: TextButton(
+                onPressed: enabled ? _clearAllFilters : null,
+                child: Text(_strings.clearFilters),
+              ),
+            );
+          },
         ),
         ScaleTapAnimation(
           pressedScale: 0.92,
@@ -254,8 +279,12 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       values: MuscleGroup.values,
       titleBuilder: (muscleGroup) => muscleGroup.title,
       onChanged: (value) {
+        if (_selectedMuscleGroup == value) return;
+        _searchDebounce?.cancel();
         setState(() {
           _selectedMuscleGroup = value;
+          _searchQuery = _searchController.text.trim();
+          _refreshExercises();
         });
       },
     );
@@ -280,8 +309,12 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       values: ExerciseEquipment.values,
       titleBuilder: (equipment) => equipment.title,
       onChanged: (value) {
+        if (_selectedEquipment == value) return;
+        _searchDebounce?.cancel();
         setState(() {
           _selectedEquipment = value;
+          _searchQuery = _searchController.text.trim();
+          _refreshExercises();
         });
       },
     );
@@ -295,8 +328,12 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       values: ExerciseDifficulty.values,
       titleBuilder: (difficulty) => difficulty.title,
       onChanged: (value) {
+        if (_selectedDifficulty == value) return;
+        _searchDebounce?.cancel();
         setState(() {
           _selectedDifficulty = value;
+          _searchQuery = _searchController.text.trim();
+          _refreshExercises();
         });
       },
     );
@@ -332,13 +369,14 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   }
 
   Widget _buildExerciseList(List<ExerciseDetail> exercises) {
+    final indices = _exerciseIndices;
     return SliverList(
       delegate: SliverChildBuilderDelegate(
         (context, index) {
           final ExerciseDetail detail = exercises[index];
 
           return FadeSlideAnimation(
-            key: ValueKey(detail.exercise.name),
+            key: ValueKey(detail.id),
             delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
             child: Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -353,13 +391,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
           );
         },
         childCount: exercises.length,
-        findChildIndexCallback: (key) {
-          if (key is! ValueKey<String>) return null;
-          final index = exercises.indexWhere(
-            (detail) => detail.exercise.name == key.value,
-          );
-          return index < 0 ? null : index;
-        },
+        findChildIndexCallback: (key) => indices[key],
       ),
     );
   }
@@ -407,14 +439,35 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   }
 
   void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    final query = value.trim();
+    if (query == _searchQuery) return;
+
+    if (query.isEmpty) {
+      _applySearchImmediately();
+      return;
+    }
+
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
+      _applySearchImmediately();
+    });
+  }
+
+  void _applySearchImmediately() {
+    _searchDebounce?.cancel();
+    final query = _searchController.text.trim();
+    if (query == _searchQuery) return;
+
     setState(() {
-      _searchQuery = value;
+      _searchQuery = query;
+      _refreshExercises();
     });
   }
 
   void _clearSearch() {
     _searchController.clear();
-    _onSearchChanged('');
+    _applySearchImmediately();
   }
 
   void _toggleFilters() {
@@ -424,13 +477,16 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   }
 
   void _clearAllFilters() {
+    _searchDebounce?.cancel();
     _searchController.clear();
+    if (!_hasActiveFilters) return;
 
     setState(() {
       _searchQuery = '';
       _selectedMuscleGroup = null;
       _selectedEquipment = null;
       _selectedDifficulty = null;
+      _refreshExercises();
     });
   }
 

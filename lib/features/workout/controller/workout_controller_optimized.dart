@@ -29,6 +29,10 @@ class WorkoutController extends ChangeNotifier {
 
   WorkoutPersonalRecord? _pendingPersonalRecord;
 
+  // Geçmiş, aktif controller süresince değişmez. Yeni antrenmanda
+  // yeni controller oluşturulduğu için önbellek de yenilenir.
+  final Map<String, _ExerciseHistory> _exerciseHistoryCache = {};
+
   List<WorkoutPersonalRecord> get personalRecords =>
       List.unmodifiable(_personalRecords);
 
@@ -53,27 +57,44 @@ class WorkoutController extends ChangeNotifier {
     required WorkoutExercise exercise,
     required int setIndex,
   }) {
-    for (final previousSession in workoutHistory) {
-      if (previousSession.status != WorkoutSessionStatus.completed) {
-        continue;
-      }
+    if (setIndex < 0) return null;
 
-      for (final previousExercise in previousSession.exercises) {
-        if (previousExercise.exercise.name != exercise.exercise.name) {
+    return _getExerciseHistory(exercise.exercise.name).previousSets[setIndex];
+  }
+
+  _ExerciseHistory _getExerciseHistory(String name) {
+    return _exerciseHistoryCache.putIfAbsent(name, () {
+      final previousSets = <int, WorkoutSet>{};
+      double? maximum;
+
+      for (final previousSession in workoutHistory) {
+        if (previousSession.status != WorkoutSessionStatus.completed) {
           continue;
         }
 
-        if (setIndex >= 0 && setIndex < previousExercise.sets.length) {
-          final previousSet = previousExercise.sets[setIndex];
+        for (final previousExercise in previousSession.exercises) {
+          if (previousExercise.exercise.name != name) continue;
 
-          if (previousSet.isCompleted) {
-            return previousSet;
+          final eligibleForRecord = !identical(previousSession, session) &&
+              _isWeightRecordExercise(previousExercise);
+
+          for (var index = 0; index < previousExercise.sets.length; index++) {
+            final set = previousExercise.sets[index];
+            if (!set.isCompleted) continue;
+
+            // Geçmiş sırası korunur: ilk tamamlanmış eşleşme kullanılır.
+            previousSets.putIfAbsent(index, () => set);
+
+            if (eligibleForRecord && _isWeightRecordSet(set) &&
+                (maximum == null || set.weight > maximum)) {
+              maximum = set.weight;
+            }
           }
         }
       }
-    }
 
-    return null;
+      return _ExerciseHistory(previousSets, maximum);
+    });
   }
 
   bool get isPaused {
@@ -179,7 +200,9 @@ class WorkoutController extends ChangeNotifier {
   }
 
   void selectExercise(int index) {
-    if (index < 0 || index >= session.exercises.length) {
+    if (index == _currentExerciseIndex ||
+        index < 0 ||
+        index >= session.exercises.length) {
       return;
     }
 
@@ -202,6 +225,7 @@ class WorkoutController extends ChangeNotifier {
     }
 
     final sets = exercise.sets;
+    if (count == sets.length) return true;
 
     if (count < sets.length) {
       final removedSets = sets.skip(count);
@@ -238,6 +262,8 @@ class WorkoutController extends ChangeNotifier {
       return;
     }
 
+    if (!set.isCompleted && set.weight == weight) return;
+
     final wasCompleted = set.isCompleted;
     set.weight = weight;
     set.isCompleted = false;
@@ -258,6 +284,8 @@ class WorkoutController extends ChangeNotifier {
       return;
     }
 
+    if (!set.isCompleted && set.repetitions == repetitions) return;
+
     final wasCompleted = set.isCompleted;
     set.repetitions = repetitions;
     set.isCompleted = false;
@@ -277,6 +305,8 @@ class WorkoutController extends ChangeNotifier {
     if (!session.isOngoing || set == null || seconds < 0) {
       return;
     }
+
+    if (!set.isCompleted && set.durationSeconds == seconds) return;
 
     final wasCompleted = set.isCompleted;
     set.durationSeconds = seconds;
@@ -300,6 +330,8 @@ class WorkoutController extends ChangeNotifier {
         distance < 0) {
       return;
     }
+
+    if (!set.isCompleted && set.distanceKm == distance) return;
 
     final wasCompleted = set.isCompleted;
     set.distanceKm = distance;
@@ -410,6 +442,8 @@ class WorkoutController extends ChangeNotifier {
       return;
     }
 
+    if (exercise.restSeconds == seconds) return;
+
     exercise.restSeconds = seconds;
 
     notifyListeners();
@@ -421,6 +455,8 @@ class WorkoutController extends ChangeNotifier {
     if (!session.isOngoing) {
       return;
     }
+
+    if (session.note == note) return;
 
     session.note = note;
 
@@ -479,33 +515,7 @@ class WorkoutController extends ChangeNotifier {
   }
 
   double? _getHistoricalMaximumWeight(WorkoutExercise exercise) {
-    double? maximum;
-
-    for (final previousSession in workoutHistory) {
-      if (identical(previousSession, session) ||
-          previousSession.status != WorkoutSessionStatus.completed) {
-        continue;
-      }
-
-      for (final previousExercise in previousSession.exercises) {
-        if (previousExercise.exercise.name != exercise.exercise.name ||
-            !_isWeightRecordExercise(previousExercise)) {
-          continue;
-        }
-
-        for (final set in previousExercise.sets) {
-          if (!_isWeightRecordSet(set)) {
-            continue;
-          }
-
-          if (maximum == null || set.weight > maximum) {
-            maximum = set.weight;
-          }
-        }
-      }
-    }
-
-    return maximum;
+    return _getExerciseHistory(exercise.exercise.name).maximumWeight;
   }
 
   void _checkPersonalRecord(WorkoutExercise exercise, WorkoutSet completedSet) {
@@ -676,7 +686,16 @@ class WorkoutController extends ChangeNotifier {
   void dispose() {
     _timer?.cancel();
     _stopwatch.stop();
+    _exerciseHistoryCache.clear();
 
     super.dispose();
   }
+}
+
+// Bir hareket için yalnızca gerektiğinde hazırlanan geçmiş indeksi.
+class _ExerciseHistory {
+  const _ExerciseHistory(this.previousSets, this.maximumWeight);
+
+  final Map<int, WorkoutSet> previousSets;
+  final double? maximumWeight;
 }

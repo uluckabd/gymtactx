@@ -6,15 +6,46 @@ import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import '../../../product/language/app_strings.dart';
 import '../model/exercise_performance.dart';
 
-class ExercisePerformanceSummary extends StatelessWidget {
+class ExercisePerformanceSummary extends StatefulWidget {
   const ExercisePerformanceSummary({super.key, required this.performances});
 
   final List<ExercisePerformance> performances;
 
+  @override
+  State<ExercisePerformanceSummary> createState() =>
+      _ExercisePerformanceSummaryState();
+}
+
+class _ExercisePerformanceSummaryState
+    extends State<ExercisePerformanceSummary> {
   final _strings = const AppStrings();
 
   final double _padding = 16;
   final double _spacing = 16;
+
+  List<ExercisePerformance> get performances => widget.performances;
+
+  late ExercisePerformance _bestSet;
+  double _highestSetVolume = 0;
+  double _highestWorkoutVolume = 0;
+
+  late DateTime _firstRecordDate;
+  late DateTime _lastRecordDate;
+
+  @override
+  void initState() {
+    super.initState();
+    _calculateSummary();
+  }
+
+  @override
+  void didUpdateWidget(covariant ExercisePerformanceSummary oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (!identical(oldWidget.performances, performances)) {
+      _calculateSummary();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -118,67 +149,43 @@ class ExercisePerformanceSummary extends StatelessWidget {
     );
   }
 
-  // Performans hesaplamaları
+  void _calculateSummary() {
+    _highestSetVolume = 0;
+    _highestWorkoutVolume = 0;
 
-  ExercisePerformance get _bestSet {
-    return performances.reduce((first, second) {
-      if (second.bestSetWeight > first.bestSetWeight) {
-        return second;
-      }
+    if (performances.isEmpty) return;
 
-      if (second.bestSetWeight == first.bestSetWeight &&
-          second.bestSetRepetitions > first.bestSetRepetitions) {
-        return second;
-      }
-
-      return first;
-    });
-  }
-
-  double get _highestSetVolume {
-    double maximum = 0;
+    _bestSet = performances.first;
+    _firstRecordDate = performances.first.date;
+    _lastRecordDate = performances.first.date;
 
     for (final performance in performances) {
-      final volume = performance.bestSetWeight * performance.bestSetRepetitions;
+      if (performance.bestSetWeight > _bestSet.bestSetWeight ||
+          (performance.bestSetWeight == _bestSet.bestSetWeight &&
+              performance.bestSetRepetitions > _bestSet.bestSetRepetitions)) {
+        _bestSet = performance;
+      }
 
-      if (volume > maximum) {
-        maximum = volume;
+      final setVolume =
+          performance.bestSetWeight * performance.bestSetRepetitions;
+
+      if (setVolume > _highestSetVolume) {
+        _highestSetVolume = setVolume;
+      }
+
+      if (performance.totalVolume > _highestWorkoutVolume) {
+        _highestWorkoutVolume = performance.totalVolume;
+      }
+
+      if (performance.date.isBefore(_firstRecordDate)) {
+        _firstRecordDate = performance.date;
+      }
+
+      if (performance.date.isAfter(_lastRecordDate)) {
+        _lastRecordDate = performance.date;
       }
     }
-
-    return maximum;
   }
-
-  double get _highestWorkoutVolume {
-    double maximum = 0;
-
-    for (final performance in performances) {
-      if (performance.totalVolume > maximum) {
-        maximum = performance.totalVolume;
-      }
-    }
-
-    return maximum;
-  }
-
-  DateTime get _firstRecordDate {
-    return performances.map((performance) => performance.date).reduce((
-      first,
-      second,
-    ) {
-      return first.isBefore(second) ? first : second;
-    });
-  }
-
-  DateTime get _lastRecordDate {
-    return performances.map((performance) => performance.date).reduce((
-      first,
-      second,
-    ) {
-      return first.isAfter(second) ? first : second;
-    });
-  }
-
   // Boş veri durumu
 
   Widget _buildEmptyState(BuildContext context) {

@@ -114,8 +114,8 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
 
           return FadeSlideAnimation(
             key: ValueKey(program.id),
-            delay:
-                AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+            delay: AppAnimationDuration.staggerInterval *
+                (index > 4 ? 4 : index),
             child: Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: ScaleTapAnimation(
@@ -311,8 +311,10 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
                 ? Duration.zero
                 : AppAnimationDuration.slow,
             curve: AppAnimationCurve.softBounce,
-            builder: (context, scale, child) =>
-                Transform.scale(scale: scale, child: child),
+            builder: (context, scale, child) => Transform.scale(
+              scale: scale,
+              child: child,
+            ),
             child: Icon(
               Icons.search_off_rounded,
               color: theme.colorScheme.primary,

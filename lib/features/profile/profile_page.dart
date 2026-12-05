@@ -10,12 +10,12 @@ import '../achievements/model/achievement.dart';
 import 'model/user_profile.dart';
 import 'widget/profile_information_card.dart';
 import 'widget/profile_navigation_card.dart';
-import '../program/program_page.dart';
-import '../progress/progress_page_optimized.dart';
-import '../calendar/calendar_page.dart';
-import '../achievements/achievements_page_optimized.dart';
+import '../program/program_page_state_optimized.dart';
+import '../progress/progress_page_state_optimized.dart';
+import '../calendar/calendar_page_state_optimized.dart';
+import '../achievements/achievements_page_state_optimized.dart';
 import '../nutrition/nutrition_page.dart';
-import '../gym/my_gym_page.dart';
+import '../gym/my_gym_page_state_optimized.dart';
 import '../settings/settings_page.dart';
 
 class ProfilePage extends StatefulWidget {

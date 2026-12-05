@@ -1,34 +1,99 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/workout/controller/workout_controller_optimized.dart';
 
 import '../../../product/language/app_strings.dart';
-import '../controller/workout_controller.dart';
 import '../model/workout_exercise.dart';
 
-class WorkoutExerciseList extends StatelessWidget {
+class WorkoutExerciseList extends StatefulWidget {
   const WorkoutExerciseList({super.key, required this.controller});
 
   final WorkoutController controller;
 
+  @override
+  State<WorkoutExerciseList> createState() => _WorkoutExerciseListState();
+}
+
+class _WorkoutExerciseListState extends State<WorkoutExerciseList> {
   final _strings = const AppStrings();
+
+  WorkoutController get controller => widget.controller;
+
+  late int _selectedIndex;
+
+  late List<(WorkoutExercise, int, int, bool)> _exerciseStates;
+
+  List<(WorkoutExercise, int, int, bool)> _getExerciseStates() {
+    return controller.session.exercises.map((exercise) {
+      return (
+        exercise,
+        exercise.completedSetCount,
+        exercise.setCount,
+        exercise.isCompleted,
+      );
+    }).toList();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    _selectedIndex = controller.currentExerciseIndex;
+    _exerciseStates = _getExerciseStates();
+
+    controller.addListener(_handleControllerChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant WorkoutExerciseList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.controller != controller) {
+      oldWidget.controller.removeListener(_handleControllerChanged);
+
+      controller.addListener(_handleControllerChanged);
+    }
+
+    _selectedIndex = controller.currentExerciseIndex;
+    _exerciseStates = _getExerciseStates();
+  }
+
+  void _handleControllerChanged() {
+    if (!mounted) return;
+
+    final selectedIndex = controller.currentExerciseIndex;
+    final exerciseStates = _getExerciseStates();
+
+    if (_selectedIndex == selectedIndex &&
+        listEquals(_exerciseStates, exerciseStates)) {
+      return;
+    }
+
+    setState(() {
+      _selectedIndex = selectedIndex;
+      _exerciseStates = exerciseStates;
+    });
+  }
+
+  @override
+  void dispose() {
+    controller.removeListener(_handleControllerChanged);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, child) {
-        return Container(
-          padding: const EdgeInsets.all(12),
-          decoration: _buildDecoration(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(context),
-              const SizedBox(height: 12),
-              _buildExerciseList(),
-            ],
-          ),
-        );
-      },
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: _buildDecoration(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildHeader(context),
+          const SizedBox(height: 12),
+          _buildExerciseList(),
+        ],
+      ),
     );
   }
 
@@ -69,9 +134,12 @@ class WorkoutExerciseList extends StatelessWidget {
 
     return Column(
       children: List.generate(exercises.length, (index) {
+        final exercise = exercises[index];
+
         return _ExerciseListTile(
-          exercise: exercises[index],
-          isSelected: controller.currentExerciseIndex == index,
+          key: ObjectKey(exercise),
+          exercise: exercise,
+          isSelected: _selectedIndex == index,
           onTap: () {
             controller.selectExercise(index);
           },
@@ -86,6 +154,7 @@ class _ExerciseListTile extends StatelessWidget {
     required this.exercise,
     required this.isSelected,
     required this.onTap,
+    super.key,
   });
 
   final WorkoutExercise exercise;

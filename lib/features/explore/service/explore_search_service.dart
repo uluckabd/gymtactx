@@ -8,92 +8,102 @@ import '../model/workout_template.dart';
 class ExploreSearchService {
   const ExploreSearchService();
 
-  final ExploreMockData _mockData = const ExploreMockData();
+  static const ExploreMockData _mockData = ExploreMockData();
+
+  static final RegExp _whitespacePattern = RegExp(r'\s+');
+
+  static List<_SearchIndexItem>? _searchIndex;
 
   List<ExploreSearchResult> search(String query) {
-    final String normalizedQuery = _normalize(query);
+    final normalizedQuery = _normalize(query);
 
     if (normalizedQuery.isEmpty) {
       return [];
     }
 
+    final words = normalizedQuery.split(' ').toSet();
+
+    final index = _searchIndex ??= _buildSearchIndex();
+
     return [
-      ..._searchExercises(normalizedQuery),
-      ..._searchPrograms(normalizedQuery),
-      ..._searchArticles(normalizedQuery),
+      for (final item in index)
+        if (words.every(item.normalizedText.contains)) item.result,
     ];
   }
 
-  // Hareket arama
-
-  List<ExploreSearchResult> _searchExercises(String query) {
-    return _mockData
-        .getExerciseDetails()
-        .where((detail) {
-          final String searchableText = [
-            detail.exercise.name,
-            detail.exercise.muscleGroup?.title ?? '',
-            detail.description,
-            detail.equipment.title,
-            detail.difficulty.title,
-            ...detail.secondaryMuscles.map((muscle) => muscle.title),
-          ].join(' ');
-
-          return _matches(searchableText, query);
-        })
-        .map(ExploreSearchResult.exercise)
-        .toList();
+  static List<_SearchIndexItem> _buildSearchIndex() {
+    return [
+      ..._buildExerciseIndex(),
+      ..._buildProgramIndex(),
+      ..._buildArticleIndex(),
+    ];
   }
 
-  // Program arama
+  // Hareket indeksi
 
-  List<ExploreSearchResult> _searchPrograms(String query) {
-    return _mockData
-        .getWorkoutTemplates()
-        .where((program) {
-          final String searchableText = [
-            program.title,
-            program.description,
-            program.difficulty.title,
-            program.goal.title,
-          ].join(' ');
+  static Iterable<_SearchIndexItem> _buildExerciseIndex() {
+    return _mockData.getExerciseDetails().map((detail) {
+      final searchableText = [
+        detail.exercise.name,
+        detail.exercise.muscleGroup?.title ?? '',
+        detail.description,
+        detail.equipment.title,
+        detail.difficulty.title,
+        ...detail.secondaryMuscles.map((muscle) => muscle.title),
+      ].join(' ');
 
-          return _matches(searchableText, query);
-        })
-        .map(ExploreSearchResult.program)
-        .toList();
+      return _SearchIndexItem(
+        normalizedText: _normalize(searchableText),
+        result: ExploreSearchResult.exercise(detail),
+      );
+    });
   }
 
-  // Makale arama
+  // Program indeksi
 
-  List<ExploreSearchResult> _searchArticles(String query) {
-    return _mockData
-        .getFitnessArticles()
-        .where((article) {
-          final String searchableText = [
-            article.title,
-            article.summary,
-            article.category.title,
-            article.content,
-          ].join(' ');
+  static Iterable<_SearchIndexItem> _buildProgramIndex() {
+    return _mockData.getWorkoutTemplates().map((program) {
+      final searchableText = [
+        program.title,
+        program.description,
+        program.difficulty.title,
+        program.goal.title,
+      ].join(' ');
 
-          return _matches(searchableText, query);
-        })
-        .map(ExploreSearchResult.article)
-        .toList();
+      return _SearchIndexItem(
+        normalizedText: _normalize(searchableText),
+        result: ExploreSearchResult.program(program),
+      );
+    });
   }
 
-  bool _matches(String text, String query) {
-    final String normalizedText = _normalize(text);
+  // Makale indeksi
 
-    final List<String> words = query.split(' ');
+  static Iterable<_SearchIndexItem> _buildArticleIndex() {
+    return _mockData.getFitnessArticles().map((article) {
+      final searchableText = [
+        article.title,
+        article.summary,
+        article.category.title,
+        article.content,
+      ].join(' ');
 
-    return words.every((word) => normalizedText.contains(word));
+      return _SearchIndexItem(
+        normalizedText: _normalize(searchableText),
+        result: ExploreSearchResult.article(article),
+      );
+    });
+  }
+
+  // Arama indeksini yenileme
+
+  void invalidateIndex() {
+    _searchIndex = null;
   }
 
   // Türkçe karakter desteği
 
-  String _normalize(String value) {
+  static String _normalize(String value) {
     return value
         .replaceAll('İ', 'i')
         .replaceAll('I', 'ı')
@@ -104,7 +114,14 @@ class ExploreSearchService {
         .replaceAll('ş', 's')
         .replaceAll('ö', 'o')
         .replaceAll('ç', 'c')
-        .replaceAll(RegExp(r'\s+'), ' ')
+        .replaceAll(_whitespacePattern, ' ')
         .trim();
   }
+}
+
+class _SearchIndexItem {
+  const _SearchIndexItem({required this.normalizedText, required this.result});
+
+  final String normalizedText;
+  final ExploreSearchResult result;
 }

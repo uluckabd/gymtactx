@@ -24,7 +24,11 @@ class _ProgressPageState extends State<ProgressPage>
     with SingleTickerProviderStateMixin {
   final _strings = const AppStrings();
 
-  final Map<MeasurementType, List<BodyMeasurement>> _measurementsByType = {};
+  final Map<MeasurementType, ValueNotifier<List<BodyMeasurement>>>
+  _measurementsByType = {
+    for (final type in MeasurementType.values)
+      type: ValueNotifier<List<BodyMeasurement>>(const <BodyMeasurement>[]),
+  };
 
   late final TabController _tabController;
 
@@ -72,10 +76,11 @@ class _ProgressPageState extends State<ProgressPage>
     return TabBarView(
       controller: _tabController,
       children: MeasurementType.values.map((type) {
-        return _MeasurementView(
+        return ValueListenableBuilder<List<BodyMeasurement>>(
           key: ValueKey(type),
-          type: type,
-          measurements: _getMeasurements(type),
+          valueListenable: _measurementsByType[type]!,
+          builder: (context, measurements, child) =>
+              _MeasurementView(type: type, measurements: measurements),
         );
       }).toList(),
     );
@@ -104,7 +109,7 @@ class _ProgressPageState extends State<ProgressPage>
   }
 
   List<BodyMeasurement> _getMeasurements(MeasurementType type) {
-    return _measurementsByType[type] ?? const <BodyMeasurement>[];
+    return _measurementsByType[type]!.value;
   }
 
   Future<void> _handleAddMeasurement() async {
@@ -147,15 +152,16 @@ class _ProgressPageState extends State<ProgressPage>
     measurements.add(measurement);
     measurements.sort((first, second) => first.date.compareTo(second.date));
 
-    setState(() {
-      _measurementsByType[measurement.type] =
-          List<BodyMeasurement>.unmodifiable(measurements);
-    });
+    _measurementsByType[measurement.type]!.value =
+        List<BodyMeasurement>.unmodifiable(measurements);
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    for (final notifier in _measurementsByType.values) {
+      notifier.dispose();
+    }
     super.dispose();
   }
 }
@@ -163,11 +169,7 @@ class _ProgressPageState extends State<ProgressPage>
 // Her ölçüm türü için kullanılan ortak sayfa
 
 class _MeasurementView extends StatefulWidget {
-  const _MeasurementView({
-    super.key,
-    required this.type,
-    required this.measurements,
-  });
+  const _MeasurementView({required this.type, required this.measurements});
 
   final MeasurementType type;
   final List<BodyMeasurement> measurements;
@@ -185,7 +187,10 @@ class _MeasurementViewState extends State<_MeasurementView>
   final double _sectionSpacing = 24;
   final double _itemSpacing = 12;
 
-  _ChartPeriod _selectedPeriod = _ChartPeriod.all;
+  final ValueNotifier<_ChartPeriod> _selectedPeriod =
+      ValueNotifier<_ChartPeriod>(_ChartPeriod.all);
+  final Map<_ChartPeriod, List<BodyMeasurement>> _periodCache = {};
+  DateTime? _periodCacheDate;
   late List<_MonthlyChange> _monthlyChanges;
   late Map<Key, int> _monthlyIndices;
   late Map<Key, int> _historyIndices;
@@ -204,7 +209,14 @@ class _MeasurementViewState extends State<_MeasurementView>
     }
   }
 
+  @override
+  void dispose() {
+    _selectedPeriod.dispose();
+    super.dispose();
+  }
+
   void _prepareLists() {
+    _periodCache.clear();
     _monthlyChanges = _calculateMonthlyChanges();
     _monthlyIndices = {
       for (int index = 0; index < _monthlyChanges.length; index++)
@@ -425,7 +437,14 @@ class _MeasurementViewState extends State<_MeasurementView>
   // Grafik işlemleri
 
   Widget _buildChartCard() {
-    final List<BodyMeasurement> measurements = _getFilteredMeasurements();
+    return ValueListenableBuilder<_ChartPeriod>(
+      valueListenable: _selectedPeriod,
+      builder: (context, period, child) => _buildPeriodChartCard(period),
+    );
+  }
+
+  Widget _buildPeriodChartCard(_ChartPeriod period) {
+    final measurements = _getFilteredMeasurements(period);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -439,7 +458,7 @@ class _MeasurementViewState extends State<_MeasurementView>
               style: Theme.of(context).textTheme.titleMedium,
             ),
             SizedBox(height: _itemSpacing),
-            _buildPeriodSelector(),
+            _buildPeriodSelector(period),
             SizedBox(height: _sectionSpacing),
             AnimatedSwitcher(
               duration: MediaQuery.disableAnimationsOf(context)
@@ -469,7 +488,7 @@ class _MeasurementViewState extends State<_MeasurementView>
     return _MeasurementChart(measurements: measurements);
   }
 
-  Widget _buildPeriodSelector() {
+  Widget _buildPeriodSelector(_ChartPeriod selectedPeriod) {
     return Row(
       children: _ChartPeriod.values.map((period) {
         return Expanded(
@@ -479,10 +498,12 @@ class _MeasurementViewState extends State<_MeasurementView>
               pressedScale: 0.94,
               child: ChoiceChip(
                 label: Center(child: Text(_getPeriodTitle(period))),
-                selected: _selectedPeriod == period,
+                selected: selectedPeriod == period,
                 showCheckmark: false,
                 selectedColor: Theme.of(context).colorScheme.primary,
-                labelStyle: TextStyle(color: _getPeriodTextColor(period)),
+                labelStyle: TextStyle(
+                  color: _getPeriodTextColor(period, selectedPeriod),
+                ),
                 onSelected: (selected) {
                   if (selected) {
                     _handlePeriodChanged(period);
@@ -496,10 +517,10 @@ class _MeasurementViewState extends State<_MeasurementView>
     );
   }
 
-  Color _getPeriodTextColor(_ChartPeriod period) {
+  Color _getPeriodTextColor(_ChartPeriod period, _ChartPeriod selectedPeriod) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    if (_selectedPeriod == period) {
+    if (selectedPeriod == period) {
       return colorScheme.onPrimary;
     } else {
       return colorScheme.onSurface;
@@ -520,20 +541,23 @@ class _MeasurementViewState extends State<_MeasurementView>
   }
 
   void _handlePeriodChanged(_ChartPeriod period) {
-    if (_selectedPeriod == period) return;
-    setState(() {
-      _selectedPeriod = period;
-    });
+    if (_selectedPeriod.value == period) return;
+    _selectedPeriod.value = period;
   }
 
-  List<BodyMeasurement> _getFilteredMeasurements() {
-    if (_selectedPeriod == _ChartPeriod.all) {
-      return widget.measurements;
+  List<BodyMeasurement> _getFilteredMeasurements(_ChartPeriod period) {
+    if (period == _ChartPeriod.all) return widget.measurements;
+
+    final now = DateUtils.dateOnly(DateTime.now());
+    if (_periodCacheDate != now) {
+      _periodCache.clear();
+      _periodCacheDate = now;
     }
+    return _periodCache.putIfAbsent(period, () => _filterByPeriod(period, now));
+  }
 
-    final DateTime now = DateTime.now();
-
-    final int monthCount = _selectedPeriod == _ChartPeriod.threeMonths ? 3 : 6;
+  List<BodyMeasurement> _filterByPeriod(_ChartPeriod period, DateTime now) {
+    final int monthCount = period == _ChartPeriod.threeMonths ? 3 : 6;
 
     final DateTime targetMonth = DateTime(now.year, now.month - monthCount, 1);
 
@@ -742,14 +766,58 @@ class _MeasurementViewState extends State<_MeasurementView>
 
 // Grafik widget'ımız
 
-class _MeasurementChart extends StatelessWidget {
+class _MeasurementChart extends StatefulWidget {
   const _MeasurementChart({required this.measurements});
 
   final List<BodyMeasurement> measurements;
 
+  @override
+  State<_MeasurementChart> createState() => _MeasurementChartState();
+}
+
+class _MeasurementChartState extends State<_MeasurementChart> {
   final double _chartHeight = 230;
   final double _lineWidth = 3;
   final double _areaOpacity = 0.15;
+
+  List<BodyMeasurement> get measurements => widget.measurements;
+  late List<FlSpot> _spots;
+  late double _minY;
+  late double _maxY;
+
+  @override
+  void initState() {
+    super.initState();
+    _prepareChartData();
+  }
+
+  @override
+  void didUpdateWidget(covariant _MeasurementChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.measurements, measurements)) {
+      _prepareChartData();
+    }
+  }
+
+  void _prepareChartData() {
+    final firstDate = measurements.first.date;
+    double minValue = measurements.first.value;
+    double maxValue = minValue;
+    _spots = [
+      for (final measurement in measurements)
+        FlSpot(
+          _daysBetween(firstDate, measurement.date).toDouble(),
+          measurement.value,
+        ),
+    ];
+    for (final spot in _spots) {
+      minValue = math.min(minValue, spot.y);
+      maxValue = math.max(maxValue, spot.y);
+    }
+    final padding = math.max((maxValue - minValue) * 0.20, 1.0);
+    _minY = math.max(0.0, minValue - padding);
+    _maxY = maxValue + padding;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -768,30 +836,18 @@ class _MeasurementChart extends StatelessWidget {
   LineChartData _buildChartData(BuildContext context) {
     final Color primaryColor = Theme.of(context).colorScheme.primary;
 
-    final List<FlSpot> spots = _createSpots();
-
-    final double minValue = measurements
-        .map((measurement) => measurement.value)
-        .reduce(math.min);
-
-    final double maxValue = measurements
-        .map((measurement) => measurement.value)
-        .reduce(math.max);
-
-    final double padding = math.max((maxValue - minValue) * 0.20, 1.0);
-
     return LineChartData(
       minX: 0,
-      maxX: spots.last.x,
-      minY: math.max(0.0, minValue - padding),
-      maxY: maxValue + padding,
+      maxX: _spots.last.x,
+      minY: _minY,
+      maxY: _maxY,
       gridData: _buildGridData(context),
       titlesData: _buildTitlesData(context),
       borderData: FlBorderData(show: false),
       lineTouchData: _buildTouchData(),
       lineBarsData: [
         LineChartBarData(
-          spots: spots,
+          spots: _spots,
           isCurved: false,
           color: primaryColor,
           barWidth: _lineWidth,
@@ -811,16 +867,6 @@ class _MeasurementChart extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  List<FlSpot> _createSpots() {
-    final DateTime firstDate = measurements.first.date;
-
-    return measurements.map((measurement) {
-      final int days = _daysBetween(firstDate, measurement.date);
-
-      return FlSpot(days.toDouble(), measurement.value);
-    }).toList();
   }
 
   int _daysBetween(DateTime first, DateTime last) {
@@ -846,12 +892,7 @@ class _MeasurementChart extends StatelessWidget {
   }
 
   FlTitlesData _buildTitlesData(BuildContext context) {
-    final int days = _daysBetween(
-      measurements.first.date,
-      measurements.last.date,
-    );
-
-    final double interval = math.max(1.0, (days / 4).ceilToDouble());
+    final double interval = math.max(1.0, (_spots.last.x / 4).ceilToDouble());
 
     return FlTitlesData(
       topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),

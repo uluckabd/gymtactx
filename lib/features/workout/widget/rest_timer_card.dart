@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/workout/controller/workout_controller_optimized.dart';
 
 import '../../../product/animation/app_animation_duration.dart';
 import '../../../product/animation/app_animation_curve.dart';
 import '../../../product/animation/scale_tap_animation.dart';
 import '../../../product/language/app_strings.dart';
-import '../controller/workout_controller.dart';
 
 class RestTimerCard extends StatefulWidget {
   const RestTimerCard({super.key, required this.controller});
@@ -72,8 +72,9 @@ class _RestTimerCardState extends State<RestTimerCard> {
   }
 
   void _handleControllerChanged() {
-    final bool isResting = _controller.isResting;
+    if (!mounted) return;
 
+    final bool isResting = _controller.isResting;
     final int remaining = _controller.remainingRestSeconds;
 
     if (_isResting == isResting && _remainingSeconds == remaining) {

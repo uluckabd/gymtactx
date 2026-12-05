@@ -29,12 +29,26 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
 
   late final List<PersonalRecord> _records;
 
-  MuscleGroup? _selectedMuscleGroup;
+  final Map<MuscleGroup, List<PersonalRecord>> _recordsByGroup = {};
+  final Map<(int, int), int> _monthlyRecordCounts = {};
+  final ValueNotifier<MuscleGroup?> _selectedMuscleGroup =
+      ValueNotifier<MuscleGroup?>(null);
 
   @override
   void initState() {
     super.initState();
-    _records = _mockData.personalRecords;
+    _records = List.unmodifiable(_mockData.personalRecords);
+    for (final record in _records) {
+      final group = record.exercise.muscleGroup;
+      if (group != null) {
+        (_recordsByGroup[group] ??= []).add(record);
+      }
+      if (record.previousWeight != null) {
+        final month = (record.recordDate.year, record.recordDate.month);
+        _monthlyRecordCounts.update(month, (count) => count + 1,
+            ifAbsent: () => 1);
+      }
+    }
   }
 
   @override
@@ -44,58 +58,57 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
   Widget build(BuildContext context) {
     super.build(context);
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(_padding, _padding, _padding, _padding + 50),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FadeSlideAnimation(child: _buildSummaryCard()),
-
-          SizedBox(height: _sectionSpacing),
-
-          FadeSlideAnimation(
-            delay: const Duration(milliseconds: 100),
-            child: ScaleTapAnimation(
-              pressedScale: 0.97,
-              child: _buildMuscleGroupFilter(),
+    return ValueListenableBuilder<MuscleGroup?>(
+      valueListenable: _selectedMuscleGroup,
+      builder: (context, group, child) {
+        return CustomScrollView(
+          key: const PageStorageKey('personal_records_scroll'),
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(_padding, _padding, _padding, 0),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FadeSlideAnimation(child: _buildSummaryCard()),
+                    SizedBox(height: _sectionSpacing),
+                    FadeSlideAnimation(
+                      delay: const Duration(milliseconds: 100),
+                      child: ScaleTapAnimation(
+                        pressedScale: 0.97,
+                        child: _buildMuscleGroupFilter(group),
+                      ),
+                    ),
+                    SizedBox(height: _sectionSpacing),
+                    FadeSlideAnimation(
+                      delay: const Duration(milliseconds: 200),
+                      child: _buildRecordsTitle(),
+                    ),
+                    SizedBox(height: _itemSpacing),
+                  ],
+                ),
+              ),
             ),
-          ),
-
-          SizedBox(height: _sectionSpacing),
-
-          FadeSlideAnimation(
-            delay: const Duration(milliseconds: 200),
-            child: _buildRecordsTitle(),
-          ),
-
-          SizedBox(height: _itemSpacing),
-
-          _buildRecordsList(),
-        ],
-      ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(_padding, 0, _padding, 0),
+              sliver: _buildRecordsList(group),
+            ),
+            SliverToBoxAdapter(child: SizedBox(height: _padding + 50)),
+          ],
+        );
+      },
     );
   }
 
-  // Rekor hesaplamaları
+  @override
+  void dispose() {
+    _selectedMuscleGroup.dispose();
+    super.dispose();
+  }
 
   int get _newRecordsThisMonth {
     final now = DateTime.now();
-
-    return _records.where((record) {
-      return record.previousWeight != null &&
-          record.recordDate.year == now.year &&
-          record.recordDate.month == now.month;
-    }).length;
-  }
-
-  List<PersonalRecord> get _filteredRecords {
-    if (_selectedMuscleGroup == null) {
-      return _records;
-    }
-
-    return _records.where((record) {
-      return record.exercise.muscleGroup == _selectedMuscleGroup;
-    }).toList();
+    return _monthlyRecordCounts[(now.year, now.month)] ?? 0;
   }
 
   // Rekor özeti
@@ -234,7 +247,7 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
 
   // Kas grubu filtresi
 
-  Widget _buildMuscleGroupFilter() {
+  Widget _buildMuscleGroupFilter(MuscleGroup? group) {
     final theme = Theme.of(context);
 
     return Container(
@@ -242,7 +255,7 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
       decoration: _buildDecoration(),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<MuscleGroup?>(
-          value: _selectedMuscleGroup,
+          value: group,
           isExpanded: true,
           dropdownColor: theme.colorScheme.surface,
           icon: Icon(
@@ -268,9 +281,8 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
   }
 
   void _handleMuscleGroupChanged(MuscleGroup? muscleGroup) {
-    setState(() {
-      _selectedMuscleGroup = muscleGroup;
-    });
+    if (_selectedMuscleGroup.value == muscleGroup) return;
+    _selectedMuscleGroup.value = muscleGroup;
   }
 
   // Kişisel rekor listesi
@@ -282,40 +294,51 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
     );
   }
 
-  Widget _buildRecordsList() {
-    final records = _filteredRecords;
+  Widget _buildRecordsList(MuscleGroup? group) {
+    final records = group == null
+        ? _records
+        : _recordsByGroup[group] ?? const <PersonalRecord>[];
 
     if (records.isEmpty) {
-      return _buildEmptyState();
+      return SliverToBoxAdapter(child: _buildEmptyState());
     }
 
-    return ListView.separated(
-      shrinkWrap: true,
-      primary: false,
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: records.length,
-      separatorBuilder: (context, index) {
-        return SizedBox(height: _itemSpacing);
-      },
-      itemBuilder: (context, index) {
-        final record = records[index];
-        final int delayIndex = index > 4 ? 4 : index;
+    final indices = Map<PersonalRecord, int>.identity();
+    for (int index = 0; index < records.length; index++) {
+      indices[records[index]] = index;
+    }
 
-        return FadeSlideAnimation(
-          key: ValueKey(record.exercise.name),
-          delay: AppAnimationDuration.staggerInterval * delayIndex,
-          child: ScaleTapAnimation(
-            pressedScale: 0.97,
-            child: _PersonalRecordCard(
-              record: record,
-              onTap: () {
-                widget.onRecordSelected(record.exercise);
-              },
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
+          final record = records[index];
+          final int delayIndex = index > 4 ? 4 : index;
+
+          return Padding(
+            key: ObjectKey(record),
+            padding: EdgeInsets.only(
+              bottom: index == records.length - 1 ? 0 : _itemSpacing,
             ),
-          ),
-        );
-      },
+            child: FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * delayIndex,
+              child: ScaleTapAnimation(
+                pressedScale: 0.97,
+                child: _PersonalRecordCard(
+                  record: record,
+                  onTap: () => widget.onRecordSelected(record.exercise),
+                ),
+              ),
+            ),
+          );
+        },
+        childCount: records.length,
+        findChildIndexCallback: (key) {
+          if (key is ObjectKey && key.value is PersonalRecord) {
+            return indices[key.value as PersonalRecord];
+          }
+          return null;
+        },
+      ),
     );
   }
 

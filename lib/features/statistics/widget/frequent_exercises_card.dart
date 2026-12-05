@@ -63,18 +63,31 @@ class FrequentExercisesCard extends StatelessWidget {
   }
 
   Widget _buildExerciseList() {
+    final exerciseIndices = <String, int>{
+      for (int index = 0; index < exercises.length; index++)
+        exercises[index].exercise.name: index,
+    };
+
     return ListView.separated(
       shrinkWrap: true,
       primary: false,
       padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: exercises.length,
+      findChildIndexCallback: (key) {
+        if (key is ValueKey<String>) {
+          final index = exerciseIndices[key.value];
+
+          return index == null ? null : index * 2;
+        }
+
+        return null;
+      },
       separatorBuilder: (context, index) {
         return const Divider(height: 24);
       },
       itemBuilder: (context, index) {
-        final FrequentExercise exercise = exercises[index];
-
+        final exercise = exercises[index];
         final int delayIndex = index > 4 ? 4 : index;
 
         return FadeSlideAnimation(

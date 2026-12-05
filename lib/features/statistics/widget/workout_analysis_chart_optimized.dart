@@ -34,6 +34,38 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
 
   WorkoutChartMetric _selectedMetric = WorkoutChartMetric.volume;
 
+  final Map<WorkoutChartMetric, _ChartSeries> _seriesCache = {};
+
+  @override
+  void didUpdateWidget(covariant WorkoutAnalysisChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (!identical(oldWidget.points, widget.points)) {
+      _seriesCache.clear();
+    }
+  }
+
+  _ChartSeries get _chartSeries {
+    return _seriesCache.putIfAbsent(_selectedMetric, () {
+      final values = <double>[];
+      double maximum = 0;
+      bool hasData = false;
+
+      for (final point in widget.points) {
+        final value = _getValue(point);
+        values.add(value);
+        maximum = math.max(maximum, value);
+        if (value != 0) hasData = true;
+      }
+
+      return _ChartSeries(
+        values: values,
+        maxY: maximum > 0 ? maximum * 1.25 : 1.0,
+        hasData: hasData,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -146,11 +178,13 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
 
     final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
+    final totalValue = _totalValue;
+
     return TweenAnimationBuilder<double>(
       key: ValueKey(_selectedMetric),
       tween: Tween<double>(
-        begin: animationsDisabled ? _totalValue : 0,
-        end: _totalValue,
+        begin: animationsDisabled ? totalValue : 0,
+        end: totalValue,
       ),
       duration: animationsDisabled
           ? Duration.zero
@@ -244,8 +278,9 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
   // Sütun grafiği
 
   Widget _buildChart() {
-    if (widget.points.isEmpty ||
-        widget.points.every((point) => _getValue(point) == 0)) {
+    final series = _chartSeries;
+
+    if (!series.hasData) {
       return SizedBox(
         height: _chartHeight,
         child: Center(
@@ -261,11 +296,11 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
       child: BarChart(
         BarChartData(
           minY: 0,
-          maxY: _maxY,
+          maxY: series.maxY,
           alignment: BarChartAlignment.spaceAround,
-          barGroups: _buildBarGroups(),
+          barGroups: _buildBarGroups(series.values),
           titlesData: _buildTitles(),
-          gridData: _buildGrid(),
+          gridData: _buildGrid(series.maxY),
           borderData: FlBorderData(show: false),
           barTouchData: _buildTouchData(),
         ),
@@ -277,19 +312,19 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
     );
   }
 
-  List<BarChartGroupData> _buildBarGroups() {
+  List<BarChartGroupData> _buildBarGroups(List<double> values) {
     final colorScheme = Theme.of(context).colorScheme;
+    final barWidth = _barWidth;
 
-    return List.generate(widget.points.length, (index) {
-      final point = widget.points[index];
+    return List.generate(values.length, (index) {
 
       return BarChartGroupData(
         x: index,
         barRods: [
           BarChartRodData(
-            toY: _getValue(point),
+            toY: values[index],
             color: colorScheme.primary,
-            width: _barWidth,
+            width: barWidth,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
           ),
         ],
@@ -323,14 +358,6 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
       case WorkoutChartMetric.duration:
         return point.durationMinutes.toDouble();
     }
-  }
-
-  double get _maxY {
-    final maximum = widget.points.fold<double>(0.0, (current, point) {
-      return math.max(current, _getValue(point));
-    });
-
-    return maximum > 0 ? maximum * 1.25 : 1.0;
   }
 
   // Grafik eksenleri
@@ -369,13 +396,13 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
     );
   }
 
-  FlGridData _buildGrid() {
+  FlGridData _buildGrid(double maxY) {
     final colorScheme = Theme.of(context).colorScheme;
 
     return FlGridData(
       show: true,
       drawVerticalLine: false,
-      horizontalInterval: _maxY / 4,
+      horizontalInterval: maxY / 4,
       getDrawingHorizontalLine: (value) {
         return FlLine(
           color: colorScheme.outline,
@@ -390,6 +417,8 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
 
   BarTouchData _buildTouchData() {
     final colorScheme = Theme.of(context).colorScheme;
+    final points = widget.points;
+    final unit = _selectedMetric.unit;
 
     return BarTouchData(
       enabled: true,
@@ -401,12 +430,15 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
         fitInsideHorizontally: true,
         fitInsideVertically: true,
         getTooltipItem: (group, groupIndex, rod, rodIndex) {
-          final point = widget.points[groupIndex];
+          if (groupIndex < 0 || groupIndex >= points.length) {
+            return null;
+          }
+          final point = points[groupIndex];
 
           return BarTooltipItem(
             '${point.label}\n'
             '${_formatNumber(rod.toY)} '
-            '${_selectedMetric.unit}',
+            '$unit',
             TextStyle(
               color: colorScheme.onPrimary,
               fontWeight: FontWeight.bold,
@@ -424,4 +456,16 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
       (match) => '.',
     );
   }
+}
+
+class _ChartSeries {
+  const _ChartSeries({
+    required this.values,
+    required this.maxY,
+    required this.hasData,
+  });
+
+  final List<double> values;
+  final double maxY;
+  final bool hasData;
 }

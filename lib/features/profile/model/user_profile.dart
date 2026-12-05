@@ -1,14 +1,14 @@
 import '../../achievements/model/achievement.dart';
 
 class UserProfile {
-  const UserProfile({
+  UserProfile({
     required this.username,
     required this.firstName,
     required this.lastName,
-    required this.achievements,
+    required List<Achievement> achievements,
     this.gymName,
     this.profileImageUrl,
-  });
+  }) : achievements = List.unmodifiable(achievements);
 
   final String username;
   final String firstName;
@@ -18,48 +18,39 @@ class UserProfile {
 
   final List<Achievement> achievements;
 
-  String get fullName {
-    return '$firstName $lastName'.trim();
-  }
+  late final String fullName = '$firstName $lastName'.trim();
 
-  bool get hasGymMembership {
-    return gymName?.trim().isNotEmpty ?? false;
-  }
+  late final bool hasGymMembership = gymName?.trim().isNotEmpty ?? false;
 
-  List<Achievement> get earnedAchievements {
-    return achievements.where((achievement) => achievement.isEarned).toList();
-  }
+  late final List<Achievement> earnedAchievements = List.unmodifiable(
+    achievements.where((achievement) => achievement.isEarned),
+  );
 
-  int get earnedBadgeCount {
-    return earnedAchievements.length;
-  }
+  int get earnedBadgeCount => earnedAchievements.length;
 
-  int get totalBadgeCount {
-    return achievements.length;
-  }
+  int get totalBadgeCount => achievements.length;
 
-  int get totalPoints {
-    return achievements.fold<int>(
-      0,
-      (total, achievement) => total + achievement.points,
-    );
-  }
+  late final int totalPoints = achievements.fold<int>(
+    0,
+    (total, achievement) => total + achievement.points,
+  );
 
-  List<Achievement> get latestAchievements {
-    final List<Achievement> sortedAchievements = earnedAchievements;
+  late final List<Achievement> latestAchievements =
+      _calculateLatestAchievements();
+
+  int get remainingBadgeCount => earnedBadgeCount - latestAchievements.length;
+
+  List<Achievement> _calculateLatestAchievements() {
+    final sortedAchievements = [...earnedAchievements];
+    final fallbackDate = DateTime(1970);
 
     sortedAchievements.sort((first, second) {
-      final DateTime firstDate = first.earnedDate ?? DateTime(1970);
-
-      final DateTime secondDate = second.earnedDate ?? DateTime(1970);
+      final firstDate = first.earnedDate ?? fallbackDate;
+      final secondDate = second.earnedDate ?? fallbackDate;
 
       return secondDate.compareTo(firstDate);
     });
 
-    return sortedAchievements.take(3).toList();
-  }
-
-  int get remainingBadgeCount {
-    return earnedBadgeCount - latestAchievements.length;
+    return List.unmodifiable(sortedAchievements.take(3));
   }
 }

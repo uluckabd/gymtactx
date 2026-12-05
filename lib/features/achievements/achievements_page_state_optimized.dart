@@ -27,11 +27,16 @@ class _AchievementsPageState extends State<AchievementsPage> {
   );
 
   late final List<Achievement> _achievements;
+  late final Map<AchievementFilter, List<Achievement>> _filteredAchievements;
+  late final Map<AchievementFilter, Map<Key, int>> _achievementIndices;
+  late final int _earnedCount;
+  late final Achievement? _latestAchievement;
 
   @override
   void initState() {
     super.initState();
-    _achievements = _createSampleAchievements();
+    _achievements = List<Achievement>.unmodifiable(_createSampleAchievements());
+    _prepareAchievements();
   }
 
   @override
@@ -130,7 +135,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
     return ValueListenableBuilder<AchievementFilter>(
       valueListenable: _selectedFilter,
       builder: (context, filter, child) {
-        final achievements = _getFilteredAchievements(filter);
+        final achievements = _filteredAchievements[filter]!;
 
         return SliverMainAxisGroup(
           slivers: [
@@ -144,14 +149,17 @@ class _AchievementsPageState extends State<AchievementsPage> {
               ),
             ),
             SliverToBoxAdapter(child: SizedBox(height: _itemSpacing)),
-            _buildAchievementGrid(achievements),
+            _buildAchievementGrid(achievements, _achievementIndices[filter]!),
           ],
         );
       },
     );
   }
 
-  Widget _buildAchievementGrid(List<Achievement> achievements) {
+  Widget _buildAchievementGrid(
+    List<Achievement> achievements,
+    Map<Key, int> achievementIndices,
+  ) {
     if (achievements.isEmpty) {
       return SliverToBoxAdapter(
         child: Padding(
@@ -163,11 +171,6 @@ class _AchievementsPageState extends State<AchievementsPage> {
         ),
       );
     }
-
-    final achievementIndices = <Key, int>{
-      for (int index = 0; index < achievements.length; index++)
-        ValueKey(achievements[index].id): index,
-    };
 
     return SliverGrid(
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -202,42 +205,41 @@ class _AchievementsPageState extends State<AchievementsPage> {
     _selectedFilter.value = filter;
   }
 
-  List<Achievement> _getFilteredAchievements(AchievementFilter filter) {
-    switch (filter) {
-      case AchievementFilter.all:
-        return _achievements;
-
-      case AchievementFilter.earned:
-        return _achievements
-            .where((achievement) => achievement.isEarned)
-            .toList();
-
-      case AchievementFilter.locked:
-        return _achievements
-            .where((achievement) => !achievement.isEarned)
-            .toList();
-    }
-  }
-
-  // Rozet hesaplamaları
-
-  int get _earnedCount {
-    return _achievements.where((achievement) => achievement.isEarned).length;
-  }
-
-  Achievement? get _latestAchievement {
+  // Sabit demo verileri için filtreleri ve özet bilgilerini bir kez hazırla.
+  void _prepareAchievements() {
+    final earned = <Achievement>[];
+    final locked = <Achievement>[];
     Achievement? latest;
 
     for (final achievement in _achievements) {
-      final date = achievement.earnedDate;
-      if (!achievement.isEarned || date == null) continue;
+      if (!achievement.isEarned) {
+        locked.add(achievement);
+        continue;
+      }
 
-      if (latest == null || date.isAfter(latest.earnedDate!)) {
+      earned.add(achievement);
+      final date = achievement.earnedDate;
+      if (date != null &&
+          (latest == null || date.isAfter(latest.earnedDate!))) {
         latest = achievement;
       }
     }
 
-    return latest;
+    _earnedCount = earned.length;
+    _latestAchievement = latest;
+    _filteredAchievements = {
+      AchievementFilter.all: _achievements,
+      AchievementFilter.earned: List<Achievement>.unmodifiable(earned),
+      AchievementFilter.locked: List<Achievement>.unmodifiable(locked),
+    };
+
+    _achievementIndices = {
+      for (final entry in _filteredAchievements.entries)
+        entry.key: <Key, int>{
+          for (int index = 0; index < entry.value.length; index++)
+            ValueKey(entry.value[index].id): index,
+        },
+    };
   }
 
   // Rozet detay paneli

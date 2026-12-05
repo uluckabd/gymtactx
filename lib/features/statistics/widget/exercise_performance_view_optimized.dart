@@ -1,3 +1,5 @@
+import 'package:gymtactx/features/statistics/widget/exercise_performance_chart_optimized.dart';
+
 import '../../../product/animation/app_animation_curve.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
@@ -8,7 +10,6 @@ import '../../../product/language/app_strings.dart';
 import '../../program/model/exercise.dart';
 import '../data/statistics_mock_data.dart';
 import '../model/exercise_performance.dart';
-import 'exercise_performance_chart.dart';
 import 'exercise_performance_summary.dart';
 import 'statistics_summary_card.dart';
 
@@ -39,8 +40,17 @@ class _ExercisePerformanceViewState extends State<ExercisePerformanceView>
   late final List<Exercise> _exercises;
   late Exercise _selectedExercise;
 
-  List<ExercisePerformance> get _performances =>
-      _mockData.getExercisePerformance(_selectedExercise);
+  final Map<String, _ExercisePerformanceData> _performanceCache = {};
+
+  _ExercisePerformanceData get _performanceData =>
+      _performanceCache.putIfAbsent(
+        _selectedExercise.name,
+        () => _ExercisePerformanceData(
+          _mockData.getExercisePerformance(_selectedExercise),
+        ),
+      );
+
+  List<ExercisePerformance> get _performances => _performanceData.performances;
 
   @override
   void initState() {
@@ -55,6 +65,8 @@ class _ExercisePerformanceViewState extends State<ExercisePerformanceView>
   @override
   void didUpdateWidget(covariant ExercisePerformanceView oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.selectedExercise == widget.selectedExercise) return;
 
     final exercise = _findExercise(widget.selectedExercise);
 
@@ -350,53 +362,13 @@ class _ExercisePerformanceViewState extends State<ExercisePerformanceView>
   }
   // Performans hesaplamaları
 
-  double get _firstWeight {
-    if (_performances.isEmpty) {
-      return 0;
-    }
+  double get _firstWeight => _performanceData.firstWeight;
 
-    return _performances.first.maximumWeight;
-  }
+  double get _maximumWeight => _performanceData.maximumWeight;
 
-  double get _maximumWeight {
-    double maximum = 0;
+  double get _strengthChange => _performanceData.strengthChange;
 
-    for (final performance in _performances) {
-      if (performance.maximumWeight > maximum) {
-        maximum = performance.maximumWeight;
-      }
-    }
-
-    return maximum;
-  }
-
-  double get _strengthChange {
-    if (_performances.isEmpty || _firstWeight <= 0) {
-      return 0;
-    }
-
-    final latestWeight = _performances.last.maximumWeight;
-
-    return ((latestWeight - _firstWeight) / _firstWeight) * 100;
-  }
-
-  double? get _estimatedOneRepMax {
-    double? maximum;
-
-    for (final performance in _performances) {
-      final estimated = performance.estimatedOneRepMax;
-
-      if (estimated == null) {
-        continue;
-      }
-
-      if (maximum == null || estimated > maximum) {
-        maximum = estimated;
-      }
-    }
-
-    return maximum;
-  }
+  double? get _estimatedOneRepMax => _performanceData.estimatedOneRepMax;
 
   // Boş veri durumu
 
@@ -423,4 +395,35 @@ class _ExercisePerformanceViewState extends State<ExercisePerformanceView>
 
     return '$sign${percentage.toStringAsFixed(1).replaceAll('.', ',')}%';
   }
+}
+
+class _ExercisePerformanceData {
+  _ExercisePerformanceData(List<ExercisePerformance> source)
+    : performances = List<ExercisePerformance>.unmodifiable(source) {
+    firstWeight = performances.isEmpty ? 0.0 : performances.first.maximumWeight;
+    strengthChange = firstWeight > 0
+        ? ((performances.last.maximumWeight - firstWeight) / firstWeight) * 100
+        : 0.0;
+
+    double maximum = 0;
+    double? estimatedMaximum;
+    for (final performance in performances) {
+      if (performance.maximumWeight > maximum) {
+        maximum = performance.maximumWeight;
+      }
+      final estimated = performance.estimatedOneRepMax;
+      if (estimated != null &&
+          (estimatedMaximum == null || estimated > estimatedMaximum)) {
+        estimatedMaximum = estimated;
+      }
+    }
+    maximumWeight = maximum;
+    estimatedOneRepMax = estimatedMaximum;
+  }
+
+  final List<ExercisePerformance> performances;
+  late final double firstWeight;
+  late final double maximumWeight;
+  late final double strengthChange;
+  late final double? estimatedOneRepMax;
 }

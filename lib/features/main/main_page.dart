@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/explore/explore_page_optimized.dart';
 import 'package:gymtactx/features/gym/my_gym_page.dart';
 import 'package:gymtactx/features/home/data/home_mock_data.dart';
+import 'package:gymtactx/features/home/home_page_optimized.dart';
 import 'package:gymtactx/features/home/view/gym_feedback_history_page.dart';
 import 'package:gymtactx/features/notifications/model/app_notification.dart';
 import 'package:gymtactx/features/notifications/model/notification_type.dart';
 import 'package:gymtactx/features/notifications/notifications_page.dart';
+import 'package:gymtactx/features/workout/workout_page_optimized.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 
-import '../home/home_page.dart';
 import '../statistics/statistics_page.dart';
-import '../workout/workout_page.dart';
-import '../explore/explore_page.dart';
 import '../profile/profile_page.dart';
 
 import 'model/navigation_tab.dart';
@@ -28,8 +28,8 @@ class _MainPageState extends State<MainPage>
     with SingleTickerProviderStateMixin {
   late final AnimationController _tabAnimationController;
   late final Animation<double> _tabFadeAnimation;
-  NavigationTab _selectedTab = NavigationTab.home;
-
+  final ValueNotifier<NavigationTab> _selectedTab =
+      ValueNotifier<NavigationTab>(NavigationTab.home);
   final Map<NavigationTab, Widget> _pages = {};
 
   @override
@@ -64,9 +64,14 @@ class _MainPageState extends State<MainPage>
               left: 0,
               right: 0,
               bottom: 0,
-              child: AppBottomNavigationBar(
-                selectedTab: _selectedTab,
-                onTabSelected: _selectTab,
+              child: ValueListenableBuilder<NavigationTab>(
+                valueListenable: _selectedTab,
+                builder: (context, selectedTab, child) {
+                  return AppBottomNavigationBar(
+                    selectedTab: selectedTab,
+                    onTabSelected: _selectTab,
+                  );
+                },
               ),
             ),
           ],
@@ -80,16 +85,21 @@ class _MainPageState extends State<MainPage>
   Widget _buildPageContent() {
     return FadeTransition(
       opacity: _tabFadeAnimation,
-      child: IndexedStack(
-        index: _selectedTab.index,
-        children: List.generate(NavigationTab.values.length, (index) {
-          final NavigationTab tab = NavigationTab.values[index];
+      child: ValueListenableBuilder<NavigationTab>(
+        valueListenable: _selectedTab,
+        builder: (context, selectedTab, child) {
+          return IndexedStack(
+            index: selectedTab.index,
+            children: List.generate(NavigationTab.values.length, (index) {
+              final tab = NavigationTab.values[index];
 
-          return TickerMode(
-            enabled: _selectedTab == tab,
-            child: _pages[tab] ?? const SizedBox.shrink(),
+              return TickerMode(
+                enabled: selectedTab == tab,
+                child: _pages[tab] ?? const SizedBox.shrink(),
+              );
+            }),
           );
-        }),
+        },
       ),
     );
   }
@@ -123,17 +133,15 @@ class _MainPageState extends State<MainPage>
   // Sekme değiştirme
 
   void _selectTab(NavigationTab tab) {
-    if (_selectedTab == tab) {
+    if (_selectedTab.value == tab) {
       return;
     }
 
     FocusManager.instance.primaryFocus?.unfocus();
 
-    setState(() {
-      _pages.putIfAbsent(tab, () => _createPage(tab));
+    _pages.putIfAbsent(tab, () => _createPage(tab));
 
-      _selectedTab = tab;
-    });
+    _selectedTab.value = tab;
 
     if (MediaQuery.disableAnimationsOf(context)) {
       _tabAnimationController.value = 1;
@@ -141,7 +149,6 @@ class _MainPageState extends State<MainPage>
       _tabAnimationController.forward(from: 0);
     }
   }
-
   // Bildirimler modülünde tamamlanacak
 
   void _openNotifications() {
@@ -215,6 +222,7 @@ class _MainPageState extends State<MainPage>
 
   @override
   void dispose() {
+    _selectedTab.dispose();
     _tabAnimationController.dispose();
     super.dispose();
   }

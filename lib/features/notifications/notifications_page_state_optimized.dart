@@ -30,20 +30,66 @@ class _NotificationsPageState extends State<NotificationsPage> {
   final double _itemSpacing = 12;
   final double _sectionSpacing = 24;
 
-  NotificationFilter _selectedFilter = NotificationFilter.all;
+  final _selectedFilter = ValueNotifier<NotificationFilter>(
+    NotificationFilter.all,
+  );
+  late final ValueNotifier<int> _unreadCount;
+  late final ValueNotifier<_NotificationSnapshot> _snapshot;
+
+  @override
+  void initState() {
+    super.initState();
+    _unreadCount = ValueNotifier<int>(_controller.unreadCount);
+    _snapshot = ValueNotifier<_NotificationSnapshot>(_createSnapshot());
+    _controller.addListener(_handleControllerChanged);
+  }
+
+  _NotificationSnapshot _createSnapshot() {
+    return _NotificationSnapshot(
+      filter: _selectedFilter.value,
+      day: DateUtils.dateOnly(DateTime.now()),
+      notifications: _controller.getFilteredNotifications(_selectedFilter.value),
+    );
+  }
+
+  void _handleControllerChanged() {
+    _unreadCount.value = _controller.unreadCount;
+    _refreshNotifications();
+  }
+
+  void _refreshNotifications() {
+    final current = _snapshot.value;
+    final filter = _selectedFilter.value;
+    final day = DateUtils.dateOnly(DateTime.now());
+    final notifications = _controller.getFilteredNotifications(filter);
+
+    if (current.filter == filter &&
+        current.day == day &&
+        current.hasSameNotifications(notifications)) {
+      return;
+    }
+
+    _snapshot.value = _NotificationSnapshot(
+      filter: filter,
+      day: day,
+      notifications: notifications,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_handleControllerChanged);
+    _selectedFilter.dispose();
+    _unreadCount.dispose();
+    _snapshot.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: _buildAppBar(),
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: _controller,
-          builder: (context, child) {
-            return _buildBody();
-          },
-        ),
-      ),
+      body: SafeArea(child: _buildBody()),
     );
   }
 
@@ -74,14 +120,17 @@ class _NotificationsPageState extends State<NotificationsPage> {
   // Ana ekran
 
   Widget _buildBody() {
-    final notifications = _controller.getFilteredNotifications(_selectedFilter);
-
     return CustomScrollView(
       slivers: [
         SliverPadding(
           padding: EdgeInsets.all(_padding),
           sliver: SliverToBoxAdapter(
-            child: FadeSlideAnimation(child: _buildHeader()),
+            child: FadeSlideAnimation(
+              child: ValueListenableBuilder<int>(
+                valueListenable: _unreadCount,
+                builder: (context, count, child) => _buildHeader(count),
+              ),
+            ),
           ),
         ),
 
@@ -90,9 +139,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
           sliver: SliverToBoxAdapter(
             child: FadeSlideAnimation(
               delay: AppAnimationDuration.staggerInterval,
-              child: NotificationFilterBar(
-                selectedFilter: _selectedFilter,
-                onFilterChanged: _handleFilterChanged,
+              child: ValueListenableBuilder<NotificationFilter>(
+                valueListenable: _selectedFilter,
+                builder: (context, filter, child) => NotificationFilterBar(
+                  selectedFilter: filter,
+                  onFilterChanged: _handleFilterChanged,
+                ),
               ),
             ),
           ),
@@ -100,16 +152,24 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
         SliverToBoxAdapter(child: SizedBox(height: _sectionSpacing)),
 
-        if (notifications.isEmpty)
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: FadeSlideAnimation(
-              key: ValueKey(_selectedFilter),
-              child: _buildEmptyState(),
-            ),
-          )
-        else
-          ..._buildNotificationSections(notifications),
+        ValueListenableBuilder<_NotificationSnapshot>(
+          valueListenable: _snapshot,
+          builder: (context, snapshot, child) {
+            if (snapshot.notifications.isEmpty) {
+              return SliverFillRemaining(
+                hasScrollBody: false,
+                child: FadeSlideAnimation(
+                  key: ValueKey(snapshot.filter),
+                  child: _buildEmptyState(snapshot.filter),
+                ),
+              );
+            }
+
+            return SliverMainAxisGroup(
+              slivers: _buildNotificationSections(snapshot),
+            );
+          },
+        ),
 
         SliverToBoxAdapter(child: SizedBox(height: _padding)),
       ],
@@ -118,7 +178,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   // Başlık ve okunmamış bildirim sayısı
 
-  Widget _buildHeader() {
+  Widget _buildHeader(int unreadCount) {
     final theme = Theme.of(context);
     final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
@@ -137,8 +197,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
             Expanded(
               child: TweenAnimationBuilder<int>(
                 tween: IntTween(
-                  begin: _controller.unreadCount,
-                  end: _controller.unreadCount,
+                  begin: unreadCount,
+                  end: unreadCount,
                 ),
                 duration: animationsDisabled
                     ? Duration.zero
@@ -156,9 +216,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
             ),
             ScaleTapAnimation(
               pressedScale: 0.94,
-              enabled: _controller.hasUnreadNotifications,
+              enabled: (unreadCount > 0),
               child: TextButton(
-                onPressed: _controller.hasUnreadNotifications
+                onPressed: (unreadCount > 0)
                     ? _controller.markAllAsRead
                     : null,
                 child: AnimatedDefaultTextStyle(
@@ -167,7 +227,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       : AppAnimationDuration.normal,
                   style: (theme.textTheme.labelSmall ?? const TextStyle())
                       .copyWith(
-                        color: _controller.hasUnreadNotifications
+                        color: (unreadCount > 0)
                             ? theme.colorScheme.primary
                             : theme.colorScheme.onSurfaceVariant,
                       ),
@@ -183,41 +243,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   // Bildirimleri tarihlerine göre gruplandırma
 
-  List<Widget> _buildNotificationSections(List<AppNotification> notifications) {
-    final DateTime now = DateTime.now();
-
-    final DateTime today = DateTime(now.year, now.month, now.day);
-
-    final DateTime yesterday = DateTime(now.year, now.month, now.day - 1);
-
-    final List<AppNotification> todayNotifications = [];
-    final List<AppNotification> yesterdayNotifications = [];
-    final List<AppNotification> olderNotifications = [];
-
-    for (final notification in notifications) {
-      final DateTime date = notification.createdAt.toLocal();
-
-      if (!date.isBefore(today)) {
-        todayNotifications.add(notification);
-      } else if (!date.isBefore(yesterday)) {
-        yesterdayNotifications.add(notification);
-      } else {
-        olderNotifications.add(notification);
-      }
-    }
-
+  List<Widget> _buildNotificationSections(_NotificationSnapshot snapshot) {
     return [
-      if (todayNotifications.isNotEmpty)
-        ..._buildSection(_strings.notificationToday, todayNotifications),
-
-      if (yesterdayNotifications.isNotEmpty)
-        ..._buildSection(
-          _strings.notificationYesterday,
-          yesterdayNotifications,
-        ),
-
-      if (olderNotifications.isNotEmpty)
-        ..._buildSection(_strings.olderNotifications, olderNotifications),
+      if (snapshot.today.notifications.isNotEmpty)
+        ..._buildSection(_strings.notificationToday, snapshot.today),
+      if (snapshot.yesterday.notifications.isNotEmpty)
+        ..._buildSection(_strings.notificationYesterday, snapshot.yesterday),
+      if (snapshot.older.notifications.isNotEmpty)
+        ..._buildSection(_strings.olderNotifications, snapshot.older),
     ];
   }
 
@@ -225,14 +258,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   List<Widget> _buildSection(
     String title,
-    List<AppNotification> notifications,
+    _NotificationGroup group,
   ) {
     final theme = Theme.of(context);
-
-    final notificationIndices = {
-      for (int index = 0; index < notifications.length; index++)
-        ValueKey(notifications[index].id): index,
-    };
+    final notifications = group.notifications;
 
     return [
       SliverPadding(
@@ -287,7 +316,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               );
             },
             childCount: notifications.length,
-            findChildIndexCallback: (key) => notificationIndices[key],
+            findChildIndexCallback: (key) => group.indices[key],
           ),
         ),
       ),
@@ -301,7 +330,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   // Boş bildirim ekranı
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(NotificationFilter filter) {
     final theme = Theme.of(context);
 
     final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
@@ -332,7 +361,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  _selectedFilter == NotificationFilter.unread
+                  filter == NotificationFilter.unread
                       ? Icons.done_all_rounded
                       : Icons.notifications_none_rounded,
                   size: 40,
@@ -342,7 +371,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             ),
             const SizedBox(height: 20),
             Text(
-              _getEmptyStateMessage(),
+              _getEmptyStateMessage(filter),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -354,8 +383,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
     );
   }
 
-  String _getEmptyStateMessage() {
-    switch (_selectedFilter) {
+  String _getEmptyStateMessage(NotificationFilter filter) {
+    switch (filter) {
       case NotificationFilter.all:
         return _strings.noNotifications;
 
@@ -371,13 +400,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
   // Filtre değiştirme
 
   void _handleFilterChanged(NotificationFilter filter) {
-    if (_selectedFilter == filter) {
-      return;
-    }
-
-    setState(() {
-      _selectedFilter = filter;
-    });
+    if (_selectedFilter.value == filter) return;
+    _selectedFilter.value = filter;
+    _refreshNotifications();
   }
 
   // Bildirime tıklama
@@ -395,4 +420,60 @@ class _NotificationsPageState extends State<NotificationsPage> {
       AppPageTransition<void>(page: const NotificationSettingsPage()),
     );
   }
+}
+
+// Filtrelenmiş bildirimlerin değişmez anlık görüntüsü.
+class _NotificationSnapshot {
+  _NotificationSnapshot({
+    required this.filter,
+    required this.day,
+    required List<AppNotification> notifications,
+  }) : notifications = List<AppNotification>.unmodifiable(notifications) {
+    final yesterdayDate = DateTime(day.year, day.month, day.day - 1);
+    final todayItems = <AppNotification>[];
+    final yesterdayItems = <AppNotification>[];
+    final olderItems = <AppNotification>[];
+
+    for (final notification in this.notifications) {
+      final date = notification.createdAt.toLocal();
+      if (!date.isBefore(day)) {
+        todayItems.add(notification);
+      } else if (!date.isBefore(yesterdayDate)) {
+        yesterdayItems.add(notification);
+      } else {
+        olderItems.add(notification);
+      }
+    }
+
+    today = _NotificationGroup(todayItems);
+    yesterday = _NotificationGroup(yesterdayItems);
+    older = _NotificationGroup(olderItems);
+  }
+
+  final NotificationFilter filter;
+  final DateTime day;
+  final List<AppNotification> notifications;
+  late final _NotificationGroup today;
+  late final _NotificationGroup yesterday;
+  late final _NotificationGroup older;
+
+  bool hasSameNotifications(List<AppNotification> other) {
+    if (notifications.length != other.length) return false;
+    for (int index = 0; index < other.length; index++) {
+      if (!identical(notifications[index], other[index])) return false;
+    }
+    return true;
+  }
+}
+
+class _NotificationGroup {
+  _NotificationGroup(List<AppNotification> items)
+      : notifications = List<AppNotification>.unmodifiable(items),
+        indices = Map<Key, int>.unmodifiable({
+          for (int index = 0; index < items.length; index++)
+            ValueKey(items[index].id): index,
+        });
+
+  final List<AppNotification> notifications;
+  final Map<Key, int> indices;
 }

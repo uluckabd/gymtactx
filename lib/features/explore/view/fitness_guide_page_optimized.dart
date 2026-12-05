@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
@@ -24,19 +26,36 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
 
   final TextEditingController _searchController = TextEditingController();
 
+  static const _searchDelay = Duration(milliseconds: 300);
+  Timer? _searchTimer;
   String _searchQuery = '';
+  late List<FitnessArticle> _filteredArticles;
+  late Map<Key, int> _articleIndices;
 
   FitnessArticleCategory? _selectedCategory;
 
-  List<FitnessArticle> get _filteredArticles {
-    return _mockData.filterArticles(
-      query: _searchQuery,
-      category: _selectedCategory,
+  @override
+  void initState() {
+    super.initState();
+    _refreshArticles();
+  }
+
+  void _refreshArticles() {
+    _filteredArticles = List<FitnessArticle>.unmodifiable(
+      _mockData.filterArticles(
+        query: _searchQuery,
+        category: _selectedCategory,
+      ),
     );
+    _articleIndices = {
+      for (int index = 0; index < _filteredArticles.length; index++)
+        ValueKey(_filteredArticles[index].id): index,
+    };
   }
 
   @override
   void dispose() {
+    _searchTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -120,24 +139,32 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
       controller: _searchController,
       textInputAction: TextInputAction.search,
       onChanged: _onSearchChanged,
-      onSubmitted: (_) => FocusScope.of(context).unfocus(),
+      onSubmitted: (value) {
+        _applySearch(value);
+        FocusScope.of(context).unfocus();
+      },
       decoration: InputDecoration(
         hintText: _strings.articleSearchHint,
         prefixIcon: const Icon(Icons.search_rounded),
-        suffixIcon: AnimatedSwitcher(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : AppAnimationDuration.fast,
-          child: _searchQuery.isNotEmpty
-              ? ScaleTapAnimation(
-                  key: const ValueKey('clear_search'),
-                  pressedScale: 0.90,
-                  child: IconButton(
-                    onPressed: _clearSearch,
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                )
-              : const SizedBox.shrink(key: ValueKey('empty_search')),
+        suffixIcon: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _searchController,
+          builder: (context, value, child) {
+            return AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : AppAnimationDuration.fast,
+              child: value.text.isNotEmpty
+                  ? ScaleTapAnimation(
+                      key: const ValueKey('clear_search'),
+                      pressedScale: 0.90,
+                      child: IconButton(
+                        onPressed: _clearSearch,
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    )
+                  : const SizedBox.shrink(key: ValueKey('empty_search')),
+            );
+          },
         ),
       ),
     );
@@ -196,8 +223,11 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
         onSelected: (_) {
           if (_selectedCategory == category) return;
 
+          _searchTimer?.cancel();
           setState(() {
             _selectedCategory = category;
+            _searchQuery = _searchController.text;
+            _refreshArticles();
           });
         },
       ),
@@ -234,10 +264,7 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
   }
 
   Widget _buildArticleList(List<FitnessArticle> articles) {
-    final articleIndices = {
-      for (int index = 0; index < articles.length; index++)
-        ValueKey(articles[index].id): index,
-    };
+    final articleIndices = _articleIndices;
 
     return SliverList(
       delegate: SliverChildBuilderDelegate(
@@ -316,24 +343,44 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
   }
 
   void _onSearchChanged(String value) {
-    if (_searchQuery == value) return;
+    _searchTimer?.cancel();
+    if (value == _searchQuery) return;
+
+    if (value.trim().isEmpty) {
+      _applySearch(value);
+      return;
+    }
+
+    _searchTimer = Timer(_searchDelay, () {
+      if (!mounted) return;
+      _applySearch(value);
+    });
+  }
+
+  void _applySearch(String value) {
+    _searchTimer?.cancel();
+    if (!mounted || value == _searchQuery) return;
 
     setState(() {
       _searchQuery = value;
+      _refreshArticles();
     });
   }
 
   void _clearSearch() {
     _searchController.clear();
-    _onSearchChanged('');
+    _applySearch('');
   }
 
   void _clearFilters() {
+    _searchTimer?.cancel();
     _searchController.clear();
+    if (_searchQuery.isEmpty && _selectedCategory == null) return;
 
     setState(() {
       _searchQuery = '';
       _selectedCategory = null;
+      _refreshArticles();
     });
   }
 

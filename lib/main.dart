@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-
-import 'features/auth/login_page.dart';
-import 'features/splash/splash_page.dart';
+import 'package:gymtactx/features/home/home_page_optimized.dart';
 import 'product/animation/app_animation_curve.dart';
 import 'product/animation/app_animation_duration.dart';
 import 'product/language/app_strings.dart';
@@ -36,6 +34,7 @@ class _MyAppState extends State<MyApp> {
       controller: _themeController,
       child: ListenableBuilder(
         listenable: _themeController,
+        child: HomePage(),
         builder: (context, child) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
@@ -43,7 +42,7 @@ class _MyAppState extends State<MyApp> {
             theme: _themeController.themeData,
             themeAnimationDuration: AppAnimationDuration.theme,
             themeAnimationCurve: AppAnimationCurve.smooth,
-            home: const SplashPage(nextPage: LoginPage()),
+            home: child,
           );
         },
       ),

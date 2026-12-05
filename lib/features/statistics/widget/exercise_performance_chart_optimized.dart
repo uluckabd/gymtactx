@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -28,6 +26,54 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
   final double _chartHeight = 220;
 
   ExerciseChartMetric _selectedMetric = ExerciseChartMetric.weight;
+
+  final Map<ExerciseChartMetric, _PerformanceChartData> _metricCache = {};
+
+  _PerformanceChartData get _chartData => _metricCache.putIfAbsent(
+    _selectedMetric,
+    _prepareChartData,
+  );
+
+  @override
+  void didUpdateWidget(covariant ExercisePerformanceChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (!identical(oldWidget.performances, widget.performances)) {
+      _metricCache.clear();
+    }
+  }
+
+  _PerformanceChartData _prepareChartData() {
+    final spots = <FlSpot>[];
+    double maximum = 0;
+    double? latestValue;
+    bool hasData = false;
+
+    for (var index = 0; index < widget.performances.length; index++) {
+      final value = _getValue(widget.performances[index]);
+      final validValue = value != null && value.isFinite ? value : null;
+      latestValue = validValue;
+
+      if (validValue == null) {
+        spots.add(FlSpot.nullSpot);
+        continue;
+      }
+
+      hasData = true;
+      if (validValue > maximum) maximum = validValue;
+      spots.add(FlSpot(index.toDouble(), validValue));
+    }
+
+    final upperBound = maximum * 1.25;
+    return _PerformanceChartData(
+      spots: List<FlSpot>.unmodifiable(spots),
+      maxY: maximum > 0 && upperBound.isFinite
+          ? upperBound
+          : maximum > 0 ? maximum : 1.0,
+      latestValue: latestValue,
+      hasData: hasData,
+    );
+  }
 
   Duration _motionDuration(Duration duration) {
     return MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
@@ -134,9 +180,7 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
   // Son performans değeri
 
   Widget _buildCurrentValue() {
-    final double? value = widget.performances.isEmpty
-        ? null
-        : _getValue(widget.performances.last);
+    final double? value = _chartData.latestValue;
 
     if (value == null) return _buildValueText('-');
 
@@ -186,8 +230,7 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
   // Grafik oluşturma
 
   Widget _buildChart() {
-    if (widget.performances.isEmpty ||
-        widget.performances.every((item) => _getValue(item) == null)) {
+    if (!_chartData.hasData) {
       return _buildEmptyState();
     }
 
@@ -215,22 +258,11 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
     );
   }
 
-  List<FlSpot> _buildSpots() {
-    return List.generate(widget.performances.length, (index) {
-      final performance = widget.performances[index];
-      final value = _getValue(performance);
-
-      if (value == null) return FlSpot.nullSpot;
-
-      return FlSpot(index.toDouble(), value);
-    });
-  }
-
   LineChartBarData _buildLineBar() {
     final colorScheme = Theme.of(context).colorScheme;
 
     return LineChartBarData(
-      spots: _buildSpots(),
+      spots: _chartData.spots,
       isCurved: false,
       color: colorScheme.primary,
       barWidth: 3,
@@ -266,13 +298,7 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
     );
   }
 
-  double get _maxY {
-    final maximum = widget.performances.fold<double>(0, (current, performance) {
-      return math.max(current, _getValue(performance) ?? 0);
-    });
-
-    return maximum > 0 ? maximum * 1.25 : 1;
-  }
+  double get _maxY => _chartData.maxY;
 
   // Grafik eksenleri
 
@@ -396,4 +422,18 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
 
     return text.replaceAll('.', ',');
   }
+}
+
+class _PerformanceChartData {
+  const _PerformanceChartData({
+    required this.spots,
+    required this.maxY,
+    required this.latestValue,
+    required this.hasData,
+  });
+
+  final List<FlSpot> spots;
+  final double maxY;
+  final double? latestValue;
+  final bool hasData;
 }

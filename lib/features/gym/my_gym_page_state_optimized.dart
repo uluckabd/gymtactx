@@ -31,8 +31,15 @@ class MyGymPage extends StatelessWidget {
 
   final int _membershipMonths = 3;
 
-  DateTime get _membershipStart => DateTime(2026, 10, 19);
-  DateTime get _membershipEnd => DateTime(2027, 1, 17);
+  static final DateTime _membershipStart = DateTime(2026, 10, 19);
+  static final DateTime _membershipEnd = DateTime(2027, 1, 17);
+
+  static const List<_MembershipPackage> _packages = [
+    _MembershipPackage(months: 1, days: 30, price: 1500),
+    _MembershipPackage(months: 3, days: 90, price: 3900),
+    _MembershipPackage(months: 6, days: 180, price: 7200),
+    _MembershipPackage(months: 12, days: 365, price: 12000),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -169,16 +176,19 @@ class MyGymPage extends StatelessWidget {
   // Üyelik bilgileri
 
   Widget _buildMembership(BuildContext context) {
+    final int remainingDays = _remainingDays;
+    final double progress = _calculateMembershipProgress(remainingDays);
+
     return Column(
       children: [
-        _buildMembershipHeader(context),
+        _buildMembershipHeader(remainingDays),
         SizedBox(height: _itemSpacing),
         _GymSectionCard(
           child: Column(
             children: [
               _MembershipProgress(
-                remainingDays: _remainingDays,
-                progress: _membershipProgress,
+                remainingDays: remainingDays,
+                progress: progress,
               ),
               SizedBox(height: _itemSpacing),
               Text(
@@ -195,11 +205,11 @@ class MyGymPage extends StatelessWidget {
     );
   }
 
-  Widget _buildMembershipHeader(BuildContext context) {
+  Widget _buildMembershipHeader(int remainingDays) {
     return Row(
       children: [
         Expanded(child: _SectionTitle(title: _strings.myMembership)),
-        _MembershipStatus(isActive: _remainingDays > 0),
+        _MembershipStatus(isActive: remainingDays > 0),
       ],
     );
   }
@@ -259,13 +269,6 @@ class MyGymPage extends StatelessWidget {
   // Üyelik paketleri
 
   Widget _buildMembershipPackages(BuildContext context) {
-    final List<_MembershipPackage> packages = [
-      const _MembershipPackage(months: 1, days: 30, price: 1500),
-      const _MembershipPackage(months: 3, days: 90, price: 3900),
-      const _MembershipPackage(months: 6, days: 180, price: 7200),
-      const _MembershipPackage(months: 12, days: 365, price: 12000),
-    ];
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -276,9 +279,9 @@ class MyGymPage extends StatelessWidget {
           primary: false,
           padding: EdgeInsets.zero,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: packages.length,
+          itemCount: _packages.length,
           itemBuilder: (context, index) {
-            final package = packages[index];
+            final package = _packages[index];
             return FadeSlideAnimation(
               key: ValueKey(package.months),
               delay: AppAnimationDuration.staggerInterval * index,
@@ -307,14 +310,14 @@ class MyGymPage extends StatelessWidget {
     return days;
   }
 
-  double get _membershipProgress {
+  double _calculateMembershipProgress(int remainingDays) {
     final int totalDays = _membershipEnd.difference(_membershipStart).inDays;
 
     if (totalDays <= 0) {
       return 0;
     }
 
-    return (_remainingDays / totalDays).clamp(0.0, 1.0).toDouble();
+    return (remainingDays / totalDays).clamp(0.0, 1.0).toDouble();
   }
 
   // Tıklama işlemleri
@@ -625,6 +628,10 @@ class _MembershipProgress extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
+    final daysStyle = Theme.of(context).textTheme.headlineLarge?.copyWith(
+      fontSize: 44,
+    );
+
     // Tek animasyon ile halka ve gün sayısını eş zamanlı güncelle.
     return TweenAnimationBuilder<double>(
       key: ValueKey((remainingDays, progress, animationsDisabled)),
@@ -648,29 +655,24 @@ class _MembershipProgress extends StatelessWidget {
                   backgroundColor: colorScheme.outline.withValues(alpha: 0.25),
                 ),
               ),
-              _buildRemainingDays(context, (remainingDays * fraction).round()),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    (remainingDays * fraction).round().toString(),
+                    style: daysStyle,
+                  ),
+                  child!,
+                ],
+              ),
             ],
           ),
         );
       },
-    );
-  }
-
-  Widget _buildRemainingDays(BuildContext context, int days) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          days.toString(),
-          style: Theme.of(
-            context,
-          ).textTheme.headlineLarge?.copyWith(fontSize: 44),
-        ),
-        Text(
-          _strings.remainingDays,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
+      child: Text(
+        _strings.remainingDays,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
     );
   }
 }
@@ -837,11 +839,13 @@ class _MembershipPackageCard extends StatelessWidget {
     );
   }
 
+  static final RegExp _pricePattern = RegExp(r'\B(?=(\d{3})+(?!\d))');
+
   String get _formattedPrice {
     final String price = package.price.toString();
 
     return price.replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      _pricePattern,
       (match) => '.',
     );
   }

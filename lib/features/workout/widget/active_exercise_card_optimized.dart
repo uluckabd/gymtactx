@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/workout/controller/workout_controller_optimized.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
@@ -6,11 +8,10 @@ import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../../program/model/exercise.dart';
-import '../controller/workout_controller.dart';
 import '../model/workout_exercise.dart';
 import 'workout_set_table.dart';
 
-class ActiveExerciseCard extends StatelessWidget {
+class ActiveExerciseCard extends StatefulWidget {
   const ActiveExerciseCard({
     super.key,
     required this.controller,
@@ -20,55 +21,110 @@ class ActiveExerciseCard extends StatelessWidget {
   final WorkoutController controller;
   final VoidCallback onVideoPressed;
 
+  @override
+  State<ActiveExerciseCard> createState() => _ActiveExerciseCardState();
+}
+
+class _ActiveExerciseCardState extends State<ActiveExerciseCard> {
   final _strings = const AppStrings();
 
+  WorkoutController get controller => widget.controller;
+
+  late _ActiveExerciseSnapshot _snapshot;
+
   @override
+  void initState() {
+    super.initState();
+    _snapshot = _readSnapshot();
+    controller.addListener(_handleControllerChange);
+  }
+
+  @override
+  void didUpdateWidget(covariant ActiveExerciseCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != controller) {
+      oldWidget.controller.removeListener(_handleControllerChange);
+      controller.addListener(_handleControllerChange);
+    }
+    _snapshot = _readSnapshot();
+  }
+
+  _ActiveExerciseSnapshot _readSnapshot() {
+    final exercise = controller.currentExercise;
+    return _ActiveExerciseSnapshot(
+      exercise: exercise,
+      isPaused: controller.isPaused,
+      isActive: controller.isActive,
+      isFreeWorkout: controller.session.isFreeWorkout,
+      restSeconds: exercise?.restSeconds,
+      recommendation: exercise == null
+          ? null
+          : (
+              exercise.recommendedSetCount,
+              exercise.recommendedRepetitions,
+              exercise.recommendedWeight,
+              exercise.recommendedDurationSeconds,
+              exercise.recommendedDistanceKm,
+            ),
+      sets: [
+        if (exercise != null)
+          for (final set in exercise.sets)
+            (
+              set.weight,
+              set.repetitions,
+              set.durationSeconds,
+              set.distanceKm,
+              set.isCompleted,
+            ),
+      ],
+    );
+  }
+
+  void _handleControllerChange() {
+    if (!mounted) return;
+    final next = _readSnapshot();
+    if (_snapshot.sameAs(next)) return;
+    setState(() => _snapshot = next);
+  }
+
+  @override
+  void dispose() {
+    controller.removeListener(_handleControllerChange);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, child) {
-        final exercise = controller.currentExercise;
+    final exercise = controller.currentExercise;
+    if (exercise == null) return const SizedBox.shrink();
 
-        if (exercise == null) {
-          return const SizedBox.shrink();
-        }
-
-        return Container(
-          padding: const EdgeInsets.all(12),
-          decoration: _buildDecoration(context),
-          child: FadeSlideAnimation(
-            key: ObjectKey(exercise),
-            duration: AppAnimationDuration.pageTransition,
-            beginOffset: const Offset(0.04, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildHeader(context, exercise),
-
-                const SizedBox(height: 16),
-
-                if (!controller.session.isFreeWorkout) ...[
-                  _buildRecommendation(context, exercise),
-                  const SizedBox(height: 16),
-                ],
-
-                _buildLogHeader(context, exercise),
-
-                const SizedBox(height: 12),
-
-                const Divider(),
-
-                WorkoutSetTable(
-                  key: ObjectKey(exercise),
-                  controller: controller,
-                  workoutExercise: exercise,
-                ),
-              ],
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: _buildDecoration(context),
+      child: FadeSlideAnimation(
+        key: ObjectKey(exercise),
+        duration: AppAnimationDuration.pageTransition,
+        beginOffset: const Offset(0.04, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildHeader(context, exercise),
+            const SizedBox(height: 16),
+            if (!controller.session.isFreeWorkout) ...[
+              _buildRecommendation(context, exercise),
+              const SizedBox(height: 16),
+            ],
+            _buildLogHeader(context, exercise),
+            const SizedBox(height: 12),
+            const Divider(),
+            WorkoutSetTable(
+              key: ObjectKey(exercise),
+              controller: controller,
+              workoutExercise: exercise,
             ),
-          ),
-        );
-      },
+          ],
+        ),
+      ),
     );
   }
 
@@ -120,7 +176,7 @@ class ActiveExerciseCard extends StatelessWidget {
         ScaleTapAnimation(
           pressedScale: 0.90,
           child: IconButton(
-            onPressed: onVideoPressed,
+            onPressed: widget.onVideoPressed,
             icon: const Icon(Icons.play_circle_outline),
             color: theme.colorScheme.primary,
             tooltip: _strings.exerciseVideo,
@@ -242,6 +298,7 @@ class ActiveExerciseCard extends StatelessWidget {
   }
 
   Future<void> _handleSetCount(BuildContext context) async {
+    final originalController = controller;
     final exercise = controller.currentExercise;
 
     if (exercise == null) {
@@ -258,7 +315,10 @@ class ActiveExerciseCard extends StatelessWidget {
       },
     );
 
-    if (count == null || !context.mounted) {
+    if (count == null ||
+        !context.mounted ||
+        !identical(originalController, controller) ||
+        !identical(exercise, controller.currentExercise)) {
       return;
     }
 
@@ -283,6 +343,37 @@ class ActiveExerciseCard extends StatelessWidget {
     return value == value.truncateToDouble()
         ? value.toStringAsFixed(0)
         : value.toString();
+  }
+}
+
+// Değişken model nesnelerinden bağımsız değer kopyaları.
+class _ActiveExerciseSnapshot {
+  const _ActiveExerciseSnapshot({
+    required this.exercise,
+    required this.isPaused,
+    required this.isActive,
+    required this.isFreeWorkout,
+    required this.restSeconds,
+    required this.recommendation,
+    required this.sets,
+  });
+
+  final WorkoutExercise? exercise;
+  final bool isPaused;
+  final bool isActive;
+  final bool isFreeWorkout;
+  final int? restSeconds;
+  final (int, int, double, int, double)? recommendation;
+  final List<(double, int, int, double, bool)> sets;
+
+  bool sameAs(_ActiveExerciseSnapshot other) {
+    return identical(exercise, other.exercise) &&
+        isPaused == other.isPaused &&
+        isActive == other.isActive &&
+        isFreeWorkout == other.isFreeWorkout &&
+        restSeconds == other.restSeconds &&
+        recommendation == other.recommendation &&
+        listEquals(sets, other.sets);
   }
 }
 
