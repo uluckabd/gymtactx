@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/theme/app_semantic_colors.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../model/gym_conditions.dart';
@@ -218,7 +219,7 @@ class GymConditionsCard extends StatelessWidget {
         return _warningColor(context);
 
       case GymAirQuality.poor:
-        return theme.colorScheme.error;
+        return theme.errorColor;
 
       case GymAirQuality.unknown:
         return theme.colorScheme.onSurfaceVariant;
@@ -304,15 +305,11 @@ class GymConditionsCard extends StatelessWidget {
   }
 
   Color _positiveColor(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark
-        ? Colors.lightGreen
-        : Colors.green.shade800;
+    return Theme.of(context).successColor;
   }
 
   Color _warningColor(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark
-        ? Colors.amber
-        : Colors.orange.shade900;
+    return Theme.of(context).warningColor;
   }
 
   String _formatNumber(double value) => _strings.formatNumber(value);

@@ -1,4 +1,7 @@
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/home/widget/gym_feedback_category_icon.dart';
+import 'package:gymtactx/product/validation/form_validators.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../controller/gym_feedback_controller.dart';
@@ -27,7 +30,7 @@ class _GymFeedbackPageState extends State<GymFeedbackPage> {
   final AppStrings _strings = const AppStrings();
 
   final GymFeedbackController _feedbackController =
-      GymFeedbackController.instance;
+      AppSession.shared.feedback;
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
@@ -95,7 +98,7 @@ class _GymFeedbackPageState extends State<GymFeedbackPage> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
-              _categoryIcon,
+              gymFeedbackCategoryIcon(widget.category),
               size: 30,
               color: theme.colorScheme.primary,
             ),
@@ -213,21 +216,11 @@ class _GymFeedbackPageState extends State<GymFeedbackPage> {
 
   // Form doğrulamaları
 
-  String? _validateTitle(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return _strings.feedbackTitleRequired;
-    }
+  String? _validateTitle(String? value) =>
+      validateRequired(value, _strings.feedbackTitleRequired);
 
-    return null;
-  }
-
-  String? _validateDescription(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return _strings.feedbackDescriptionRequired;
-    }
-
-    return null;
-  }
+  String? _validateDescription(String? value) =>
+      validateRequired(value, _strings.feedbackDescriptionRequired);
 
   // Bildirim oluşturma
 
@@ -257,25 +250,4 @@ class _GymFeedbackPageState extends State<GymFeedbackPage> {
 
   // Kategori ikonları
 
-  IconData get _categoryIcon {
-    switch (widget.category) {
-      case GymFeedbackCategory.brokenEquipment:
-        return Icons.build_outlined;
-
-      case GymFeedbackCategory.cleaning:
-        return Icons.cleaning_services_outlined;
-
-      case GymFeedbackCategory.ventilation:
-        return Icons.air_rounded;
-
-      case GymFeedbackCategory.security:
-        return Icons.security_rounded;
-
-      case GymFeedbackCategory.equipmentRequest:
-        return Icons.fitness_center_rounded;
-
-      case GymFeedbackCategory.other:
-        return Icons.chat_bubble_outline_rounded;
-    }
-  }
 }

@@ -1,4 +1,6 @@
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/theme/app_semantic_colors.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../controller/gym_feedback_controller.dart';
@@ -23,7 +25,7 @@ class _GymFeedbackHistoryPageState extends State<GymFeedbackHistoryPage> {
   final AppStrings _strings = const AppStrings();
 
   final GymFeedbackController _feedbackController =
-      GymFeedbackController.instance;
+      AppSession.shared.feedback;
 
   final _selectedStatus = ValueNotifier<GymFeedbackStatus?>(null);
   final _feedbackEntries = ValueNotifier<List<GymFeedback>>(const []);
@@ -181,18 +183,14 @@ class _GymFeedbackHistoryPageState extends State<GymFeedbackHistoryPage> {
                 child: _FeedbackSummaryItem(
                   title: _strings.feedbackResolved,
                   value: _resolvedCount,
-                  color: theme.brightness == Brightness.dark
-                      ? Colors.lightGreen
-                      : Colors.green.shade800,
+                  color: theme.successColor,
                 ),
               ),
               Expanded(
                 child: _FeedbackSummaryItem(
                   title: _strings.openFeedbacks,
                   value: _openCount,
-                  color: theme.brightness == Brightness.dark
-                      ? Colors.amber
-                      : Colors.orange.shade900,
+                  color: theme.warningColor,
                 ),
               ),
             ],

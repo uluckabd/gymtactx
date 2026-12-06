@@ -8,13 +8,13 @@ import '../model/notification_type.dart';
 enum NotificationFilter { all, unread, gym, personal }
 
 class NotificationController extends ChangeNotifier {
-  NotificationController._() {
+  NotificationController() {
     _notifications.addAll(_mockData.getNotifications());
     _sortNotifications();
     _refreshCache();
   }
 
-  static final NotificationController instance = NotificationController._();
+  static final NotificationController instance = NotificationController();
 
   final NotificationMockData _mockData = const NotificationMockData();
 
@@ -201,8 +201,15 @@ class NotificationController extends ChangeNotifier {
   // Oturum kapatıldığında bildirimleri temizleme
 
   void clearNotifications() {
+    const defaults = NotificationPreferences();
+    if (_notifications.isEmpty &&
+        NotificationType.values.every(
+          (type) => _preferences.isEnabled(type) == defaults.isEnabled(type),
+        )) {
+      return;
+    }
     _notifications.clear();
-    _preferences = const NotificationPreferences();
+    _preferences = defaults;
 
     _notifyNotificationsChanged();
   }

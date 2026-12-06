@@ -1,6 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/explore/widget/explore_filter_dropdown.dart';
+import 'package:gymtactx/product/widgets/app_search_field.dart';
+import 'package:gymtactx/features/explore/core/search_debounce.dart';
 
 import '../../../product/animation/app_animation_curve.dart';
 import '../../../product/animation/app_animation_duration.dart';
@@ -27,7 +28,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
   final TextEditingController _searchController = TextEditingController();
 
   String _searchQuery = '';
-  Timer? _searchDebounce;
+  final _searchDebounce = SearchDebounce();
   late List<WorkoutTemplate> _filteredPrograms;
   Map<Key, int> _programIndices = {};
   (String, ExerciseDifficulty?, WorkoutGoal?)? _appliedFilters;
@@ -65,7 +66,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
 
   @override
   void dispose() {
-    _searchDebounce?.cancel();
+    _searchDebounce.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -75,7 +76,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
     final List<WorkoutTemplate> programs = _filteredPrograms;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_strings.readyPrograms), centerTitle: true),
+      appBar: AppBar(title: Text(_strings.readyPrograms)),
       body: SafeArea(
         child: CustomScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -177,33 +178,16 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
   }
 
   Widget _buildSearchField() {
-    return TextField(
+    return AppSearchField(
       controller: _searchController,
-      textInputAction: TextInputAction.search,
+      hintText: _strings.programSearchHint,
       onChanged: _onSearchChanged,
       onSubmitted: (_) {
         _applyPendingSearch();
         FocusScope.of(context).unfocus();
       },
-      decoration: InputDecoration(
-        hintText: _strings.programSearchHint,
-        prefixIcon: const Icon(Icons.search_rounded),
-        suffixIcon: AnimatedSwitcher(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : AppAnimationDuration.fast,
-          child: _searchQuery.isNotEmpty
-              ? ScaleTapAnimation(
-                  key: const ValueKey('clear_search'),
-                  pressedScale: 0.90,
-                  child: IconButton(
-                    onPressed: _clearSearch,
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                )
-              : const SizedBox.shrink(key: ValueKey('empty_search')),
-        ),
-      ),
+      onClear: _clearSearch,
+      showClear: _searchQuery.isNotEmpty,
     );
   }
 
@@ -246,7 +230,9 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: _ProgramFilter<ExerciseDifficulty>(
+                child: ExploreFilterDropdown<ExerciseDifficulty>(
+                  horizontalPadding: 10,
+                  icon: null,
                   label: _strings.difficultyLevel,
                   allLabel: _strings.filterAll,
                   values: ExerciseDifficulty.values,
@@ -254,7 +240,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
                   titleBuilder: (difficulty) => difficulty.title,
                   onChanged: (value) {
                     if (_selectedDifficulty == value) return;
-                    _searchDebounce?.cancel();
+                    _searchDebounce.cancel();
                     setState(() {
                       _selectedDifficulty = value;
                       _refreshPrograms();
@@ -264,7 +250,9 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _ProgramFilter<WorkoutGoal>(
+                child: ExploreFilterDropdown<WorkoutGoal>(
+                  horizontalPadding: 10,
+                  icon: null,
                   label: _strings.programGoal,
                   allLabel: _strings.filterAll,
                   values: WorkoutGoal.values,
@@ -272,7 +260,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
                   titleBuilder: (goal) => goal.title,
                   onChanged: (value) {
                     if (_selectedGoal == value) return;
-                    _searchDebounce?.cancel();
+                    _searchDebounce.cancel();
                     setState(() {
                       _selectedGoal = value;
                       _refreshPrograms();
@@ -354,7 +342,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
   void _onSearchChanged(String value) {
     if (_searchQuery == value) return;
 
-    _searchDebounce?.cancel();
+    _searchDebounce.cancel();
     final hasSearchVisibilityChanged = _searchQuery.isEmpty != value.isEmpty;
     _searchQuery = value;
 
@@ -365,14 +353,11 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
 
     if (hasSearchVisibilityChanged) setState(() {});
 
-    _searchDebounce = Timer(
-      const Duration(milliseconds: 300),
-      _applyPendingSearch,
-    );
+    _searchDebounce.schedule(_applyPendingSearch);
   }
 
   void _applyPendingSearch() {
-    _searchDebounce?.cancel();
+    _searchDebounce.cancel();
     if (!mounted) return;
 
     final filters = (_searchQuery.trim(), _selectedDifficulty, _selectedGoal);
@@ -387,7 +372,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
   }
 
   void _clearFilters() {
-    _searchDebounce?.cancel();
+    _searchDebounce.cancel();
     _searchController.clear();
     if (!_hasActiveFilters) return;
 
@@ -405,83 +390,6 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
       AppPageTransition<void>(
         page: WorkoutTemplateDetailPage(program: program),
       ),
-    );
-  }
-}
-
-class _ProgramFilter<T extends Enum> extends StatelessWidget {
-  const _ProgramFilter({
-    required this.label,
-    required this.allLabel,
-    required this.values,
-    required this.value,
-    required this.titleBuilder,
-    required this.onChanged,
-  });
-
-  final String label;
-  final String allLabel;
-
-  final List<T> values;
-  final T? value;
-
-  final String Function(T) titleBuilder;
-  final ValueChanged<T?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 6),
-        AnimatedContainer(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : AppAnimationDuration.normal,
-          curve: AppAnimationCurve.smooth,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: value == null
-                  ? theme.colorScheme.outline
-                  : theme.colorScheme.primary,
-            ),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<int>(
-              value: value?.index ?? -1,
-              isExpanded: true,
-              dropdownColor: theme.colorScheme.surface,
-              items: [
-                DropdownMenuItem<int>(value: -1, child: Text(allLabel)),
-                ...values.map(
-                  (item) => DropdownMenuItem<int>(
-                    value: item.index,
-                    child: Text(
-                      titleBuilder(item),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ],
-              onChanged: (index) {
-                if (index == null) return;
-
-                onChanged(index == -1 ? null : values[index]);
-              },
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'package:gymtactx/features/workout/data/workout_mock_data.dart';
+import 'package:gymtactx/features/workout/data/workout_history_store.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/workout/view/active_workout_page.dart';
 import 'package:gymtactx/features/workout/controller/workout_controller.dart';
@@ -7,11 +9,9 @@ import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
-import '../../program/model/exercise.dart';
 import '../model/workout_day_status.dart';
 import '../model/workout_exercise.dart';
 import '../model/workout_session.dart';
-import '../model/workout_set.dart';
 import '../widget/no_program_card.dart';
 import '../widget/ongoing_workout_card.dart';
 import '../widget/rest_day_card.dart';
@@ -30,7 +30,7 @@ class WorkoutPage extends StatefulWidget {
 
 class _WorkoutPageState extends State<WorkoutPage> {
   final _strings = const AppStrings();
-  final List<WorkoutSession> _workoutHistory = [];
+  final _workoutHistory = WorkoutHistoryStore();
 
   final double _padding = 16;
   final double _sectionSpacing = 24;
@@ -69,8 +69,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
     super.initState();
 
     _controller = WorkoutController(
-      session: _createSampleWorkout(),
-      workoutHistory: _workoutHistory,
+      session: createSampleWorkout(),
+      workoutHistory: _workoutHistory.sessions,
     );
   }
 
@@ -157,7 +157,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
         final controller = _controller;
         return _buildPlannedWorkout(
           header: ListenableBuilder(
-            listenable: controller,
+            listenable: Listenable.merge([controller, controller.time]),
             builder: (context, child) {
               return OngoingWorkoutCard(
                 session: controller.session,
@@ -368,7 +368,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
     setState(() {
       _controller = WorkoutController(
         session: session,
-        workoutHistory: _workoutHistory,
+        workoutHistory: _workoutHistory.sessions,
       );
     });
 
@@ -378,12 +378,9 @@ class _WorkoutPageState extends State<WorkoutPage> {
   }
 
   void _handleWorkoutSaved() {
-    final completedSession = _controller.session;
+    _lastCompletedSession = _workoutHistory.saveCompleted(_controller.session);
 
-    _lastCompletedSession = completedSession;
-    _workoutHistory.insert(0, completedSession);
-
-    _replaceController(_createSampleWorkout());
+    _replaceController(createSampleWorkout());
 
     ScaffoldMessenger.of(
       context,
@@ -421,7 +418,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
   void _handleHistory() {
     Navigator.of(context).push(
       AppPageTransition<void>(
-        page: WorkoutHistoryPage(workouts: List.unmodifiable(_workoutHistory)),
+        page: WorkoutHistoryPage(workouts: _workoutHistory.sessions),
       ),
     );
   }
@@ -434,79 +431,6 @@ class _WorkoutPageState extends State<WorkoutPage> {
       builder: (context) {
         return _WorkoutExerciseDetail(workoutExercise: workoutExercise);
       },
-    );
-  }
-
-  // Geçici örnek antrenman verileri
-
-  WorkoutSession _createSampleWorkout() {
-    return WorkoutSession(
-      title: 'Sırt & Biceps',
-      programName: 'Kas Gelişim Programı',
-      trainerName: 'Ahmet Hoca',
-      type: WorkoutSessionType.planned,
-      estimatedMinutes: 60,
-      exercises: [
-        _createWorkoutExercise(
-          name: 'Lat Pulldown',
-          muscleGroup: MuscleGroup.back,
-          setCount: 4,
-          repetitions: 12,
-          weight: 45,
-        ),
-        _createWorkoutExercise(
-          name: 'Seated Cable Row',
-          muscleGroup: MuscleGroup.back,
-          setCount: 3,
-          repetitions: 12,
-          weight: 40,
-        ),
-        _createWorkoutExercise(
-          name: 'Dumbbell Row',
-          muscleGroup: MuscleGroup.back,
-          setCount: 3,
-          repetitions: 10,
-          weight: 20,
-        ),
-        _createWorkoutExercise(
-          name: 'Barbell Curl',
-          muscleGroup: MuscleGroup.biceps,
-          setCount: 3,
-          repetitions: 12,
-          weight: 25,
-        ),
-        _createWorkoutExercise(
-          name: 'Hammer Curl',
-          muscleGroup: MuscleGroup.biceps,
-          setCount: 3,
-          repetitions: 12,
-          weight: 12,
-        ),
-      ],
-    );
-  }
-
-  WorkoutExercise _createWorkoutExercise({
-    required String name,
-    required MuscleGroup muscleGroup,
-    required int setCount,
-    required int repetitions,
-    required double weight,
-  }) {
-    return WorkoutExercise(
-      exercise: Exercise(
-        name: name,
-        category: ExerciseCategory.strength,
-        muscleGroup: muscleGroup,
-        setCount: setCount,
-        repetitionCount: repetitions,
-      ),
-      recommendedSetCount: setCount,
-      recommendedRepetitions: repetitions,
-      recommendedWeight: weight,
-      sets: List.generate(setCount, (index) {
-        return WorkoutSet(weight: weight, repetitions: repetitions);
-      }),
     );
   }
 }

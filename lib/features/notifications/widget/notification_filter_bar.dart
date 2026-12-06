@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/widgets/app_filter_chip.dart';
+import 'package:gymtactx/product/theme/app_semantic_colors.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
-import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../controller/notification_controller.dart';
@@ -48,46 +49,28 @@ class NotificationFilterBar extends StatelessWidget {
 
     final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
-    return ScaleTapAnimation(
-      pressedScale: 0.94,
-      child: ChoiceChip(
-        label: AnimatedDefaultTextStyle(
-          duration: areAnimationsDisabled
-              ? Duration.zero
-              : AppAnimationDuration.normal,
-          curve: AppAnimationCurve.smooth,
-          style: (theme.textTheme.labelMedium ?? const TextStyle()).copyWith(
-            color: isSelected
-                ? theme.colorScheme.onPrimary
-                : theme.colorScheme.onSurfaceVariant,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-          ),
-          child: Text(_getFilterTitle(filter)),
-        ),
-        selected: isSelected,
-        showCheckmark: false,
-        selectedColor: theme.colorScheme.primary,
-        backgroundColor: theme.colorScheme.surface,
-        chipAnimationStyle: ChipAnimationStyle(
-          selectAnimation: AnimationStyle(
-            duration: areAnimationsDisabled
-                ? Duration.zero
-                : AppAnimationDuration.navigation,
-            curve: AppAnimationCurve.smooth,
-          ),
-        ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        side: BorderSide(
+    return AppFilterChip(
+      label: AnimatedDefaultTextStyle(
+        duration: areAnimationsDisabled
+            ? Duration.zero
+            : AppAnimationDuration.normal,
+        curve: AppAnimationCurve.smooth,
+        style: (theme.textTheme.labelMedium ?? const TextStyle()).copyWith(
           color: isSelected
-              ? theme.colorScheme.primary
-              : theme.colorScheme.outline,
+              ? theme.colorScheme.onPrimary
+              : theme.colorScheme.onSurfaceVariant,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         ),
-        onSelected: (_) {
-          if (isSelected) return;
-
-          onFilterChanged(filter);
-        },
+        child: Text(_getFilterTitle(filter)),
       ),
+      selected: isSelected,
+      unselectedOutline: theme.controlOutline,
+      radius: 10,
+      onSelected: () {
+        if (isSelected) return;
+
+        onFilterChanged(filter);
+      },
     );
   }
 

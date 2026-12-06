@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/notifications/view/notification_settings_page.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
@@ -24,7 +25,7 @@ class NotificationsPage extends StatefulWidget {
 class _NotificationsPageState extends State<NotificationsPage> {
   final AppStrings _strings = const AppStrings();
 
-  final NotificationController _controller = NotificationController.instance;
+  final NotificationController _controller = AppSession.shared.notifications;
 
   final double _padding = 16;
   final double _itemSpacing = 12;
@@ -102,7 +103,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
     return AppBar(
       title: Text(_strings.notifications),
-      centerTitle: true,
       actions: [
         ScaleTapAnimation(
           pressedScale: 0.90,

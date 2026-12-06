@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -25,7 +26,7 @@ class _ExploreFavoriteButtonState extends State<ExploreFavoriteButton> {
   final AppStrings _strings = const AppStrings();
 
   final ExploreFavoritesController _controller =
-      ExploreFavoritesController.instance;
+      AppSession.shared.favorites;
 
   late bool _isSaved;
 

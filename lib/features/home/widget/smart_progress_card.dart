@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/theme/app_semantic_colors.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
@@ -279,14 +280,14 @@ class SmartProgressCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     if (data.isPositive) {
-      return theme.colorScheme.primary;
+      return theme.improvingPerformanceColor;
     }
 
     if (data.isNegative) {
-      return theme.colorScheme.error;
+      return theme.decliningPerformanceColor;
     }
 
-    return theme.colorScheme.onSurfaceVariant;
+    return theme.stablePerformanceColor;
   }
 
   IconData _getTrendIcon(SmartProgressAnalysis data) {
@@ -636,14 +637,12 @@ class _ProgressInsightItem extends StatelessWidget {
   Color _getInsightColor(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool isDark = theme.brightness == Brightness.dark;
-
     switch (insight.type) {
       case ProgressInsightType.positive:
-        return isDark ? Colors.lightGreen : Colors.green.shade800;
+        return theme.successColor;
 
       case ProgressInsightType.warning:
-        return isDark ? Colors.amber : Colors.orange.shade900;
+        return theme.warningColor;
 
       case ProgressInsightType.neutral:
         return theme.colorScheme.primary;

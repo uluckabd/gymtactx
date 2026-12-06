@@ -6,10 +6,10 @@ import '../model/fitness_article.dart';
 import '../model/workout_template.dart';
 
 class ExploreFavoritesController extends ChangeNotifier {
-  ExploreFavoritesController._();
+  ExploreFavoritesController();
 
   static final ExploreFavoritesController instance =
-      ExploreFavoritesController._();
+      ExploreFavoritesController();
 
   final ExploreMockData _mockData = const ExploreMockData();
 

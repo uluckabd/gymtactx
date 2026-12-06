@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/workout/model/workout_session_factory.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -8,12 +9,29 @@ import '../model/workout_set.dart';
 import '../model/workout_personal_record.dart';
 
 class WorkoutController extends ChangeNotifier {
-  WorkoutController({required this.session, this.workoutHistory = const []});
+  WorkoutController({
+    required this.session,
+    List<WorkoutSession> workoutHistory = const [],
+  }) : workoutHistory = List.unmodifiable(workoutHistory);
 
   final WorkoutSession session;
   final List<WorkoutSession> workoutHistory;
 
   Timer? _timer;
+  final _time = ValueNotifier<({Duration elapsed, int remainingRestSeconds})>((
+    elapsed: Duration.zero,
+    remainingRestSeconds: 0,
+  ));
+
+  ValueListenable<({Duration elapsed, int remainingRestSeconds})> get time =>
+      _time;
+
+  void _publishTime() {
+    _time.value = (
+      elapsed: session.elapsedDuration,
+      remainingRestSeconds: _remainingRestSeconds,
+    );
+  }
 
   final Stopwatch _stopwatch = Stopwatch();
 
@@ -59,11 +77,11 @@ class WorkoutController extends ChangeNotifier {
   }) {
     if (setIndex < 0) return null;
 
-    return _getExerciseHistory(exercise.exercise.name).previousSets[setIndex];
+    return _getExerciseHistory(exercise.exercise.id).previousSets[setIndex];
   }
 
-  _ExerciseHistory _getExerciseHistory(String name) {
-    return _exerciseHistoryCache.putIfAbsent(name, () {
+  _ExerciseHistory _getExerciseHistory(String id) {
+    return _exerciseHistoryCache.putIfAbsent(id, () {
       final previousSets = <int, WorkoutSet>{};
       double? maximum;
 
@@ -73,7 +91,7 @@ class WorkoutController extends ChangeNotifier {
         }
 
         for (final previousExercise in previousSession.exercises) {
-          if (previousExercise.exercise.name != name) continue;
+          if (previousExercise.exercise.id != id) continue;
 
           final eligibleForRecord =
               !identical(previousSession, session) &&
@@ -153,6 +171,7 @@ class WorkoutController extends ChangeNotifier {
     _restEndTime = null;
 
     session.elapsedDuration = elapsedDuration;
+    _publishTime();
 
     notifyListeners();
   }
@@ -237,14 +256,7 @@ class WorkoutController extends ChangeNotifier {
       sets.removeRange(count, sets.length);
     } else {
       while (sets.length < count) {
-        sets.add(
-          WorkoutSet(
-            weight: exercise.recommendedWeight,
-            repetitions: exercise.recommendedRepetitions,
-            durationSeconds: exercise.recommendedDurationSeconds,
-            distanceKm: exercise.recommendedDistanceKm,
-          ),
-        );
+        sets.add(WorkoutSessionFactory.recommendedSet(exercise));
       }
     }
 
@@ -358,6 +370,7 @@ class WorkoutController extends ChangeNotifier {
       set.isCompleted = false;
       _refreshPersonalRecords();
       skipRest();
+      notifyListeners();
 
       return true;
     }
@@ -372,9 +385,8 @@ class WorkoutController extends ChangeNotifier {
 
     if (exercise.restSeconds >= 0) {
       startRest(exercise.restSeconds);
-    } else {
-      notifyListeners();
     }
+    notifyListeners();
 
     return true;
   }
@@ -392,7 +404,7 @@ class WorkoutController extends ChangeNotifier {
         ? DateTime.now().add(Duration(seconds: seconds))
         : null;
 
-    notifyListeners();
+    _publishTime();
   }
 
   // Dinlenme süresi ekle veya azalt
@@ -418,7 +430,7 @@ class WorkoutController extends ChangeNotifier {
       _restEndTime = null;
     }
 
-    notifyListeners();
+    _publishTime();
   }
 
   // Dinlenmeyi atla
@@ -427,7 +439,7 @@ class WorkoutController extends ChangeNotifier {
     _remainingRestSeconds = 0;
     _restEndTime = null;
 
-    notifyListeners();
+    _publishTime();
   }
 
   // Varsayılan dinlenme süresini güncelle
@@ -515,7 +527,7 @@ class WorkoutController extends ChangeNotifier {
   }
 
   double? _getHistoricalMaximumWeight(WorkoutExercise exercise) {
-    return _getExerciseHistory(exercise.exercise.name).maximumWeight;
+    return _getExerciseHistory(exercise.exercise.id).maximumWeight;
   }
 
   void _checkPersonalRecord(WorkoutExercise exercise, WorkoutSet completedSet) {
@@ -524,7 +536,7 @@ class WorkoutController extends ChangeNotifier {
       return;
     }
 
-    final name = exercise.exercise.name;
+    final id = exercise.exercise.id;
     final historicalMaximum = _getHistoricalMaximumWeight(exercise);
 
     // İlk kayıt yalnızca sonraki antrenmanlar için referans oluşturur.
@@ -532,7 +544,7 @@ class WorkoutController extends ChangeNotifier {
       return;
     }
 
-    final celebratedMaximum = _celebratedRecords[name];
+    final celebratedMaximum = _celebratedRecords[id];
     final previousMaximum =
         celebratedMaximum != null && celebratedMaximum > historicalMaximum
         ? celebratedMaximum
@@ -543,20 +555,22 @@ class WorkoutController extends ChangeNotifier {
     }
 
     final record = WorkoutPersonalRecord(
-      exerciseName: name,
+      exerciseName: exercise.exercise.name,
+      exerciseId: id,
       previousWeight: previousMaximum,
       currentWeight: completedSet.weight,
       repetitions: completedSet.repetitions,
       recordDate: DateTime.now(),
     );
 
-    _celebratedRecords[name] = completedSet.weight;
+    _celebratedRecords[id] = completedSet.weight;
     _pendingPersonalRecord = record;
   }
 
   void _refreshPersonalRecords() {
     final previousRecords = {
-      for (final record in _personalRecords) record.exerciseName: record,
+      for (final record in _personalRecords)
+        (record.exerciseId ?? record.exerciseName): record,
     };
     final records = <String, WorkoutPersonalRecord>{};
 
@@ -571,14 +585,14 @@ class WorkoutController extends ChangeNotifier {
         continue;
       }
 
-      final name = exercise.exercise.name;
+      final id = exercise.exercise.id;
 
       for (final set in exercise.sets) {
         if (!_isWeightRecordSet(set) || set.weight <= previousWeight) {
           continue;
         }
 
-        final existing = records[name];
+        final existing = records[id];
         if (existing != null &&
             (existing.currentWeight > set.weight ||
                 (existing.currentWeight == set.weight &&
@@ -586,18 +600,19 @@ class WorkoutController extends ChangeNotifier {
           continue;
         }
 
-        final oldRecord = previousRecords[name];
+        final oldRecord = previousRecords[id];
         final pending = _pendingPersonalRecord;
         final date = oldRecord != null && oldRecord.currentWeight == set.weight
             ? oldRecord.recordDate
             : pending != null &&
-                  pending.exerciseName == name &&
+                  pending.exerciseId == id &&
                   pending.currentWeight == set.weight
             ? pending.recordDate
             : DateTime.now();
 
-        records[name] = WorkoutPersonalRecord(
-          exerciseName: name,
+        records[id] = WorkoutPersonalRecord(
+          exerciseName: exercise.exercise.name,
+          exerciseId: id,
           previousWeight: previousWeight,
           currentWeight: set.weight,
           repetitions: set.repetitions,
@@ -612,7 +627,7 @@ class WorkoutController extends ChangeNotifier {
 
     final pending = _pendingPersonalRecord;
     if (pending != null) {
-      final validRecord = records[pending.exerciseName];
+      final validRecord = records[pending.exerciseId ?? pending.exerciseName];
       if (validRecord == null ||
           validRecord.currentWeight < pending.currentWeight) {
         _pendingPersonalRecord = null;
@@ -654,8 +669,7 @@ class WorkoutController extends ChangeNotifier {
       session.elapsedDuration = elapsedDuration;
 
       _updateRestTimer();
-
-      notifyListeners();
+      _publishTime();
     });
   }
 
@@ -683,6 +697,7 @@ class WorkoutController extends ChangeNotifier {
 
     _remainingRestSeconds = 0;
     _restEndTime = null;
+    _publishTime();
   }
 
   @override
@@ -697,6 +712,7 @@ class WorkoutController extends ChangeNotifier {
     _personalRecords.clear();
     _celebratedRecords.clear();
 
+    _time.dispose();
     super.dispose();
   }
 }

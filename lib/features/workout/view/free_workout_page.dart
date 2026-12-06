@@ -1,11 +1,10 @@
+import 'package:gymtactx/features/workout/model/workout_session_factory.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/search/search_normalization.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../../program/model/exercise.dart';
 import '../data/workout_exercise_library.dart';
-import '../model/workout_exercise.dart';
-import '../model/workout_session.dart';
-import '../model/workout_set.dart';
 
 class FreeWorkoutPage extends StatefulWidget {
   const FreeWorkoutPage({super.key});
@@ -272,12 +271,15 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
   }
 
   List<Exercise> _getFilteredExercises(String searchText) {
-    final query = searchText.trim().toLowerCase();
+    final query = normalizeSearch(searchText);
     final filters = (query, _selectedCategory, _selectedMuscleGroup);
     if (_appliedFilters == filters) return _cachedExercises;
 
     _cachedExercises = _library.exercises.where((exercise) {
-      final matchesSearch = exercise.name.toLowerCase().contains(query);
+      final matchesSearch = normalizeSearch(
+        exercise.name,
+        trim: false,
+      ).contains(query);
 
       final matchesCategory =
           _selectedCategory == null || exercise.category == _selectedCategory;
@@ -390,45 +392,12 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
 
     FocusScope.of(context).unfocus();
 
-    final session = WorkoutSession(
-      title: _nameController.text.trim(),
-      type: WorkoutSessionType.free,
-      exercises: _selectedExercises.map(_createWorkoutExercise).toList(),
+    final session = WorkoutSessionFactory.free(
+      _nameController.text.trim(),
+      _selectedExercises,
     );
 
     Navigator.of(context).pop(session);
-  }
-
-  WorkoutExercise _createWorkoutExercise(Exercise exercise) {
-    final setCount = exercise.setCount ?? 1;
-    final repetitions = exercise.repetitionCount ?? 0;
-    final durationSeconds = _getDurationSeconds(exercise);
-
-    return WorkoutExercise(
-      exercise: exercise,
-      recommendedSetCount: setCount,
-      recommendedRepetitions: repetitions,
-      recommendedWeight: 0,
-      recommendedDurationSeconds: durationSeconds,
-      sets: List.generate(
-        setCount,
-        (index) => WorkoutSet(
-          weight: 0,
-          repetitions: repetitions,
-          durationSeconds: durationSeconds,
-        ),
-      ),
-    );
-  }
-
-  int _getDurationSeconds(Exercise exercise) {
-    final duration = exercise.duration ?? 0;
-
-    if (exercise.durationUnit == ExerciseDurationUnit.minute) {
-      return duration * 60;
-    }
-
-    return duration;
   }
 
   BoxDecoration _buildCardDecoration() {

@@ -1,10 +1,12 @@
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/auth/widget/auth_action_button.dart';
+import 'package:gymtactx/features/auth/widget/auth_text_field.dart';
+import 'package:gymtactx/product/validation/form_validators.dart';
 import 'package:gymtactx/features/auth/view/reset_password_page.dart';
-import 'package:gymtactx/features/notifications/controller/notification_controller.dart';
 
 import '../../../product/animation/app_page_transition.dart';
 import '../../../product/animation/fade_slide_animation.dart';
-import '../../../product/animation/scale_tap_animation.dart';
 import '../../../product/language/app_strings.dart';
 import '../../../product/widgets/app_password_field.dart';
 import '../../main/view/main_page.dart';
@@ -133,17 +135,15 @@ class _LoginPageState extends State<LoginPage> {
   // Kullanıcı adı
 
   Widget _buildUsernameField() {
-    return TextFormField(
+    return AuthTextField(
       controller: _usernameController,
       focusNode: _usernameFocusNode,
       textInputAction: TextInputAction.next,
       autofillHints: const [AutofillHints.username],
-      onFieldSubmitted: _focusPasswordField,
+      onSubmitted: _focusPasswordField,
       validator: _validateUsername,
-      decoration: InputDecoration(
-        hintText: _strings.username,
-        prefixIcon: const Icon(Icons.person_outline),
-      ),
+      hintText: _strings.username,
+      icon: Icons.person_outline,
     );
   }
 
@@ -164,43 +164,28 @@ class _LoginPageState extends State<LoginPage> {
   // Giriş butonu
 
   Widget _buildLoginButton() {
-    return ScaleTapAnimation(
-      isEnabled: !_isNavigating,
-      child: SizedBox(
-        height: _buttonHeight,
-        child: ElevatedButton(
-          onPressed: _isNavigating ? null : _handleLogin,
-          child: Text(_strings.login),
-        ),
-      ),
+    return AuthActionButton(
+      title: _strings.login,
+      onPressed: _isNavigating ? null : _handleLogin,
+      height: _buttonHeight,
     );
   }
 
   // Kayıt butonu
 
   Widget _buildRegisterButton() {
-    return Center(
-      child: ScaleTapAnimation(
-        isEnabled: !_isNavigating,
-        child: TextButton(
-          onPressed: _isNavigating ? null : _handleRegister,
-          child: Text(_strings.register),
-        ),
-      ),
+    return AuthActionButton.text(
+      title: _strings.register,
+      onPressed: _isNavigating ? null : _handleRegister,
     );
   }
 
   // Şifremi unuttum butonu
 
   Widget _buildForgotPasswordButton() {
-    return Center(
-      child: ScaleTapAnimation(
-        isEnabled: !_isNavigating,
-        child: TextButton(
-          onPressed: _isNavigating ? null : _handleForgotPassword,
-          child: Text(_strings.forgotPassword),
-        ),
-      ),
+    return AuthActionButton.text(
+      title: _strings.forgotPassword,
+      onPressed: _isNavigating ? null : _handleForgotPassword,
     );
   }
 
@@ -216,21 +201,11 @@ class _LoginPageState extends State<LoginPage> {
 
   // Form doğrulama
 
-  String? _validateUsername(String? value) {
-    if ((value ?? '').trim().isEmpty) {
-      return _strings.usernameRequired;
-    }
+  String? _validateUsername(String? value) =>
+      validateRequired(value, _strings.usernameRequired);
 
-    return null;
-  }
-
-  String? _validatePassword(String? value) {
-    if ((value ?? '').trim().isEmpty) {
-      return _strings.passwordRequired;
-    }
-
-    return null;
-  }
+  String? _validatePassword(String? value) =>
+      validateRequired(value, _strings.passwordRequired);
 
   // Giriş işlemi
 
@@ -261,7 +236,7 @@ class _LoginPageState extends State<LoginPage> {
   // Ana sayfaya geçiş
 
   void _openMainPage() {
-    NotificationController.instance.initializeDemoNotifications();
+    AppSession.shared.startDemo(_usernameController.text.trim());
 
     Navigator.of(context).pushReplacement(
       AppPageTransition<void>(
@@ -325,9 +300,5 @@ class _LoginPageState extends State<LoginPage> {
 
   // Doğrulama modu
 
-  AutovalidateMode get _validationMode {
-    return _isFormSubmitted
-        ? AutovalidateMode.onUserInteraction
-        : AutovalidateMode.disabled;
-  }
+  AutovalidateMode get _validationMode => validateAfterSubmit(_isFormSubmitted);
 }

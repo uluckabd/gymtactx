@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/theme/app_card_decoration.dart';
 
 import '../../../product/animation/app_animation_curve.dart';
 import '../../../product/animation/app_animation_duration.dart';
@@ -107,15 +108,8 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
     );
   }
 
-  BoxDecoration _buildDecoration() {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return BoxDecoration(
-      color: colorScheme.surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: colorScheme.outline),
-    );
-  }
+  BoxDecoration _buildDecoration() =>
+      AppCardDecoration.outlined(Theme.of(context).colorScheme);
 
   Widget _buildTitle() {
     return Text(

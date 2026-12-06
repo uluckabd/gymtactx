@@ -1,9 +1,8 @@
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/profile/widget/profile_avatar_image.dart';
+import 'package:gymtactx/features/profile/formatting/username_label.dart';
 import 'package:gymtactx/features/auth/view/login_page.dart';
-import 'package:gymtactx/features/explore/controller/explore_favorites_controller.dart';
-import 'package:gymtactx/features/explore/service/explore_search_service.dart';
-import 'package:gymtactx/features/home/controller/gym_feedback_controller.dart';
-import 'package:gymtactx/features/notifications/controller/notification_controller.dart';
 import 'package:gymtactx/product/animation/app_page_transition.dart';
 
 import '../../../product/animation/app_animation_curve.dart';
@@ -336,11 +335,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
       FocusScope.of(context).unfocus();
 
-      NotificationController.instance.clearNotifications();
-      ExploreFavoritesController.instance.clearFavorites();
-      GymFeedbackController.instance.clearFeedbackEntries();
-
-      const ExploreSearchService().invalidateIndex();
+      AppSession.shared.end();
 
       Navigator.of(context).pushAndRemoveUntil<void>(
         AppPageTransition<void>(
@@ -491,38 +486,10 @@ class _SettingsProfileCard extends StatelessWidget {
   }
 
   Widget _buildAvatarImage(BuildContext context) {
-    final String? url = profile.profileImageUrl?.trim();
-
-    if (url == null || url.isEmpty) {
-      return _buildAvatarPlaceholder(context);
-    }
-
-    return Image.network(
-      url,
-      fit: BoxFit.cover,
-      cacheWidth: (_avatarSize * MediaQuery.devicePixelRatioOf(context)).ceil(),
-      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-        if (wasSynchronouslyLoaded || MediaQuery.disableAnimationsOf(context)) {
-          return child;
-        }
-        return AnimatedOpacity(
-          opacity: frame == null ? 0 : 1,
-          duration: AppAnimationDuration.cardEntrance,
-          curve: AppAnimationCurve.entrance,
-          child: child,
-        );
-      },
-      errorBuilder: (context, error, stackTrace) {
-        return _buildAvatarPlaceholder(context);
-      },
-    );
-  }
-
-  Widget _buildAvatarPlaceholder(BuildContext context) {
-    return Icon(
-      Icons.person_outline,
-      size: 28,
-      color: Theme.of(context).colorScheme.primary,
+    return ProfileAvatarImage(
+      imageUrl: profile.profileImageUrl,
+      size: _avatarSize,
+      placeholderIconSize: 28,
     );
   }
 
@@ -533,7 +500,7 @@ class _SettingsProfileCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          _formattedUsername,
+          formatUsername(profile.username),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: textTheme.titleMedium?.copyWith(
@@ -552,13 +519,4 @@ class _SettingsProfileCard extends StatelessWidget {
     );
   }
 
-  String get _formattedUsername {
-    final String username = profile.username.trim();
-
-    if (username.startsWith('@')) {
-      return username;
-    }
-
-    return '@$username';
-  }
 }

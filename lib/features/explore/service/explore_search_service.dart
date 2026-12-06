@@ -1,3 +1,5 @@
+import 'package:gymtactx/features/exercise_catalog/data/exercise_catalog.dart';
+import 'package:gymtactx/product/search/search_normalization.dart';
 import '../../program/model/exercise.dart';
 import '../data/explore_mock_data.dart';
 import '../model/exercise_detail.dart';
@@ -6,16 +8,17 @@ import '../model/fitness_article.dart';
 import '../model/workout_template.dart';
 
 class ExploreSearchService {
-  const ExploreSearchService();
+  const ExploreSearchService({this.catalog});
+
+  final ExerciseCatalog? catalog;
 
   static const ExploreMockData _mockData = ExploreMockData();
 
-  static final RegExp _whitespacePattern = RegExp(r'\s+');
-
   static List<_SearchIndexItem>? _searchIndex;
+  static List<ExerciseDetail>? _indexedExercises;
 
   List<ExploreSearchResult> search(String query) {
-    final normalizedQuery = _normalize(query);
+    final normalizedQuery = normalizeIndexedSearch(query);
 
     if (normalizedQuery.isEmpty) {
       return [];
@@ -23,7 +26,12 @@ class ExploreSearchService {
 
     final words = normalizedQuery.split(' ').toSet();
 
-    final index = _searchIndex ??= _buildSearchIndex();
+    final exercises = (catalog ?? ExerciseCatalog.shared).details;
+    if (!identical(_indexedExercises, exercises)) {
+      _searchIndex = null;
+      _indexedExercises = exercises;
+    }
+    final index = _searchIndex ??= _buildSearchIndex(exercises);
 
     return [
       for (final item in index)
@@ -31,9 +39,9 @@ class ExploreSearchService {
     ];
   }
 
-  static List<_SearchIndexItem> _buildSearchIndex() {
+  static List<_SearchIndexItem> _buildSearchIndex(List<ExerciseDetail> exercises) {
     return [
-      ..._buildExerciseIndex(),
+      ..._buildExerciseIndex(exercises),
       ..._buildProgramIndex(),
       ..._buildArticleIndex(),
     ];
@@ -41,8 +49,8 @@ class ExploreSearchService {
 
   // Hareket indeksi
 
-  static Iterable<_SearchIndexItem> _buildExerciseIndex() {
-    return _mockData.getExerciseDetails().map((detail) {
+  static Iterable<_SearchIndexItem> _buildExerciseIndex(List<ExerciseDetail> exercises) {
+    return exercises.map((detail) {
       final searchableText = [
         detail.exercise.name,
         detail.exercise.muscleGroup?.title ?? '',
@@ -53,7 +61,7 @@ class ExploreSearchService {
       ].join(' ');
 
       return _SearchIndexItem(
-        normalizedText: _normalize(searchableText),
+        normalizedText: normalizeIndexedSearch(searchableText),
         result: ExploreSearchResult.exercise(detail),
       );
     });
@@ -71,7 +79,7 @@ class ExploreSearchService {
       ].join(' ');
 
       return _SearchIndexItem(
-        normalizedText: _normalize(searchableText),
+        normalizedText: normalizeIndexedSearch(searchableText),
         result: ExploreSearchResult.program(program),
       );
     });
@@ -89,7 +97,7 @@ class ExploreSearchService {
       ].join(' ');
 
       return _SearchIndexItem(
-        normalizedText: _normalize(searchableText),
+        normalizedText: normalizeIndexedSearch(searchableText),
         result: ExploreSearchResult.article(article),
       );
     });
@@ -102,21 +110,6 @@ class ExploreSearchService {
   }
 
   // Türkçe karakter desteği
-
-  static String _normalize(String value) {
-    return value
-        .replaceAll('İ', 'i')
-        .replaceAll('I', 'ı')
-        .toLowerCase()
-        .replaceAll('ı', 'i')
-        .replaceAll('ğ', 'g')
-        .replaceAll('ü', 'u')
-        .replaceAll('ş', 's')
-        .replaceAll('ö', 'o')
-        .replaceAll('ç', 'c')
-        .replaceAll(_whitespacePattern, ' ')
-        .trim();
-  }
 }
 
 class _SearchIndexItem {

@@ -1,6 +1,7 @@
 class WorkoutPersonalRecord {
   const WorkoutPersonalRecord({
     required this.exerciseName,
+    this.exerciseId,
     required this.previousWeight,
     required this.currentWeight,
     required this.repetitions,
@@ -8,6 +9,7 @@ class WorkoutPersonalRecord {
   });
 
   final String exerciseName;
+  final String? exerciseId;
   final double previousWeight;
   final double currentWeight;
   final int repetitions;

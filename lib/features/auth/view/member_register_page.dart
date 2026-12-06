@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/auth/widget/auth_action_button.dart';
+import 'package:gymtactx/features/auth/widget/auth_text_field.dart';
+import 'package:gymtactx/product/validation/form_validators.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
-import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 import '../../../product/language/app_strings.dart';
 import '../../../product/widgets/app_password_field.dart';
 
@@ -35,8 +37,6 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
   final double _sectionSpacing = 30;
   final double _buttonHeight = 52;
   bool _isFormSubmitted = false;
-
-  final RegExp _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
   @override
   Widget build(BuildContext context) {
@@ -82,13 +82,7 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
     );
   }
 
-  AutovalidateMode get _validationMode {
-    if (_isFormSubmitted) {
-      return AutovalidateMode.onUserInteraction;
-    } else {
-      return AutovalidateMode.disabled;
-    }
-  }
+  AutovalidateMode get _validationMode => validateAfterSubmit(_isFormSubmitted);
 
   Widget _buildPersonalInformation() {
     return Column(
@@ -187,7 +181,7 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
   }
 
   Widget _buildUsernameField() {
-    return _RegisterTextField(
+    return AuthTextField(
       controller: _usernameController,
       focusNode: _usernameFocusNode,
       hintText: _strings.username,
@@ -212,7 +206,7 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
   }
 
   Widget _buildFirstNameField() {
-    return _RegisterTextField(
+    return AuthTextField(
       controller: _firstNameController,
       focusNode: _firstNameFocusNode,
       hintText: _strings.firstName,
@@ -224,7 +218,7 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
   }
 
   Widget _buildLastNameField() {
-    return _RegisterTextField(
+    return AuthTextField(
       controller: _lastNameController,
       focusNode: _lastNameFocusNode,
       hintText: _strings.lastName,
@@ -237,7 +231,7 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
   }
 
   Widget _buildEmailField() {
-    return _RegisterTextField(
+    return AuthTextField(
       controller: _emailController,
       focusNode: _emailFocusNode,
       hintText: _strings.email,
@@ -267,14 +261,10 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
         ),
         child: FadeSlideAnimation(
           delay: const Duration(milliseconds: 540),
-          child: ScaleTapAnimation(
-            child: SizedBox(
-              height: _buttonHeight,
-              child: ElevatedButton(
-                onPressed: _handleSave,
-                child: Text(_strings.save),
-              ),
-            ),
+          child: AuthActionButton(
+            title: _strings.save,
+            onPressed: _handleSave,
+            height: _buttonHeight,
           ),
         ),
       ),
@@ -297,41 +287,25 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
     _emailFocusNode.requestFocus();
   }
 
-  String? _validateRequired(String? value, String errorMessage) {
-    if ((value ?? '').trim().isEmpty) {
-      return errorMessage;
-    }
+  String? _validateUsername(String? value) =>
+      validateRequired(value, _strings.usernameRequired);
 
-    return null;
-  }
-
-  String? _validateUsername(String? value) {
-    return _validateRequired(value, _strings.usernameRequired);
-  }
-
-  String? _validatePassword(String? value) {
-    return _validateRequired(value, _strings.passwordRequired);
-  }
+  String? _validatePassword(String? value) =>
+      validateRequired(value, _strings.passwordRequired);
 
   String? _validateFirstName(String? value) {
-    return _validateRequired(value, _strings.firstNameRequired);
+    return validateRequired(value, _strings.firstNameRequired);
   }
 
   String? _validateLastName(String? value) {
-    return _validateRequired(value, _strings.lastNameRequired);
+    return validateRequired(value, _strings.lastNameRequired);
   }
 
-  String? _validateEmail(String? value) {
-    final String email = (value ?? '').trim();
-
-    if (email.isEmpty) {
-      return _strings.emailRequired;
-    } else if (!_emailPattern.hasMatch(email)) {
-      return _strings.invalidEmail;
-    } else {
-      return null;
-    }
-  }
+  String? _validateEmail(String? value) => validateEmail(
+    value,
+    requiredMessage: _strings.emailRequired,
+    invalidMessage: _strings.invalidEmail,
+  );
 
   void _handleSave() {
     FocusScope.of(context).unfocus();
@@ -369,44 +343,6 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
 }
 
 // Kayıt ekranına özel metin alanı.
-
-class _RegisterTextField extends StatelessWidget {
-  const _RegisterTextField({
-    required this.controller,
-    required this.focusNode,
-    required this.hintText,
-    required this.icon,
-    required this.validator,
-    this.keyboardType = TextInputType.text,
-    this.autofillHints,
-    this.onSubmitted,
-    this.textInputAction = TextInputAction.next,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final String hintText;
-  final IconData icon;
-  final FormFieldValidator<String> validator;
-  final Iterable<String>? autofillHints;
-  final ValueChanged<String>? onSubmitted;
-  final TextInputAction textInputAction;
-  final TextInputType keyboardType;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextFormField(
-      keyboardType: keyboardType,
-      controller: controller,
-      focusNode: focusNode,
-      validator: validator,
-      autofillHints: autofillHints,
-      onFieldSubmitted: onSubmitted,
-      textInputAction: textInputAction,
-      decoration: InputDecoration(hintText: hintText, prefixIcon: Icon(icon)),
-    );
-  }
-}
 
 class _GymSelectionFields extends StatefulWidget {
   const _GymSelectionFields();

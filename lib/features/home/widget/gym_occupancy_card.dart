@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/theme/app_semantic_colors.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 
@@ -288,17 +289,17 @@ class GymOccupancyCard extends StatelessWidget {
   }
 
   Color _getOccupancyColor(BuildContext context, GymOccupancyLevel level) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
 
     switch (level) {
       case GymOccupancyLevel.low:
-        return isDark ? Colors.lightGreen : Colors.green.shade800;
+        return theme.lowOccupancyColor;
 
       case GymOccupancyLevel.medium:
-        return isDark ? Colors.amber : Colors.orange.shade900;
+        return theme.mediumOccupancyColor;
 
       case GymOccupancyLevel.high:
-        return Theme.of(context).colorScheme.error;
+        return theme.highOccupancyColor;
     }
   }
 }
@@ -317,10 +318,8 @@ class _GymStatusIndicator extends StatelessWidget {
     final theme = Theme.of(context);
 
     final Color statusColor = isOpen
-        ? theme.brightness == Brightness.dark
-              ? Colors.lightGreen
-              : Colors.green.shade800
-        : theme.colorScheme.error;
+        ? theme.successColor
+        : theme.errorColor;
 
     return Row(
       mainAxisSize: MainAxisSize.min,

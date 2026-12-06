@@ -1,6 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/explore/widget/explore_filter_dropdown.dart';
+import 'package:gymtactx/product/widgets/app_search_field.dart';
+import 'package:gymtactx/features/explore/core/search_debounce.dart';
 import 'package:gymtactx/features/explore/view/exercise_detail_page.dart';
 import '../../../product/animation/app_animation_curve.dart';
 import '../../../product/animation/app_animation_duration.dart';
@@ -33,8 +34,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   final double _sectionSpacing = 20;
 
   String _searchQuery = '';
-  static const _searchDebounceDuration = Duration(milliseconds: 300);
-  Timer? _searchDebounce;
+  final _searchDebounce = SearchDebounce();
   late List<ExerciseDetail> _filteredExercises;
   Map<Key, int> _exerciseIndices = {};
 
@@ -73,7 +73,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
 
   @override
   void dispose() {
-    _cancelSearchDebounce();
+    _searchDebounce.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -83,7 +83,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
     final List<ExerciseDetail> exercises = _filteredExercises;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_strings.exerciseLibrary), centerTitle: true),
+      appBar: AppBar(title: Text(_strings.exerciseLibrary)),
       body: SafeArea(
         child: CustomScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -157,32 +157,16 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   }
 
   Widget _buildSearchField() {
-    return TextField(
+    return AppSearchField(
       controller: _searchController,
-      textInputAction: TextInputAction.search,
+      hintText: _strings.searchExercise,
       onChanged: _onSearchChanged,
       onSubmitted: (_) {
         _applySearchImmediately();
         FocusScope.of(context).unfocus();
       },
-      decoration: InputDecoration(
-        hintText: _strings.searchExercise,
-        prefixIcon: const Icon(Icons.search_rounded),
-        suffixIcon: ValueListenableBuilder<TextEditingValue>(
-          valueListenable: _searchController,
-          builder: (context, value, child) {
-            return value.text.isNotEmpty
-                ? ScaleTapAnimation(
-                    pressedScale: 0.90,
-                    child: IconButton(
-                      onPressed: _clearSearch,
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  )
-                : const SizedBox.shrink();
-          },
-        ),
-      ),
+      onClear: _clearSearch,
+      animateClear: false,
     );
   }
 
@@ -272,7 +256,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   }
 
   Widget _buildMuscleGroupFilter() {
-    return _ExerciseFilterDropdown<MuscleGroup>(
+    return ExploreFilterDropdown<MuscleGroup>(
       label: _strings.muscleGroup,
       allLabel: _strings.filterAll,
       value: _selectedMuscleGroup,
@@ -280,7 +264,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       titleBuilder: (muscleGroup) => muscleGroup.title,
       onChanged: (value) {
         if (_selectedMuscleGroup == value) return;
-        _cancelSearchDebounce();
+        _searchDebounce.cancel();
         setState(() {
           _selectedMuscleGroup = value;
           _searchQuery = _searchController.text.trim();
@@ -302,7 +286,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   }
 
   Widget _buildEquipmentFilter() {
-    return _ExerciseFilterDropdown<ExerciseEquipment>(
+    return ExploreFilterDropdown<ExerciseEquipment>(
       label: _strings.equipment,
       allLabel: _strings.filterAll,
       value: _selectedEquipment,
@@ -310,7 +294,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       titleBuilder: (equipment) => equipment.title,
       onChanged: (value) {
         if (_selectedEquipment == value) return;
-        _cancelSearchDebounce();
+        _searchDebounce.cancel();
         setState(() {
           _selectedEquipment = value;
           _searchQuery = _searchController.text.trim();
@@ -321,7 +305,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   }
 
   Widget _buildDifficultyFilter() {
-    return _ExerciseFilterDropdown<ExerciseDifficulty>(
+    return ExploreFilterDropdown<ExerciseDifficulty>(
       label: _strings.difficultyLevel,
       allLabel: _strings.filterAll,
       value: _selectedDifficulty,
@@ -329,7 +313,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       titleBuilder: (difficulty) => difficulty.title,
       onChanged: (value) {
         if (_selectedDifficulty == value) return;
-        _cancelSearchDebounce();
+        _searchDebounce.cancel();
         setState(() {
           _selectedDifficulty = value;
           _searchQuery = _searchController.text.trim();
@@ -439,13 +423,8 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
     );
   }
 
-  void _cancelSearchDebounce() {
-    _searchDebounce?.cancel();
-    _searchDebounce = null;
-  }
-
   void _onSearchChanged(String value) {
-    _cancelSearchDebounce();
+    _searchDebounce.cancel();
 
     final query = value.trim();
 
@@ -456,8 +435,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       return;
     }
 
-    _searchDebounce = Timer(_searchDebounceDuration, () {
-      _searchDebounce = null;
+    _searchDebounce.schedule(() {
 
       if (!mounted) return;
 
@@ -466,7 +444,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   }
 
   void _applySearchImmediately() {
-    _cancelSearchDebounce();
+    _searchDebounce.cancel();
 
     if (!mounted) return;
 
@@ -492,7 +470,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   }
 
   void _clearAllFilters() {
-    _cancelSearchDebounce();
+    _searchDebounce.cancel();
     _searchController.clear();
     if (!_hasActiveFilters) return;
 
@@ -509,89 +487,6 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
     FocusScope.of(context).unfocus();
     Navigator.of(context).push<void>(
       AppPageTransition<void>(page: ExerciseDetailPage(detail: detail)),
-    );
-  }
-}
-
-class _ExerciseFilterDropdown<T extends Enum> extends StatelessWidget {
-  const _ExerciseFilterDropdown({
-    required this.label,
-    required this.allLabel,
-    required this.value,
-    required this.values,
-    required this.titleBuilder,
-    required this.onChanged,
-  });
-
-  final String label;
-  final String allLabel;
-
-  final T? value;
-  final List<T> values;
-
-  final String Function(T) titleBuilder;
-  final ValueChanged<T?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 6),
-        AnimatedContainer(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : AppAnimationDuration.normal,
-          curve: AppAnimationCurve.smooth,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: value == null
-                  ? theme.colorScheme.outline
-                  : theme.colorScheme.primary,
-            ),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<int>(
-              value: value?.index ?? -1,
-              isExpanded: true,
-              dropdownColor: theme.colorScheme.surface,
-              icon: const Icon(Icons.keyboard_arrow_down_rounded),
-              items: [
-                DropdownMenuItem<int>(value: -1, child: Text(allLabel)),
-                ...values.map(
-                  (item) => DropdownMenuItem<int>(
-                    value: item.index,
-                    child: Text(
-                      titleBuilder(item),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ],
-              onChanged: (index) {
-                if (index == null) return;
-
-                if (index == -1) {
-                  onChanged(null);
-                  return;
-                }
-
-                onChanged(values.firstWhere((item) => item.index == index));
-              },
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

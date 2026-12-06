@@ -1,0 +1,201 @@
+import 'package:gymtactx/features/exercise_catalog/model/exercise_ids.dart';
+import '../model/exercise.dart';
+import '../model/training_program.dart';
+
+const sampleTrainingProgram = TrainingProgram(
+  name: 'Kas Gelişim Programı',
+  trainerName: 'Ahmet Hoca',
+  durationWeeks: 8,
+  exercises: [
+    Exercise(
+      name: 'Bench Press',
+      id: ExerciseIds.benchPress,
+      category: ExerciseCategory.strength,
+      muscleGroup: MuscleGroup.chest,
+      setCount: 4,
+      repetitionCount: 12,
+    ),
+    Exercise(
+      name: 'Incline Dumbbell Press',
+      id: ExerciseIds.inclineDumbbellPress,
+      category: ExerciseCategory.strength,
+      muscleGroup: MuscleGroup.chest,
+      setCount: 3,
+      repetitionCount: 10,
+    ),
+    Exercise(
+      name: 'Cable Fly',
+      id: ExerciseIds.cableFly,
+      category: ExerciseCategory.strength,
+      muscleGroup: MuscleGroup.chest,
+      setCount: 3,
+      repetitionCount: 15,
+    ),
+    Exercise(
+      name: 'Lat Pulldown',
+      id: ExerciseIds.latPulldown,
+      category: ExerciseCategory.strength,
+      muscleGroup: MuscleGroup.back,
+      setCount: 4,
+      repetitionCount: 12,
+    ),
+    Exercise(
+      name: 'Seated Cable Row',
+      id: ExerciseIds.seatedCableRow,
+      category: ExerciseCategory.strength,
+      muscleGroup: MuscleGroup.back,
+      setCount: 3,
+      repetitionCount: 12,
+    ),
+    Exercise(
+      name: 'Shoulder Press',
+      id: ExerciseIds.shoulderPress,
+      category: ExerciseCategory.strength,
+      muscleGroup: MuscleGroup.shoulder,
+      setCount: 4,
+      repetitionCount: 10,
+    ),
+    Exercise(
+      name: 'Lateral Raise',
+      id: ExerciseIds.lateralRaise,
+      category: ExerciseCategory.strength,
+      muscleGroup: MuscleGroup.shoulder,
+      setCount: 3,
+      repetitionCount: 15,
+    ),
+    Exercise(
+      name: 'Barbell Curl',
+      id: ExerciseIds.barbellCurl,
+      category: ExerciseCategory.strength,
+      muscleGroup: MuscleGroup.biceps,
+      setCount: 3,
+      repetitionCount: 12,
+    ),
+    Exercise(
+      name: 'Triceps Pushdown',
+      id: ExerciseIds.tricepsPushdown,
+      category: ExerciseCategory.strength,
+      muscleGroup: MuscleGroup.triceps,
+      setCount: 3,
+      repetitionCount: 12,
+    ),
+    Exercise(
+      name: 'Wrist Curl',
+      id: ExerciseIds.wristCurl,
+      category: ExerciseCategory.strength,
+      muscleGroup: MuscleGroup.forearm,
+      setCount: 3,
+      repetitionCount: 15,
+    ),
+    Exercise(
+      name: 'Squat',
+      id: ExerciseIds.squat,
+      category: ExerciseCategory.strength,
+      muscleGroup: MuscleGroup.leg,
+      setCount: 4,
+      repetitionCount: 10,
+    ),
+    Exercise(
+      name: 'Leg Press',
+      id: ExerciseIds.legPress,
+      category: ExerciseCategory.strength,
+      muscleGroup: MuscleGroup.leg,
+      setCount: 3,
+      repetitionCount: 12,
+    ),
+
+    // Kardiyo hareketleri
+    Exercise(
+      name: 'Treadmill',
+      id: ExerciseIds.treadmill,
+      category: ExerciseCategory.cardio,
+      duration: 20,
+      durationUnit: ExerciseDurationUnit.minute,
+    ),
+    Exercise(
+      name: 'Cycling',
+      id: ExerciseIds.cycling,
+      category: ExerciseCategory.cardio,
+      duration: 15,
+      durationUnit: ExerciseDurationUnit.minute,
+    ),
+    Exercise(
+      name: 'Jump Rope',
+      id: ExerciseIds.jumpRope,
+      category: ExerciseCategory.cardio,
+      duration: 5,
+      durationUnit: ExerciseDurationUnit.minute,
+    ),
+
+    // Core hareketleri
+    Exercise(
+      name: 'Plank',
+      id: ExerciseIds.plank,
+      category: ExerciseCategory.core,
+      setCount: 3,
+      duration: 45,
+      durationUnit: ExerciseDurationUnit.second,
+    ),
+    Exercise(
+      name: 'Crunch',
+      id: ExerciseIds.crunch,
+      category: ExerciseCategory.core,
+      setCount: 3,
+      repetitionCount: 20,
+    ),
+    Exercise(
+      name: 'Leg Raise',
+      id: ExerciseIds.legRaise,
+      category: ExerciseCategory.core,
+      setCount: 3,
+      repetitionCount: 15,
+    ),
+
+    // Patlayıcı güç hareketleri
+    Exercise(
+      name: 'Box Jump',
+      id: ExerciseIds.boxJump,
+      category: ExerciseCategory.explosivePower,
+      setCount: 3,
+      repetitionCount: 8,
+    ),
+    Exercise(
+      name: 'Power Clean',
+      id: ExerciseIds.powerClean,
+      category: ExerciseCategory.explosivePower,
+      setCount: 4,
+      repetitionCount: 5,
+    ),
+    Exercise(
+      name: 'Medicine Ball Slam',
+      id: ExerciseIds.medicineBallSlam,
+      category: ExerciseCategory.explosivePower,
+      setCount: 3,
+      repetitionCount: 10,
+    ),
+
+    // Mobilite hareketleri
+    Exercise(
+      name: 'Shoulder Mobility',
+      id: ExerciseIds.shoulderMobility,
+      category: ExerciseCategory.mobility,
+      duration: 5,
+      durationUnit: ExerciseDurationUnit.minute,
+    ),
+    Exercise(
+      name: 'Hip Mobility',
+      id: ExerciseIds.hipMobility,
+      category: ExerciseCategory.mobility,
+      duration: 5,
+      durationUnit: ExerciseDurationUnit.minute,
+    ),
+    Exercise(
+      name: 'Hamstring Stretch',
+      id: ExerciseIds.hamstringStretch,
+      category: ExerciseCategory.mobility,
+      setCount: 3,
+      duration: 30,
+      durationUnit: ExerciseDurationUnit.second,
+    ),
+  ],
+);

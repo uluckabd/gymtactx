@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
 
 import '../../../product/animation/app_animation_curve.dart';
@@ -19,7 +20,7 @@ class _NotificationBellState extends State<NotificationBell>
     with SingleTickerProviderStateMixin {
   final AppStrings _strings = const AppStrings();
 
-  final NotificationController _controller = NotificationController.instance;
+  final NotificationController _controller = AppSession.shared.notifications;
 
   late final AnimationController _animationController;
   late final Animation<double> _shakeAnimation;

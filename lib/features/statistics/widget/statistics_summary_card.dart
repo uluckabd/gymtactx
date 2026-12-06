@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/theme/app_card_decoration.dart';
 
 import '../../../product/animation/app_animation_duration.dart';
 import '../../../product/animation/app_animation_curve.dart';
@@ -42,15 +43,8 @@ class StatisticsSummaryCard extends StatelessWidget {
     );
   }
 
-  BoxDecoration _buildDecoration(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return BoxDecoration(
-      color: colorScheme.surface,
-      borderRadius: BorderRadius.circular(_radius),
-      border: Border.all(color: colorScheme.outline),
-    );
-  }
+  BoxDecoration _buildDecoration(BuildContext context) =>
+      AppCardDecoration.outlined(Theme.of(context).colorScheme, radius: _radius);
 
   Widget _buildIcon(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;

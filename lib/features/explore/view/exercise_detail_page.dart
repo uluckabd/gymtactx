@@ -1,5 +1,7 @@
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/explore/controller/explore_favorites_controller.dart';
+import 'package:gymtactx/product/animation/image_frame_transition.dart';
+import 'package:gymtactx/features/explore/widget/explore_cover_decoration.dart';
 import 'package:gymtactx/features/explore/widget/explore_favorite_button.dart';
 
 import '../../../product/animation/app_animation_duration.dart';
@@ -94,11 +96,10 @@ class ExerciseDetailPage extends StatelessWidget {
   }
 
   AppBar _buildAppBar() {
-    final controller = ExploreFavoritesController.instance;
+    final controller = AppSession.shared.favorites;
 
     return AppBar(
       title: Text(_strings.exerciseDetail),
-      centerTitle: true,
       actions: [
         ExploreFavoriteButton(
           isFavorite: () => controller.isExerciseFavorite(detail.id),
@@ -124,18 +125,7 @@ class ExerciseDetailPage extends StatelessWidget {
         child: Image.asset(
           mediaPath,
           fit: BoxFit.contain,
-          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-            if (wasSynchronouslyLoaded ||
-                MediaQuery.disableAnimationsOf(context)) {
-              return child;
-            }
-            return AnimatedOpacity(
-              opacity: frame == null ? 0.0 : 1.0,
-              duration: AppAnimationDuration.cardEntrance,
-              curve: AppAnimationCurve.entrance,
-              child: child,
-            );
-          },
+          frameBuilder: fadeInImageFrame,
           errorBuilder: (context, error, stackTrace) {
             return _buildMediaPlaceholder(context);
           },
@@ -151,13 +141,11 @@ class ExerciseDetailPage extends StatelessWidget {
       width: double.infinity,
       height: 200,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: ExploreCoverDecoration.gradient(
+          theme.colorScheme,
+          tintOpacity: 0.15,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            theme.colorScheme.primary.withValues(alpha: 0.15),
-            theme.colorScheme.surface,
-          ],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.colorScheme.outline),

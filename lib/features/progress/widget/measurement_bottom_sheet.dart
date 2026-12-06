@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/formatting/decimal_input.dart';
+import 'package:gymtactx/product/validation/form_validators.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
@@ -272,13 +274,7 @@ class _MeasurementBottomSheetState extends State<MeasurementBottomSheet> {
 
   // Form doğrulama işlemleri
 
-  AutovalidateMode get _validationMode {
-    if (_isFormSubmitted) {
-      return AutovalidateMode.onUserInteraction;
-    } else {
-      return AutovalidateMode.disabled;
-    }
-  }
+  AutovalidateMode get _validationMode => validateAfterSubmit(_isFormSubmitted);
 
   String? _validateMeasurement(String? value) {
     final String input = (value ?? '').trim();
@@ -297,7 +293,7 @@ class _MeasurementBottomSheetState extends State<MeasurementBottomSheet> {
   }
 
   double? _parseMeasurement(String value) {
-    return double.tryParse(value.trim().replaceAll(',', '.'));
+    return tryParseDecimalInput(value.trim());
   }
 
   // Ölçüm türü işlemleri

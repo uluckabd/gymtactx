@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../constants/app_colors.dart';
+import 'app_semantic_colors.dart';
 import 'app_theme_palette.dart';
 import 'app_theme_type.dart';
 
@@ -41,7 +42,7 @@ class AppTheme {
       textTheme: _buildTextTheme(baseTheme, palette),
       appBarTheme: _buildAppBarTheme(palette),
       cardTheme: _buildCardTheme(palette),
-      inputDecorationTheme: _buildInputTheme(palette),
+      inputDecorationTheme: _buildInputTheme(palette, baseTheme.controlOutline),
       elevatedButtonTheme: _buildElevatedButtonTheme(palette),
       outlinedButtonTheme: _buildOutlinedButtonTheme(palette),
       textButtonTheme: _buildTextButtonTheme(palette),
@@ -75,6 +76,7 @@ class AppTheme {
       onSurfaceVariant: palette.secondaryText,
       outline: palette.border,
       error: palette.error,
+      onError: palette.isDark ? palette.onPrimary : null,
     );
   }
 
@@ -141,7 +143,10 @@ class AppTheme {
 
   // TextField teması
 
-  static InputDecorationTheme _buildInputTheme(AppThemePalette palette) {
+  static InputDecorationTheme _buildInputTheme(
+    AppThemePalette palette,
+    Color controlOutline,
+  ) {
     return InputDecorationTheme(
       filled: true,
       fillColor: palette.surface,
@@ -151,7 +156,7 @@ class AppTheme {
       suffixIconColor: palette.secondaryText,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: _buildInputBorder(palette.border),
-      enabledBorder: _buildInputBorder(palette.border),
+      enabledBorder: _buildInputBorder(controlOutline),
       focusedBorder: _buildInputBorder(palette.primary, width: 1.5),
       errorBorder: _buildInputBorder(palette.error),
       focusedErrorBorder: _buildInputBorder(palette.error, width: 1.5),

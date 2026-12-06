@@ -2,6 +2,8 @@ import 'package:gymtactx/features/statistics/widget/exercise_performance_chart.d
 
 import '../../../product/animation/app_animation_curve.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/theme/app_card_decoration.dart';
+import 'package:gymtactx/product/theme/app_semantic_colors.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
@@ -233,15 +235,8 @@ class _ExercisePerformanceViewState extends State<ExercisePerformanceView>
     );
   }
 
-  BoxDecoration _buildDecoration() {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return BoxDecoration(
-      color: colorScheme.surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: colorScheme.outline),
-    );
-  }
+  BoxDecoration _buildDecoration() =>
+      AppCardDecoration.outlined(Theme.of(context).colorScheme);
 
   Widget _buildExerciseInformation() {
     final theme = Theme.of(context);
@@ -308,8 +303,8 @@ class _ExercisePerformanceViewState extends State<ExercisePerformanceView>
             isPositive ? Icons.trending_up : Icons.trending_down,
             key: ValueKey(isPositive),
             color: isPositive
-                ? theme.colorScheme.primary
-                : theme.colorScheme.error,
+                ? theme.improvingPerformanceColor
+                : theme.decliningPerformanceColor,
             size: 28,
           ),
         ),

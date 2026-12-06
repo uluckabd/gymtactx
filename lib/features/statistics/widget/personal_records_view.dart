@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/theme/app_card_decoration.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
@@ -130,15 +131,8 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
     );
   }
 
-  BoxDecoration _buildDecoration() {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return BoxDecoration(
-      color: colorScheme.surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: colorScheme.outline),
-    );
-  }
+  BoxDecoration _buildDecoration() =>
+      AppCardDecoration.outlined(Theme.of(context).colorScheme);
 
   Widget _buildSummaryHeader() {
     final theme = Theme.of(context);
@@ -399,15 +393,8 @@ class _PersonalRecordCard extends StatelessWidget {
     );
   }
 
-  BoxDecoration _buildDecoration(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return BoxDecoration(
-      color: colorScheme.surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: colorScheme.outline),
-    );
-  }
+  BoxDecoration _buildDecoration(BuildContext context) =>
+      AppCardDecoration.outlined(Theme.of(context).colorScheme);
 
   // Hareket bilgileri
 

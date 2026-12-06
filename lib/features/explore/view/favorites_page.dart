@@ -1,4 +1,6 @@
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/explore/widget/explore_result_tile.dart';
 
 import '../../../product/animation/app_animation_curve.dart';
 import '../../../product/animation/app_animation_duration.dart';
@@ -28,7 +30,7 @@ class _FavoritesPageState extends State<FavoritesPage>
   final AppStrings _strings = const AppStrings();
 
   final ExploreFavoritesController _controller =
-      ExploreFavoritesController.instance;
+      AppSession.shared.favorites;
 
   late final TabController _tabController;
   late final ValueNotifier<_FavoriteCategory<ExerciseDetail>> _exercises;
@@ -116,7 +118,7 @@ class _FavoritesPageState extends State<FavoritesPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_strings.favorites), centerTitle: true),
+      appBar: AppBar(title: Text(_strings.favorites)),
       body: SafeArea(
         child: Column(
           children: [
@@ -577,34 +579,18 @@ class _FavoriteListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final borderRadius = BorderRadius.circular(14);
-
-    return Material(
-      color: Colors.transparent,
-      borderRadius: borderRadius,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Ink(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: borderRadius,
-            border: Border.all(color: theme.colorScheme.outline),
+    return ExploreResultTile(
+      onTap: onTap,
+      child: Row(
+        children: [
+          _buildIcon(context),
+          const SizedBox(width: 12),
+          Expanded(child: _buildInformation(context)),
+          ExploreFavoriteButton(
+            isFavorite: isFavorite,
+            onTap: onFavoriteTap,
           ),
-          child: Row(
-            children: [
-              _buildIcon(context),
-              const SizedBox(width: 12),
-              Expanded(child: _buildInformation(context)),
-              ExploreFavoriteButton(
-                isFavorite: isFavorite,
-                onTap: onFavoriteTap,
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }

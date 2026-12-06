@@ -75,9 +75,7 @@ class FitnessGuideCard extends StatelessWidget {
         Expanded(
           child: Text(
             _strings.fitnessGuide,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: theme.textTheme.titleLarge,
           ),
         ),
         ScaleTapAnimation(

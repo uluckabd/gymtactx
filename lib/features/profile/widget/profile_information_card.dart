@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/profile/widget/profile_avatar_image.dart';
+import 'package:gymtactx/features/profile/formatting/username_label.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
@@ -92,7 +94,7 @@ class ProfileInformationCard extends StatelessWidget {
         FadeSlideAnimation(
           delay: AppAnimationDuration.staggerInterval,
           child: Text(
-            _formattedUsername,
+            formatUsername(profile.username),
             textAlign: TextAlign.center,
             style: textTheme.headlineSmall,
           ),
@@ -142,16 +144,6 @@ class ProfileInformationCard extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  String get _formattedUsername {
-    final String username = profile.username.trim();
-
-    if (username.startsWith('@')) {
-      return username;
-    }
-
-    return '@$username';
   }
 
   // Kazanılan rozetler
@@ -288,41 +280,13 @@ class _ProfileAvatar extends StatelessWidget {
   }
 
   Widget _buildImage(BuildContext context) {
-    final String? url = imageUrl?.trim();
-
-    if (url == null || url.isEmpty) {
-      return _buildPlaceholder(context);
-    }
-
-    return Image.network(
-      url,
-      fit: BoxFit.cover,
-      cacheWidth: (_size * MediaQuery.devicePixelRatioOf(context)).ceil(),
-      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-        if (wasSynchronouslyLoaded || MediaQuery.disableAnimationsOf(context)) {
-          return child;
-        }
-
-        return AnimatedOpacity(
-          opacity: frame == null ? 0 : 1,
-          duration: AppAnimationDuration.cardEntrance,
-          curve: AppAnimationCurve.entrance,
-          child: child,
-        );
-      },
-      errorBuilder: (context, error, stackTrace) {
-        return _buildPlaceholder(context);
-      },
+    return ProfileAvatarImage(
+      imageUrl: imageUrl,
+      size: _size,
+      placeholderIconSize: 42,
     );
   }
 
-  Widget _buildPlaceholder(BuildContext context) {
-    return Icon(
-      Icons.person_outline,
-      size: 42,
-      color: Theme.of(context).colorScheme.primary,
-    );
-  }
 }
 
 // Profil istatistiği

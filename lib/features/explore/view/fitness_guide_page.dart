@@ -1,6 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/widgets/app_filter_chip.dart';
+import 'package:gymtactx/product/widgets/app_search_field.dart';
+import 'package:gymtactx/features/explore/core/search_debounce.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/app_page_transition.dart';
@@ -26,8 +27,7 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
 
   final TextEditingController _searchController = TextEditingController();
 
-  static const _searchDelay = Duration(milliseconds: 300);
-  Timer? _searchTimer;
+  final _searchDebounce = SearchDebounce();
   String _searchQuery = '';
   late List<FitnessArticle> _filteredArticles;
   late Map<Key, int> _articleIndices;
@@ -55,7 +55,7 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
 
   @override
   void dispose() {
-    _cancelSearchTimer();
+    _searchDebounce.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -65,7 +65,7 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
     final List<FitnessArticle> articles = _filteredArticles;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_strings.fitnessGuide), centerTitle: true),
+      appBar: AppBar(title: Text(_strings.fitnessGuide)),
       body: SafeArea(
         child: CustomScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -135,38 +135,15 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
   }
 
   Widget _buildSearchField() {
-    return TextField(
+    return AppSearchField(
       controller: _searchController,
-      textInputAction: TextInputAction.search,
+      hintText: _strings.articleSearchHint,
       onChanged: _onSearchChanged,
       onSubmitted: (value) {
         _applySearch(value);
         FocusScope.of(context).unfocus();
       },
-      decoration: InputDecoration(
-        hintText: _strings.articleSearchHint,
-        prefixIcon: const Icon(Icons.search_rounded),
-        suffixIcon: ValueListenableBuilder<TextEditingValue>(
-          valueListenable: _searchController,
-          builder: (context, value, child) {
-            return AnimatedSwitcher(
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : AppAnimationDuration.fast,
-              child: value.text.isNotEmpty
-                  ? ScaleTapAnimation(
-                      key: const ValueKey('clear_search'),
-                      pressedScale: 0.90,
-                      child: IconButton(
-                        onPressed: _clearSearch,
-                        icon: const Icon(Icons.close_rounded),
-                      ),
-                    )
-                  : const SizedBox.shrink(key: ValueKey('empty_search')),
-            );
-          },
-        ),
-      ),
+      onClear: _clearSearch,
     );
   }
 
@@ -192,46 +169,27 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
 
     final bool isSelected = _selectedCategory == category;
 
-    return ScaleTapAnimation(
-      pressedScale: 0.94,
-      child: ChoiceChip(
-        label: Text(title),
-        selected: isSelected,
-        showCheckmark: false,
-        selectedColor: theme.colorScheme.primary,
-        backgroundColor: theme.colorScheme.surface,
-        chipAnimationStyle: ChipAnimationStyle(
-          selectAnimation: AnimationStyle(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : AppAnimationDuration.navigation,
-            curve: AppAnimationCurve.smooth,
-          ),
-        ),
-        labelStyle: theme.textTheme.labelMedium?.copyWith(
-          color: isSelected
-              ? theme.colorScheme.onPrimary
-              : theme.colorScheme.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
-        ),
-        side: BorderSide(
-          color: isSelected
-              ? theme.colorScheme.primary
-              : theme.colorScheme.outline,
-        ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        onSelected: (_) {
-          if (_selectedCategory == category) return;
-
-          _cancelSearchTimer();
-
-          setState(() {
-            _selectedCategory = category;
-            _searchQuery = _searchController.text.trim();
-            _refreshArticles();
-          });
-        },
+    return AppFilterChip(
+      label: Text(title),
+      selected: isSelected,
+      unselectedOutline: theme.colorScheme.outline,
+      labelStyle: theme.textTheme.labelMedium?.copyWith(
+        color: isSelected
+            ? theme.colorScheme.onPrimary
+            : theme.colorScheme.onSurfaceVariant,
+        fontWeight: FontWeight.w600,
       ),
+      onSelected: () {
+        if (_selectedCategory == category) return;
+
+        _searchDebounce.cancel();
+
+        setState(() {
+          _selectedCategory = category;
+          _searchQuery = _searchController.text.trim();
+          _refreshArticles();
+        });
+      },
     );
   }
 
@@ -343,13 +301,8 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
     );
   }
 
-  void _cancelSearchTimer() {
-    _searchTimer?.cancel();
-    _searchTimer = null;
-  }
-
   void _onSearchChanged(String value) {
-    _cancelSearchTimer();
+    _searchDebounce.cancel();
 
     final query = value.trim();
 
@@ -360,9 +313,7 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
       return;
     }
 
-    _searchTimer = Timer(_searchDelay, () {
-      _searchTimer = null;
-
+    _searchDebounce.schedule(() {
       if (!mounted) return;
 
       _applySearch(query);
@@ -370,7 +321,7 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
   }
 
   void _applySearch(String value) {
-    _cancelSearchTimer();
+    _searchDebounce.cancel();
 
     final query = value.trim();
 
@@ -388,7 +339,7 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
   }
 
   void _clearFilters() {
-    _cancelSearchTimer();
+    _searchDebounce.cancel();
     _searchController.clear();
 
     if (_searchQuery.isEmpty && _selectedCategory == null) return;

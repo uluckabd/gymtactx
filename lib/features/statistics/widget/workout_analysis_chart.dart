@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/theme/app_card_decoration.dart';
+import 'package:gymtactx/product/theme/app_semantic_colors.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
@@ -95,15 +97,8 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
     );
   }
 
-  BoxDecoration _buildDecoration() {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return BoxDecoration(
-      color: colorScheme.surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: colorScheme.outline),
-    );
-  }
+  BoxDecoration _buildDecoration() =>
+      AppCardDecoration.outlined(Theme.of(context).colorScheme);
 
   Widget _buildTitle() {
     return Text(
@@ -258,8 +253,8 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
           final bool isPositive = value >= 0;
 
           final Color color = isPositive
-              ? theme.colorScheme.primary
-              : theme.colorScheme.error;
+              ? theme.improvingPerformanceColor
+              : theme.decliningPerformanceColor;
 
           return Row(
             children: [

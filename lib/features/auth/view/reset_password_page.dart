@@ -1,11 +1,13 @@
-import 'dart:async';
-
+import 'package:gymtactx/features/auth/controller/password_reset_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/auth/widget/auth_action_button.dart';
+import 'package:gymtactx/features/auth/widget/auth_text_field.dart';
+import 'package:gymtactx/product/validation/form_validators.dart';
+import 'package:gymtactx/product/theme/app_semantic_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
-import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../../../product/widgets/app_password_field.dart';
@@ -37,10 +39,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   final _passwordFocusNode = FocusNode();
   final _confirmPasswordFocusNode = FocusNode();
 
-  final _secondsRemaining = ValueNotifier<int>(0);
+  final _resetController = PasswordResetController();
   final _codeError = ValueNotifier<String?>(null);
-
-  final RegExp _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
   final double _horizontalPadding = 24;
   final double _inputSpacing = 16;
@@ -48,18 +48,13 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   final double _buttonHeight = 52;
 
   final Duration _animationDuration = AppAnimationDuration.pageTransition;
-  final int _codeLength = 6;
-  final int _resendDuration = 60;
-  final String _demoCode = '123456';
+  static const _codeLength = PasswordResetController.codeLength;
 
   _ResetStep _currentStep = _ResetStep.email;
 
   bool _isEmailSubmitted = false;
   bool _isPasswordSubmitted = false;
   bool _isChangingStep = false;
-
-  Timer? _resendTimer;
-  DateTime? _resendDeadline;
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +110,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
       description: _strings.resetEmailDescription,
       child: Form(
         key: _emailFormKey,
-        autovalidateMode: _getValidationMode(_isEmailSubmitted),
+        autovalidateMode: validateAfterSubmit(_isEmailSubmitted),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -130,18 +125,16 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   }
 
   Widget _buildEmailField() {
-    return TextFormField(
+    return AuthTextField(
       controller: _emailController,
       focusNode: _emailFocusNode,
       keyboardType: TextInputType.emailAddress,
       textInputAction: TextInputAction.done,
       autofillHints: const [AutofillHints.email],
       validator: _validateEmail,
-      onFieldSubmitted: _submitEmail,
-      decoration: InputDecoration(
-        hintText: _strings.email,
-        prefixIcon: const Icon(Icons.email_outlined),
-      ),
+      onSubmitted: _submitEmail,
+      hintText: _strings.email,
+      icon: Icons.email_outlined,
     );
   }
 
@@ -175,7 +168,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
   Widget _buildResendButton() {
     return ValueListenableBuilder<int>(
-      valueListenable: _secondsRemaining,
+      valueListenable: _resetController.secondsRemaining,
       builder: _buildResendContent,
     );
   }
@@ -203,7 +196,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
         onDisposeAction: AutofillContextAction.cancel,
         child: Form(
           key: _passwordFormKey,
-          autovalidateMode: _getValidationMode(_isPasswordSubmitted),
+          autovalidateMode: validateAfterSubmit(_isPasswordSubmitted),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -247,57 +240,36 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   // Sayfaya özel ortak butonlar
 
   Widget _buildActionButton(String title, VoidCallback onPressed) {
-    return ScaleTapAnimation(
-      child: SizedBox(
-        height: _buttonHeight,
-        width: double.infinity,
-        child: ElevatedButton(onPressed: onPressed, child: Text(title)),
-      ),
+    return AuthActionButton(
+      title: title,
+      onPressed: onPressed,
+      height: _buttonHeight,
+      width: double.infinity,
     );
   }
 
   Widget _buildTextButton(String title, VoidCallback onPressed) {
-    return Center(
-      child: ScaleTapAnimation(
-        child: TextButton(onPressed: onPressed, child: Text(title)),
-      ),
+    return AuthActionButton.text(
+      title: title,
+      onPressed: onPressed,
     );
   }
 
   // Form doğrulama işlemleri
 
-  AutovalidateMode _getValidationMode(bool isSubmitted) {
-    if (isSubmitted) {
-      return AutovalidateMode.onUserInteraction;
-    } else {
-      return AutovalidateMode.disabled;
-    }
-  }
+  String? _validateEmail(String? value) => validateEmail(
+    value,
+    requiredMessage: _strings.emailRequired,
+    invalidMessage: _strings.invalidEmail,
+  );
 
-  String? _validateEmail(String? value) {
-    final String email = (value ?? '').trim();
-
-    if (email.isEmpty) {
-      return _strings.emailRequired;
-    } else if (!_emailPattern.hasMatch(email)) {
-      return _strings.invalidEmail;
-    } else {
-      return null;
-    }
-  }
-
-  String? _validatePassword(String? value) {
-    if ((value ?? '').trim().isEmpty) {
-      return _strings.passwordRequired;
-    }
-
-    return null;
-  }
+  String? _validatePassword(String? value) =>
+      validateRequired(value, _strings.passwordRequired);
 
   String? _validateConfirmPassword(String? value) {
-    if ((value ?? '').trim().isEmpty) {
-      return _strings.passwordRequired;
-    } else if (value != _passwordController.text) {
+    final requiredError = validateRequired(value, _strings.passwordRequired);
+    if (requiredError != null) return requiredError;
+    if (value != _passwordController.text) {
       return _strings.passwordsDoNotMatch;
     } else {
       return null;
@@ -373,7 +345,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
       _codeController.clear();
       _codeError.value = null;
 
-      _startResendTimer();
+      final demoCode = _resetController.sendCode();
 
       await _goToStep(_ResetStep.verification);
 
@@ -381,7 +353,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
         return;
       }
 
-      _showMessage(_strings.demoCodeMessage(_demoCode));
+      _showMessage(_strings.demoCodeMessage(demoCode));
     }
   }
 
@@ -394,14 +366,14 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
     final String code = _codeController.text;
 
-    if (code.length != _codeLength) {
-      _codeError.value = _strings.invalidVerificationCode;
-    } else if (code != _demoCode) {
-      _codeError.value = _strings.incorrectVerificationCode;
-    } else {
-      _codeError.value = null;
-
-      await _goToStep(_ResetStep.password);
+    switch (_resetController.verify(code)) {
+      case ResetCodeResult.invalidLength:
+        _codeError.value = _strings.invalidVerificationCode;
+      case ResetCodeResult.incorrect:
+        _codeError.value = _strings.incorrectVerificationCode;
+      case ResetCodeResult.verified:
+        _codeError.value = null;
+        await _goToStep(_ResetStep.password);
     }
   }
 
@@ -448,8 +420,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   void _handleChangeEmail() {
     if (_isChangingStep || _currentStep != _ResetStep.verification) return;
 
-    _stopResendTimer();
-    _secondsRemaining.value = 0;
+    _resetController.reset();
 
     _codeController.clear();
     _codeError.value = null;
@@ -472,43 +443,6 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
   // Geri sayım işlemleri
 
-  void _stopResendTimer() {
-    _resendTimer?.cancel();
-    _resendTimer = null;
-    _resendDeadline = null;
-  }
-
-  void _startResendTimer() {
-    _stopResendTimer();
-
-    _resendDeadline = DateTime.now().add(Duration(seconds: _resendDuration));
-    _secondsRemaining.value = _resendDuration;
-
-    _resendTimer = Timer.periodic(
-      const Duration(seconds: 1),
-      _updateRemainingTime,
-    );
-  }
-
-  void _updateRemainingTime(Timer timer) {
-    final deadline = _resendDeadline;
-    if (!mounted || deadline == null || !identical(timer, _resendTimer)) {
-      timer.cancel();
-      return;
-    }
-
-    final milliseconds = deadline.difference(DateTime.now()).inMilliseconds;
-    final seconds = (milliseconds / 1000)
-        .ceil()
-        .clamp(0, _resendDuration)
-        .toInt();
-    _secondsRemaining.value = seconds;
-
-    if (seconds == 0) {
-      _stopResendTimer();
-    }
-  }
-
   String _formatRemainingTime(int seconds) {
     final String minutes = (seconds ~/ 60).toString().padLeft(2, '0');
 
@@ -518,18 +452,13 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   }
 
   void _handleResendCode() {
-    if (_isChangingStep ||
-        _currentStep != _ResetStep.verification ||
-        _secondsRemaining.value > 0) {
-      return;
-    }
+    if (_isChangingStep || _currentStep != _ResetStep.verification) return;
+    final demoCode = _resetController.resendCode();
+    if (demoCode == null) return;
 
     _codeController.clear();
     _codeError.value = null;
-
-    _startResendTimer();
-
-    _showMessage(_strings.demoCodeMessage(_demoCode));
+    _showMessage(_strings.demoCodeMessage(demoCode));
   }
 
   void _showMessage(String message) {
@@ -540,7 +469,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
   @override
   void dispose() {
-    _stopResendTimer();
+    _resetController.dispose();
 
     _pageController.dispose();
 
@@ -554,7 +483,6 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     _passwordFocusNode.dispose();
     _confirmPasswordFocusNode.dispose();
 
-    _secondsRemaining.dispose();
     _codeError.dispose();
 
     super.dispose();
@@ -825,7 +753,8 @@ class _VerificationCodeField extends StatelessWidget {
   }
 
   Color _getBorderColor(BuildContext context, int index) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     if (focusNode.hasFocus && index == controller.text.length) {
       return colorScheme.primary;
@@ -834,7 +763,7 @@ class _VerificationCodeField extends StatelessWidget {
     } else if (index < controller.text.length) {
       return colorScheme.primary;
     } else {
-      return colorScheme.outline;
+      return theme.controlOutline;
     }
   }
 

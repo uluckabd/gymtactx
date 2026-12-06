@@ -1,6 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/widgets/app_search_field.dart';
+import 'package:gymtactx/features/explore/core/search_debounce.dart';
 import 'package:gymtactx/features/explore/view/favorites_page.dart';
 import 'package:gymtactx/features/explore/view/fitness_guide_page.dart';
 import 'package:gymtactx/features/explore/widget/explore_search_results.dart';
@@ -50,9 +50,7 @@ class _ExplorePageState extends State<ExplorePage> {
   final double _pagePadding = 16;
   final double _sectionSpacing = 24;
 
-  static const _searchDebounceDuration = Duration(milliseconds: 300);
-
-  Timer? _searchDebounce;
+  final _searchDebounce = SearchDebounce();
   String _searchQuery = '';
 
   // null: normal Keşfet içeriği; isSearchPending: arama bekleniyor.
@@ -69,7 +67,7 @@ class _ExplorePageState extends State<ExplorePage> {
 
   @override
   void dispose() {
-    _cancelSearchDebounce();
+    _searchDebounce.cancel();
     _searchState.dispose();
     _searchController.dispose();
 
@@ -124,9 +122,8 @@ class _ExplorePageState extends State<ExplorePage> {
     final theme = Theme.of(context);
 
     return AppBar(
-      leading: Icon(Icons.bolt_rounded, color: theme.colorScheme.primary),
+      leading: const Icon(Icons.bolt_rounded),
       title: Text(_strings.explore),
-      centerTitle: true,
       actions: [
         ScaleTapAnimation(
           pressedScale: 0.90,
@@ -171,38 +168,15 @@ class _ExplorePageState extends State<ExplorePage> {
   // Arama çubuğu
 
   Widget _buildSearchField() {
-    return TextField(
+    return AppSearchField(
       controller: _searchController,
-      textInputAction: TextInputAction.search,
+      hintText: _strings.exploreSearchHint,
       onChanged: _onSearchChanged,
       onSubmitted: (value) {
         _submitSearch(value);
         FocusScope.of(context).unfocus();
       },
-      decoration: InputDecoration(
-        hintText: _strings.exploreSearchHint,
-        prefixIcon: const Icon(Icons.search_rounded),
-        suffixIcon: ValueListenableBuilder<TextEditingValue>(
-          valueListenable: _searchController,
-          builder: (context, value, child) {
-            return AnimatedSwitcher(
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : AppAnimationDuration.fast,
-              child: value.text.isNotEmpty
-                  ? ScaleTapAnimation(
-                      key: const ValueKey('clear_search'),
-                      pressedScale: 0.90,
-                      child: IconButton(
-                        onPressed: _clearSearch,
-                        icon: const Icon(Icons.close_rounded),
-                      ),
-                    )
-                  : const SizedBox.shrink(key: ValueKey('empty_search')),
-            );
-          },
-        ),
-      ),
+      onClear: _clearSearch,
     );
   }
 
@@ -267,16 +241,12 @@ class _ExplorePageState extends State<ExplorePage> {
   }
 
   // Arama işlemleri
-  void _cancelSearchDebounce() {
-    _searchDebounce?.cancel();
-    _searchDebounce = null;
-  }
 
   void _onSearchChanged(String value) {
     final query = value.trim();
     if (query == _searchQuery) return;
 
-    _searchDebounce?.cancel();
+    _searchDebounce.cancel();
     _searchQuery = query;
 
     if (query.isEmpty) {
@@ -291,8 +261,7 @@ class _ExplorePageState extends State<ExplorePage> {
       );
     }
 
-    _searchDebounce = Timer(_searchDebounceDuration, () {
-      _searchDebounce = null;
+    _searchDebounce.schedule(() {
       _performSearch(query);
     });
   }
@@ -308,7 +277,7 @@ class _ExplorePageState extends State<ExplorePage> {
 
   void _submitSearch(String value) {
     _onSearchChanged(value);
-    _cancelSearchDebounce();
+    _searchDebounce.cancel();
     if (_searchState.value?.isSearchPending == true) {
       _performSearch(_searchQuery);
     }

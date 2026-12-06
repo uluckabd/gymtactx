@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
@@ -13,7 +14,7 @@ class NotificationSettingsPage extends StatelessWidget {
   final AppStrings _strings = const AppStrings();
 
   static final NotificationController _controller =
-      NotificationController.instance;
+      AppSession.shared.notifications;
 
   final double _padding = 16;
   final double _itemSpacing = 12;
@@ -23,7 +24,6 @@ class NotificationSettingsPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(_strings.notificationSettings),
-        centerTitle: true,
       ),
       body: SafeArea(
         child: ListenableBuilder(

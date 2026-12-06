@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/calendar/data/calendar_mock_data.dart';
 import 'package:flutter/material.dart';
 
 import '../../../product/animation/app_animation_curve.dart';
@@ -38,7 +39,7 @@ class _CalendarPageState extends State<CalendarPage> {
 
     _selectedDate = ValueNotifier<DateTime>(today);
     final workoutsByDate = <DateTime, ScheduledWorkout>{};
-    for (final workout in _createSampleWorkouts()) {
+    for (final workout in createSampleWorkouts(today)) {
       // Aynı gün için önceki ilk eşleşme davranışını koru.
       workoutsByDate.putIfAbsent(DateUtils.dateOnly(workout.date), () => workout);
     }
@@ -166,144 +167,7 @@ class _CalendarPageState extends State<CalendarPage> {
 
   // Geçici antrenman verileri
 
-  List<ScheduledWorkout> _createSampleWorkouts() {
-    final DateTime today = DateUtils.dateOnly(DateTime.now());
 
-    return [
-      ScheduledWorkout(
-        date: DateTime(today.year, today.month, today.day - 6),
-        title: 'Göğüs & Triceps',
-        category: ExerciseCategory.strength,
-        estimatedMinutes: 60,
-        status: WorkoutStatus.completed,
-        exercises: const [
-          Exercise(
-            name: 'Bench Press',
-            category: ExerciseCategory.strength,
-            muscleGroup: MuscleGroup.chest,
-            setCount: 4,
-            repetitionCount: 12,
-          ),
-          Exercise(
-            name: 'Cable Fly',
-            category: ExerciseCategory.strength,
-            muscleGroup: MuscleGroup.chest,
-            setCount: 3,
-            repetitionCount: 15,
-          ),
-          Exercise(
-            name: 'Triceps Pushdown',
-            category: ExerciseCategory.strength,
-            muscleGroup: MuscleGroup.triceps,
-            setCount: 3,
-            repetitionCount: 12,
-          ),
-        ],
-      ),
-      ScheduledWorkout(
-        date: DateTime(today.year, today.month, today.day - 4),
-        title: 'Kardiyo',
-        category: ExerciseCategory.cardio,
-        estimatedMinutes: 35,
-        status: WorkoutStatus.missed,
-        exercises: const [
-          Exercise(
-            name: 'Treadmill',
-            category: ExerciseCategory.cardio,
-            duration: 20,
-            durationUnit: ExerciseDurationUnit.minute,
-          ),
-          Exercise(
-            name: 'Cycling',
-            category: ExerciseCategory.cardio,
-            duration: 15,
-            durationUnit: ExerciseDurationUnit.minute,
-          ),
-        ],
-      ),
-      ScheduledWorkout(
-        date: DateTime(today.year, today.month, today.day - 2),
-        title: 'Bacak',
-        category: ExerciseCategory.strength,
-        estimatedMinutes: 50,
-        status: WorkoutStatus.completed,
-        exercises: const [
-          Exercise(
-            name: 'Squat',
-            category: ExerciseCategory.strength,
-            muscleGroup: MuscleGroup.leg,
-            setCount: 4,
-            repetitionCount: 10,
-          ),
-          Exercise(
-            name: 'Leg Press',
-            category: ExerciseCategory.strength,
-            muscleGroup: MuscleGroup.leg,
-            setCount: 3,
-            repetitionCount: 12,
-          ),
-        ],
-      ),
-      ScheduledWorkout(
-        date: today,
-        title: 'Sırt & Biceps',
-        category: ExerciseCategory.strength,
-        estimatedMinutes: 60,
-        status: WorkoutStatus.planned,
-        exercises: const [
-          Exercise(
-            name: 'Lat Pulldown',
-            category: ExerciseCategory.strength,
-            muscleGroup: MuscleGroup.back,
-            setCount: 4,
-            repetitionCount: 12,
-          ),
-          Exercise(
-            name: 'Seated Cable Row',
-            category: ExerciseCategory.strength,
-            muscleGroup: MuscleGroup.back,
-            setCount: 3,
-            repetitionCount: 12,
-          ),
-          Exercise(
-            name: 'Barbell Curl',
-            category: ExerciseCategory.strength,
-            muscleGroup: MuscleGroup.biceps,
-            setCount: 3,
-            repetitionCount: 12,
-          ),
-        ],
-      ),
-      ScheduledWorkout(
-        date: DateTime(today.year, today.month, today.day + 2),
-        title: 'Karın & Core',
-        category: ExerciseCategory.core,
-        estimatedMinutes: 30,
-        status: WorkoutStatus.planned,
-        exercises: const [
-          Exercise(
-            name: 'Plank',
-            category: ExerciseCategory.core,
-            setCount: 3,
-            duration: 45,
-            durationUnit: ExerciseDurationUnit.second,
-          ),
-          Exercise(
-            name: 'Crunch',
-            category: ExerciseCategory.core,
-            setCount: 3,
-            repetitionCount: 20,
-          ),
-          Exercise(
-            name: 'Leg Raise',
-            category: ExerciseCategory.core,
-            setCount: 3,
-            repetitionCount: 15,
-          ),
-        ],
-      ),
-    ];
-  }
 
   @override
   void dispose() {

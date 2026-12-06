@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/digit_transition.dart';
+import 'package:gymtactx/product/formatting/duration_format.dart';
+import 'package:gymtactx/product/theme/app_semantic_colors.dart';
 import 'package:gymtactx/features/workout/controller/workout_controller.dart';
 
 import '../../../product/animation/app_animation_duration.dart';
@@ -45,7 +48,7 @@ class _RestTimerCardState extends State<RestTimerCard> {
     super.initState();
 
     _synchronizeTimer();
-    _controller.addListener(_handleControllerChanged);
+    _controller.time.addListener(_handleControllerChanged);
   }
 
   @override
@@ -53,20 +56,20 @@ class _RestTimerCardState extends State<RestTimerCard> {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.controller != widget.controller) {
-      oldWidget.controller.removeListener(_handleControllerChanged);
+      oldWidget.controller.time.removeListener(_handleControllerChanged);
 
       _isResting = false;
       _totalRestSeconds = 0;
 
       _synchronizeTimer();
 
-      _controller.addListener(_handleControllerChanged);
+      _controller.time.addListener(_handleControllerChanged);
     }
   }
 
   @override
   void dispose() {
-    _controller.removeListener(_handleControllerChanged);
+    _controller.time.removeListener(_handleControllerChanged);
 
     super.dispose();
   }
@@ -136,7 +139,10 @@ class _RestTimerCardState extends State<RestTimerCard> {
   // Dinlenme kartı
 
   Widget _buildTimerCard(BuildContext context) {
-    final Color color = _getTimerColor(context);
+    final theme = Theme.of(context);
+    final Color color = _hasReachedRestWarningThreshold
+        ? theme.workoutWarningDecoration
+        : theme.colorScheme.primary;
 
     return Padding(
       key: const ValueKey('resting'),
@@ -166,7 +172,10 @@ class _RestTimerCardState extends State<RestTimerCard> {
   }
 
   Color _getTimerColor(BuildContext context) {
-    return _hasReachedRestWarningThreshold ? Colors.orange : Theme.of(context).colorScheme.primary;
+    final theme = Theme.of(context);
+    return _hasReachedRestWarningThreshold
+        ? theme.workoutWarningForeground
+        : theme.colorScheme.primary;
   }
 
   Widget _buildHeader(BuildContext context) {
@@ -231,24 +240,6 @@ class _RestTimerCardState extends State<RestTimerCard> {
     );
   }
 
-  static Widget _buildDigitTransition(
-    Widget child,
-    Animation<double> animation,
-  ) {
-    return ClipRect(
-      child: FadeTransition(
-        opacity: animation,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 0.4),
-            end: Offset.zero,
-          ).animate(animation),
-          child: child,
-        ),
-      ),
-    );
-  }
-
   // Kronometre rakam animasyonu
 
   Widget _buildAnimatedTime(BuildContext context) {
@@ -279,7 +270,7 @@ class _RestTimerCardState extends State<RestTimerCard> {
                 : AppAnimationDuration.counter,
             switchInCurve: AppAnimationCurve.entrance,
             switchOutCurve: AppAnimationCurve.exit,
-            transitionBuilder: _buildDigitTransition,
+            transitionBuilder: buildDigitTransition,
             child: Text(character, key: ValueKey(character), style: style),
           );
         }),
@@ -329,13 +320,5 @@ class _RestTimerCardState extends State<RestTimerCard> {
     );
   }
 
-  String get _formattedRestTime {
-    final int remaining = _remainingSeconds < 0 ? 0 : _remainingSeconds;
-
-    final int minutes = remaining ~/ 60;
-    final int seconds = remaining % 60;
-
-    return '${minutes.toString().padLeft(2, '0')}:'
-        '${seconds.toString().padLeft(2, '0')}';
-  }
+  String get _formattedRestTime => formatCountdown(_remainingSeconds);
 }

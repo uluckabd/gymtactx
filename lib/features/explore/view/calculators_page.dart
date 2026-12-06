@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/formatting/decimal_input.dart';
 
 import '../../../product/animation/app_animation_curve.dart';
 import '../../../product/animation/app_animation_duration.dart';
@@ -74,7 +75,7 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_strings.calculators), centerTitle: true),
+      appBar: AppBar(title: Text(_strings.calculators)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -642,7 +643,7 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
   }
 
   double _readNumber(TextEditingController controller) {
-    return double.parse(controller.text.trim().replaceAll(',', '.'));
+    return parseDecimalInput(controller.text.trim());
   }
 
   // Hesaplama sonuçları
@@ -973,9 +974,7 @@ class _CalculatorNumberField extends StatelessWidget {
   }
 
   String? _validate(String? value) {
-    final double? number = double.tryParse(
-      (value ?? '').trim().replaceAll(',', '.'),
-    );
+    final double? number = tryParseDecimalInput((value ?? '').trim());
 
     if (number == null || !number.isFinite || number < min || number > max) {
       return _strings.invalidCalculatorInput;

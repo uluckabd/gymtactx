@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/theme/app_card_decoration.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
@@ -121,15 +122,8 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
     );
   }
 
-  BoxDecoration _buildDecoration() {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return BoxDecoration(
-      color: colorScheme.surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: colorScheme.outline),
-    );
-  }
+  BoxDecoration _buildDecoration() =>
+      AppCardDecoration.outlined(Theme.of(context).colorScheme);
 
   // Başlık
 
@@ -501,12 +495,9 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
   // Kas grubu renkleri
 
   Color _getMuscleColor(MuscleGroup muscleGroup) {
-    final theme = Theme.of(context);
-    final primaryColor = theme.colorScheme.primary;
-
     switch (muscleGroup) {
       case MuscleGroup.back:
-        return primaryColor;
+        return const Color(0xFFDFFF00);
 
       case MuscleGroup.chest:
         return const Color(0xFF38BDF8);

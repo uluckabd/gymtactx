@@ -1,7 +1,7 @@
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/explore/view/explore_page.dart';
 import 'package:gymtactx/features/gym/view/my_gym_page.dart';
-import 'package:gymtactx/features/home/data/home_mock_data.dart';
 import 'package:gymtactx/features/home/view/home_page.dart';
 import 'package:gymtactx/features/home/view/gym_feedback_history_page.dart';
 import 'package:gymtactx/features/notifications/model/app_notification.dart';
@@ -117,9 +117,12 @@ class _MainPageState extends State<MainPage>
   // Sayfaları oluşturma
 
   Widget _createPage(NavigationTab tab) {
+    final identity = AppSession.shared.identity ?? AppSession.demoIdentity;
     switch (tab) {
       case NavigationTab.home:
         return HomePage(
+          gymId: identity.gymId,
+          memberId: identity.memberId,
           onProfileTap: () {
             _selectTab(NavigationTab.profile);
           },
@@ -133,7 +136,7 @@ class _MainPageState extends State<MainPage>
         return const WorkoutPage();
 
       case NavigationTab.explore:
-        return const ExplorePage();
+        return ExplorePage(gymId: identity.gymId);
 
       case NavigationTab.profile:
         return const ProfilePage();
@@ -214,11 +217,12 @@ class _MainPageState extends State<MainPage>
   }
 
   void _openGymFeedbackHistory() {
+    final identity = AppSession.shared.identity ?? AppSession.demoIdentity;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => GymFeedbackHistoryPage(
-          gymId: HomeMockData.demoGymId,
-          memberId: HomeMockData.demoMemberId,
+          gymId: identity.gymId,
+          memberId: identity.memberId,
         ),
       ),
     );

@@ -1,11 +1,12 @@
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/home/widget/gym_feedback_category_icon.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
-import '../controller/gym_feedback_controller.dart';
 import '../model/gym_feedback.dart';
 import 'gym_feedback_item.dart';
 
@@ -31,7 +32,7 @@ class GymFeedbackCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final controller = GymFeedbackController.instance;
+    final controller = AppSession.shared.feedback;
 
     return Container(
       width: double.infinity,
@@ -232,7 +233,7 @@ class _FeedbackCategoryCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(_categoryIcon, size: 26, color: theme.colorScheme.primary),
+              Icon(gymFeedbackCategoryIcon(category), size: 26, color: theme.colorScheme.primary),
               const Spacer(),
               Text(
                 category.title,
@@ -249,25 +250,4 @@ class _FeedbackCategoryCard extends StatelessWidget {
     );
   }
 
-  IconData get _categoryIcon {
-    switch (category) {
-      case GymFeedbackCategory.brokenEquipment:
-        return Icons.build_outlined;
-
-      case GymFeedbackCategory.cleaning:
-        return Icons.cleaning_services_outlined;
-
-      case GymFeedbackCategory.ventilation:
-        return Icons.air_rounded;
-
-      case GymFeedbackCategory.security:
-        return Icons.security_rounded;
-
-      case GymFeedbackCategory.equipmentRequest:
-        return Icons.fitness_center_rounded;
-
-      case GymFeedbackCategory.other:
-        return Icons.chat_bubble_outline_rounded;
-    }
-  }
 }

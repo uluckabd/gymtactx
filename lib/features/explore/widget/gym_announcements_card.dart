@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/image_frame_transition.dart';
+import 'package:gymtactx/features/explore/widget/explore_cover_decoration.dart';
 
 import '../../../product/animation/app_animation_curve.dart';
 import '../../../product/animation/app_animation_duration.dart';
@@ -322,18 +324,7 @@ class _AnnouncementCard extends StatelessWidget {
       width: double.infinity,
       height: _imageHeight,
       fit: BoxFit.cover,
-      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-        if (wasSynchronouslyLoaded || MediaQuery.disableAnimationsOf(context)) {
-          return child;
-        }
-
-        return AnimatedOpacity(
-          opacity: frame == null ? 0.0 : 1.0,
-          duration: AppAnimationDuration.cardEntrance,
-          curve: AppAnimationCurve.entrance,
-          child: child,
-        );
-      },
+      frameBuilder: fadeInImageFrame,
       errorBuilder: (context, error, stackTrace) {
         return _buildPlaceholderImage(context);
       },
@@ -347,13 +338,11 @@ class _AnnouncementCard extends StatelessWidget {
       width: double.infinity,
       height: _imageHeight,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: ExploreCoverDecoration.gradient(
+          theme.colorScheme,
+          tintOpacity: 0.20,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            theme.colorScheme.primary.withValues(alpha: 0.20),
-            theme.colorScheme.surface,
-          ],
         ),
       ),
       child: Center(

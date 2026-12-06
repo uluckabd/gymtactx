@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/theme/app_semantic_colors.dart';
 
 import '../../../product/animation/app_animation_curve.dart';
 import '../../../product/animation/app_animation_duration.dart';
@@ -479,17 +480,15 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
   Color _getOccupancyColor(GymOccupancyLevel level) {
     final theme = Theme.of(context);
 
-    final bool isDark = theme.brightness == Brightness.dark;
-
     switch (level) {
       case GymOccupancyLevel.low:
-        return isDark ? Colors.lightGreen : Colors.green.shade800;
+        return theme.lowOccupancyColor;
 
       case GymOccupancyLevel.medium:
-        return isDark ? Colors.amber : Colors.orange.shade800;
+        return theme.forecastMediumOccupancyColor;
 
       case GymOccupancyLevel.high:
-        return theme.colorScheme.error;
+        return theme.highOccupancyColor;
     }
   }
 

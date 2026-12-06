@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/theme/app_semantic_colors.dart';
 
 import '../../../product/animation/app_animation_curve.dart';
 import '../../../product/animation/app_animation_duration.dart';
@@ -649,21 +650,19 @@ class _LiveEquipmentUsageItem extends StatelessWidget {
   Color _getStatusColor(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool isDark = theme.brightness == Brightness.dark;
-
     if (usage.isUnavailable) {
-      return theme.colorScheme.error;
+      return theme.highOccupancyColor;
     }
 
     switch (usage.level) {
       case GymOccupancyLevel.low:
-        return isDark ? Colors.lightGreen : Colors.green.shade800;
+        return theme.lowOccupancyColor;
 
       case GymOccupancyLevel.medium:
-        return isDark ? Colors.amber : Colors.orange.shade900;
+        return theme.mediumOccupancyColor;
 
       case GymOccupancyLevel.high:
-        return theme.colorScheme.error;
+        return theme.highOccupancyColor;
     }
   }
 }

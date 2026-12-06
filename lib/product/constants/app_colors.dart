@@ -2,15 +2,9 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme_palette.dart';
 
 class AppColors {
-  const AppColors();
+  const AppColors._();
 
-  final Color neonGreen = const Color(0xFFDFFF00);
-  final Color backgroundBlack = const Color(0xFF090909);
-  final Color primaryText = const Color(0xFFFFFFFF);
-  final Color secondaryText = const Color(0xFFA1A1AA);
-  final Color inputBorder = const Color(0xFF555555);
-  final Color disabledButton = const Color(0xFF454545);
-  final Color errorRed = const Color(0xFFFF5252);
+  static const _darkError = Color(0xFFFF5252);
   // Neon Lime Theme
 
   static const neonLimePalette = AppThemePalette(
@@ -24,7 +18,7 @@ class AppColors {
     border: Color(0xFF393E2A),
     onPrimary: Color(0xFF090909),
     disabled: Color(0xFF454545),
-    error: Color(0xFFFF5252),
+    error: _darkError,
   );
 
   // Electric Blue Theme
@@ -40,7 +34,7 @@ class AppColors {
     border: Color(0xFF263D59),
     onPrimary: Color(0xFF07111F),
     disabled: Color(0xFF344358),
-    error: Color(0xFFFF5252),
+    error: _darkError,
   );
 
   // Cyber Purple Theme
@@ -56,7 +50,7 @@ class AppColors {
     border: Color(0xFF3A2957),
     onPrimary: Color(0xFF120A1F),
     disabled: Color(0xFF413552),
-    error: Color(0xFFFF5252),
+    error: _darkError,
   );
 
   // Carbon White Theme
@@ -72,6 +66,6 @@ class AppColors {
     border: Color(0xFFD4D4D8),
     onPrimary: Color(0xFFFFFFFF),
     disabled: Color(0xFFDDDDDD),
-    error: Color(0xFFDC2626),
+    error: Color(0xFFB91C1C),
   );
 }

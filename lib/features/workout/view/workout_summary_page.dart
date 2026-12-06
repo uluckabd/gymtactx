@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/formatting/duration_format.dart';
 
 import '../../../product/animation/app_animation_duration.dart';
 import '../../../product/animation/app_animation_curve.dart';
@@ -165,7 +166,7 @@ class WorkoutSummaryPage extends StatelessWidget {
         title: _strings.workoutDuration,
         numericValue: session.elapsedDuration.inSeconds.toDouble(),
         valueFormatter: (value) =>
-            _formatDuration(Duration(seconds: value.round())),
+            formatElapsedDuration(Duration(seconds: value.round())),
         shouldAnimate: !isHistoryView,
       ),
       _SummaryStatisticCard(
@@ -295,21 +296,8 @@ class WorkoutSummaryPage extends StatelessWidget {
     Navigator.of(context).pop(true);
   }
 
-  String get _formattedDuration => _formatDuration(session.elapsedDuration);
+  String get _formattedDuration => formatElapsedDuration(session.elapsedDuration);
 
-  String _formatDuration(Duration duration) {
-    final hours = duration.inHours;
-    final minutes = duration.inMinutes % 60;
-    final seconds = duration.inSeconds % 60;
-
-    if (hours > 0) {
-      return '$hours:${minutes.toString().padLeft(2, '0')}:'
-          '${seconds.toString().padLeft(2, '0')}';
-    }
-
-    return '${minutes.toString().padLeft(2, '0')}:'
-        '${seconds.toString().padLeft(2, '0')}';
-  }
 }
 
 // İstatistik kartı

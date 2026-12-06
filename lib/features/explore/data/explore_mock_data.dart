@@ -1,3 +1,5 @@
+import 'package:gymtactx/features/exercise_catalog/data/exercise_catalog.dart';
+import 'package:gymtactx/product/search/search_normalization.dart';
 import '../../program/model/exercise.dart';
 import '../model/exercise_detail.dart';
 import '../model/fitness_article.dart';
@@ -66,333 +68,9 @@ class ExploreMockData {
 
   // Mevcut Exercise modelinden hareketler
 
-  static const Exercise _benchPress = Exercise(
-    name: 'Bench Press',
-    category: ExerciseCategory.strength,
-    muscleGroup: MuscleGroup.chest,
-  );
-
-  static const Exercise _latPulldown = Exercise(
-    name: 'Lat Pulldown',
-    category: ExerciseCategory.strength,
-    muscleGroup: MuscleGroup.back,
-  );
-
-  static const Exercise _squat = Exercise(
-    name: 'Squat',
-    category: ExerciseCategory.strength,
-    muscleGroup: MuscleGroup.leg,
-  );
-
-  static const Exercise _shoulderPress = Exercise(
-    name: 'Shoulder Press',
-    category: ExerciseCategory.strength,
-    muscleGroup: MuscleGroup.shoulder,
-  );
-
-  static const Exercise _barbellCurl = Exercise(
-    name: 'Barbell Curl',
-    category: ExerciseCategory.strength,
-    muscleGroup: MuscleGroup.biceps,
-  );
-
-  static const Exercise _tricepsPushdown = Exercise(
-    name: 'Triceps Pushdown',
-    category: ExerciseCategory.strength,
-    muscleGroup: MuscleGroup.triceps,
-  );
-
-  static const Exercise _wristCurl = Exercise(
-    name: 'Wrist Curl',
-    category: ExerciseCategory.strength,
-    muscleGroup: MuscleGroup.forearm,
-  );
-
-  static const Exercise _deadlift = Exercise(
-    name: 'Deadlift',
-    category: ExerciseCategory.strength,
-    muscleGroup: MuscleGroup.back,
-  );
-
-  static const Exercise _dumbbellPress = Exercise(
-    name: 'Dumbbell Bench Press',
-    category: ExerciseCategory.strength,
-    muscleGroup: MuscleGroup.chest,
-  );
-
-  static const Exercise _legPress = Exercise(
-    name: 'Leg Press',
-    category: ExerciseCategory.strength,
-    muscleGroup: MuscleGroup.leg,
-  );
-
-  static const Exercise _seatedCableRow = Exercise(
-    name: 'Seated Cable Row',
-    category: ExerciseCategory.strength,
-    muscleGroup: MuscleGroup.back,
-  );
-
-  static const Exercise _hammerCurl = Exercise(
-    name: 'Hammer Curl',
-    category: ExerciseCategory.strength,
-    muscleGroup: MuscleGroup.biceps,
-  );
-
   // Hareket detayları
 
-  List<ExerciseDetail> getExerciseDetails() {
-    return const [
-      ExerciseDetail(
-        id: 'exercise_001',
-        exercise: _benchPress,
-        description:
-            'Göğüs kaslarının gelişimini destekleyen '
-            'temel kuvvet hareketlerinden biridir.',
-        difficulty: ExerciseDifficulty.intermediate,
-        equipment: ExerciseEquipment.barbell,
-        secondaryMuscles: [MuscleGroup.triceps, MuscleGroup.shoulder],
-        instructions: [
-          'Bench üzerine sırtüstü uzan.',
-          'Ayaklarını yere sağlam şekilde yerleştir.',
-          'Barı omuz genişliğinden biraz daha açık kavra.',
-          'Barı kontrollü şekilde göğsüne doğru indir.',
-          'Barı kontrollü şekilde yukarı it.',
-        ],
-        commonMistakes: [
-          'Barı göğüsten sektirmek.',
-          'Kalçayı bench üzerinden kaldırmak.',
-          'Kontrol edilemeyecek ağırlık kullanmak.',
-        ],
-        alternativeExerciseIds: ['exercise_009'],
-      ),
-      ExerciseDetail(
-        id: 'exercise_002',
-        exercise: _latPulldown,
-        description:
-            'Sırt kaslarını geliştirmeye yönelik '
-            'makine hareketidir.',
-        difficulty: ExerciseDifficulty.beginner,
-        equipment: ExerciseEquipment.machine,
-        secondaryMuscles: [MuscleGroup.biceps, MuscleGroup.forearm],
-        instructions: [
-          'Makinenin oturma yüksekliğini ayarla.',
-          'Barı iki elinle kavra.',
-          'Barı göğsünün üst kısmına doğru çek.',
-          'Kontrollü şekilde başlangıç pozisyonuna dön.',
-        ],
-        commonMistakes: [
-          'Gövdeyi aşırı sallamak.',
-          'Barı ense arkasına çekmek.',
-          'Ağırlığı kontrolsüz bırakmak.',
-        ],
-        alternativeExerciseIds: ['exercise_011'],
-      ),
-      ExerciseDetail(
-        id: 'exercise_003',
-        exercise: _squat,
-        description:
-            'Alt vücut kaslarını ve genel kuvveti '
-            'geliştirmeye yardımcı olan bileşik harekettir.',
-        difficulty: ExerciseDifficulty.intermediate,
-        equipment: ExerciseEquipment.barbell,
-        instructions: [
-          'Ayaklarını rahat bir genişlikte aç.',
-          'Karın kaslarını sık ve gövdeni sabitle.',
-          'Kalça ve dizlerini bükerek kontrollü alçal.',
-          'Ayaklarından güç alarak başlangıç konumuna dön.',
-        ],
-        commonMistakes: [
-          'Dizlerin kontrolsüz şekilde içe kapanması.',
-          'Topukların yerden kalkması.',
-          'Bel pozisyonunun kontrolünü kaybetmek.',
-        ],
-        alternativeExerciseIds: ['exercise_010'],
-      ),
-      ExerciseDetail(
-        id: 'exercise_004',
-        exercise: _shoulderPress,
-        description:
-            'Omuz kaslarının kuvvet ve gelişimini '
-            'destekleyen bir itiş hareketidir.',
-        difficulty: ExerciseDifficulty.intermediate,
-        equipment: ExerciseEquipment.dumbbell,
-        secondaryMuscles: [MuscleGroup.triceps],
-        instructions: [
-          'Dambılları omuz seviyesine getir.',
-          'Gövdeni sabit tut.',
-          'Dambılları başının üzerine doğru it.',
-          'Kontrollü şekilde omuz seviyesine indir.',
-        ],
-        commonMistakes: [
-          'Beli aşırı geriye doğru bükmek.',
-          'Hareketi kontrolsüz uygulamak.',
-        ],
-      ),
-      ExerciseDetail(
-        id: 'exercise_005',
-        exercise: _barbellCurl,
-        description:
-            'Biceps kaslarını geliştirmeye yönelik '
-            'temel izolasyon hareketidir.',
-        difficulty: ExerciseDifficulty.beginner,
-        equipment: ExerciseEquipment.barbell,
-        secondaryMuscles: [MuscleGroup.forearm],
-        instructions: [
-          'Barı avuç içlerin yukarı bakacak şekilde kavra.',
-          'Dirseklerini gövdene yakın tut.',
-          'Barı kontrollü şekilde yukarı kaldır.',
-          'Başlangıç pozisyonuna kontrollü dön.',
-        ],
-        commonMistakes: [
-          'Gövdeyi sallamak.',
-          'Dirsekleri gereğinden fazla hareket ettirmek.',
-        ],
-        alternativeExerciseIds: ['exercise_012'],
-      ),
-      ExerciseDetail(
-        id: 'exercise_006',
-        exercise: _tricepsPushdown,
-        description:
-            'Arka kol kaslarının gelişimini destekleyen '
-            'kablo hareketidir.',
-        difficulty: ExerciseDifficulty.beginner,
-        equipment: ExerciseEquipment.cable,
-        instructions: [
-          'Kablo aparatını iki elinle kavra.',
-          'Dirseklerini gövdene yakın tut.',
-          'Aparatı aşağı doğru it.',
-          'Kontrollü şekilde başlangıç konumuna dön.',
-        ],
-        commonMistakes: [
-          'Dirsekleri ileri geri hareket ettirmek.',
-          'Gövde ağırlığını kullanarak aparatı itmek.',
-        ],
-      ),
-      ExerciseDetail(
-        id: 'exercise_007',
-        exercise: _wristCurl,
-        description:
-            'Ön kol kaslarının gelişimini destekleyen '
-            'bir izolasyon hareketidir.',
-        difficulty: ExerciseDifficulty.beginner,
-        equipment: ExerciseEquipment.dumbbell,
-        instructions: [
-          'Ön kollarını sabit bir yüzeye yerleştir.',
-          'Dambılı kontrollü şekilde kavra.',
-          'Bileğini rahat hareket açıklığında bük.',
-          'Kontrollü şekilde başlangıç pozisyonuna dön.',
-        ],
-        commonMistakes: [
-          'Çok ağır dambıl kullanmak.',
-          'Ön kolu destek yüzeyinden kaldırmak.',
-        ],
-      ),
-      ExerciseDetail(
-        id: 'exercise_008',
-        exercise: _deadlift,
-        description:
-            'Sırt, kalça ve arka bacak kaslarını '
-            'çalıştıran bileşik kuvvet hareketidir.',
-        difficulty: ExerciseDifficulty.advanced,
-        equipment: ExerciseEquipment.barbell,
-        secondaryMuscles: [MuscleGroup.leg, MuscleGroup.forearm],
-        instructions: [
-          'Ayaklarını barın altına uygun şekilde yerleştir.',
-          'Kalçadan eğilerek barı kavra.',
-          'Omurganı nötr konumda tut.',
-          'Kalça ve dizlerini açarak doğrul.',
-          'Barı kontrollü şekilde yere indir.',
-        ],
-        commonMistakes: [
-          'Barı vücuttan uzaklaştırmak.',
-          'Omurga kontrolünü kaybetmek.',
-          'Hareketi ani şekilde başlatmak.',
-        ],
-      ),
-      ExerciseDetail(
-        id: 'exercise_009',
-        exercise: _dumbbellPress,
-        description:
-            'Göğüs kaslarını dambıllarla çalıştıran '
-            'temel itiş hareketidir.',
-        difficulty: ExerciseDifficulty.intermediate,
-        equipment: ExerciseEquipment.dumbbell,
-        secondaryMuscles: [MuscleGroup.triceps, MuscleGroup.shoulder],
-        instructions: [
-          'Bench üzerine sırtüstü uzan.',
-          'Dambılları göğüs seviyesinde konumlandır.',
-          'Dambılları kontrollü şekilde yukarı it.',
-          'Başlangıç pozisyonuna dön.',
-        ],
-        commonMistakes: [
-          'Dambılları kontrolsüz indirmek.',
-          'Bilek pozisyonunu bozmak.',
-        ],
-        alternativeExerciseIds: ['exercise_001'],
-      ),
-      ExerciseDetail(
-        id: 'exercise_010',
-        exercise: _legPress,
-        description:
-            'Alt vücut kaslarını çalıştıran '
-            'makine destekli bir harekettir.',
-        difficulty: ExerciseDifficulty.beginner,
-        equipment: ExerciseEquipment.machine,
-        instructions: [
-          'Makinenin oturma pozisyonunu ayarla.',
-          'Ayaklarını platforma yerleştir.',
-          'Platformu kontrollü şekilde it.',
-          'Bel pozisyonunu koruyarak platformu geri indir.',
-        ],
-        commonMistakes: [
-          'Dizleri sert şekilde kilitlemek.',
-          'Kalçayı oturma yüzeyinden kaldırmak.',
-        ],
-        alternativeExerciseIds: ['exercise_003'],
-      ),
-      ExerciseDetail(
-        id: 'exercise_011',
-        exercise: _seatedCableRow,
-        description: 'Sırt kaslarını çalıştıran yatay çekiş hareketidir.',
-        difficulty: ExerciseDifficulty.beginner,
-        equipment: ExerciseEquipment.cable,
-        secondaryMuscles: [MuscleGroup.biceps],
-        instructions: [
-          'Makineye otur ve aparatı kavra.',
-          'Gövdeni sabit tut.',
-          'Aparatı karın bölgene doğru çek.',
-          'Kollarını kontrollü şekilde uzat.',
-        ],
-        commonMistakes: [
-          'Gövdeyi aşırı geriye yatırmak.',
-          'Ağırlığı kontrolsüz bırakmak.',
-        ],
-        alternativeExerciseIds: ['exercise_002'],
-      ),
-      ExerciseDetail(
-        id: 'exercise_012',
-        exercise: _hammerCurl,
-        description:
-            'Biceps ve ön kol kaslarını çalıştıran '
-            'dambıl hareketidir.',
-        difficulty: ExerciseDifficulty.beginner,
-        equipment: ExerciseEquipment.dumbbell,
-        secondaryMuscles: [MuscleGroup.forearm],
-        instructions: [
-          'Dambılları avuç içlerin birbirine bakacak '
-              'şekilde tut.',
-          'Dirseklerini gövdene yakın konumlandır.',
-          'Dambılları kontrollü şekilde kaldır.',
-          'Başlangıç pozisyonuna dön.',
-        ],
-        commonMistakes: [
-          'Gövdeyi sallamak.',
-          'Bilekleri gereksiz şekilde bükmek.',
-        ],
-        alternativeExerciseIds: ['exercise_005'],
-      ),
-    ];
-  }
+  List<ExerciseDetail> getExerciseDetails() => ExerciseCatalog.shared.details;
 
   // Hareket filtreleme
 
@@ -402,12 +80,13 @@ class ExploreMockData {
     ExerciseEquipment? equipment,
     ExerciseDifficulty? difficulty,
   }) {
-    final String normalizedQuery = query.trim().toLowerCase();
+    final String normalizedQuery = normalizeSearch(query);
 
     return getExerciseDetails().where((detail) {
-      final bool matchesQuery = detail.exercise.name.toLowerCase().contains(
-        normalizedQuery,
-      );
+      final bool matchesQuery = normalizeSearch(
+        detail.exercise.name,
+        trim: false,
+      ).contains(normalizedQuery);
 
       final bool matchesMuscle =
           muscleGroup == null || detail.exercise.muscleGroup == muscleGroup;
@@ -455,17 +134,17 @@ class ExploreMockData {
             title: 'Full Body A',
             exercises: [
               TemplateExercise(
-                exercise: _legPress,
+                exercise: ExerciseCatalog.legPress,
                 setCount: 3,
                 repetitions: 12,
               ),
               TemplateExercise(
-                exercise: _dumbbellPress,
+                exercise: ExerciseCatalog.dumbbellPress,
                 setCount: 3,
                 repetitions: 10,
               ),
               TemplateExercise(
-                exercise: _latPulldown,
+                exercise: ExerciseCatalog.latPulldown,
                 setCount: 3,
                 repetitions: 12,
               ),
@@ -476,17 +155,17 @@ class ExploreMockData {
             title: 'Full Body B',
             exercises: [
               TemplateExercise(
-                exercise: _legPress,
+                exercise: ExerciseCatalog.legPress,
                 setCount: 3,
                 repetitions: 12,
               ),
               TemplateExercise(
-                exercise: _shoulderPress,
+                exercise: ExerciseCatalog.shoulderPress,
                 setCount: 3,
                 repetitions: 10,
               ),
               TemplateExercise(
-                exercise: _seatedCableRow,
+                exercise: ExerciseCatalog.seatedCableRow,
                 setCount: 3,
                 repetitions: 12,
               ),
@@ -497,22 +176,22 @@ class ExploreMockData {
             title: 'Full Body C',
             exercises: [
               TemplateExercise(
-                exercise: _legPress,
+                exercise: ExerciseCatalog.legPress,
                 setCount: 3,
                 repetitions: 12,
               ),
               TemplateExercise(
-                exercise: _dumbbellPress,
+                exercise: ExerciseCatalog.dumbbellPress,
                 setCount: 3,
                 repetitions: 10,
               ),
               TemplateExercise(
-                exercise: _latPulldown,
+                exercise: ExerciseCatalog.latPulldown,
                 setCount: 3,
                 repetitions: 12,
               ),
               TemplateExercise(
-                exercise: _hammerCurl,
+                exercise: ExerciseCatalog.hammerCurl,
                 setCount: 2,
                 repetitions: 12,
               ),
@@ -560,10 +239,18 @@ class ExploreMockData {
     dayNumber: 1,
     title: 'Push A',
     exercises: [
-      TemplateExercise(exercise: _benchPress, setCount: 3, repetitions: 8),
-      TemplateExercise(exercise: _shoulderPress, setCount: 3, repetitions: 10),
       TemplateExercise(
-        exercise: _tricepsPushdown,
+        exercise: ExerciseCatalog.benchPress,
+        setCount: 3,
+        repetitions: 8,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.shoulderPress,
+        setCount: 3,
+        repetitions: 10,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.tricepsPushdown,
         setCount: 3,
         repetitions: 12,
       ),
@@ -574,9 +261,21 @@ class ExploreMockData {
     dayNumber: 2,
     title: 'Pull A',
     exercises: [
-      TemplateExercise(exercise: _latPulldown, setCount: 3, repetitions: 10),
-      TemplateExercise(exercise: _seatedCableRow, setCount: 3, repetitions: 10),
-      TemplateExercise(exercise: _barbellCurl, setCount: 3, repetitions: 12),
+      TemplateExercise(
+        exercise: ExerciseCatalog.latPulldown,
+        setCount: 3,
+        repetitions: 10,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.seatedCableRow,
+        setCount: 3,
+        repetitions: 10,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.barbellCurl,
+        setCount: 3,
+        repetitions: 12,
+      ),
     ],
   );
 
@@ -585,12 +284,16 @@ class ExploreMockData {
     title: 'Legs A',
     exercises: [
       TemplateExercise(
-        exercise: _squat,
+        exercise: ExerciseCatalog.squat,
         setCount: 3,
         repetitions: 8,
         restSeconds: 120,
       ),
-      TemplateExercise(exercise: _legPress, setCount: 3, repetitions: 12),
+      TemplateExercise(
+        exercise: ExerciseCatalog.legPress,
+        setCount: 3,
+        repetitions: 12,
+      ),
     ],
   );
 
@@ -598,10 +301,18 @@ class ExploreMockData {
     dayNumber: 4,
     title: 'Push B',
     exercises: [
-      TemplateExercise(exercise: _dumbbellPress, setCount: 3, repetitions: 10),
-      TemplateExercise(exercise: _shoulderPress, setCount: 3, repetitions: 10),
       TemplateExercise(
-        exercise: _tricepsPushdown,
+        exercise: ExerciseCatalog.dumbbellPress,
+        setCount: 3,
+        repetitions: 10,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.shoulderPress,
+        setCount: 3,
+        repetitions: 10,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.tricepsPushdown,
         setCount: 3,
         repetitions: 12,
       ),
@@ -612,9 +323,21 @@ class ExploreMockData {
     dayNumber: 5,
     title: 'Pull B',
     exercises: [
-      TemplateExercise(exercise: _latPulldown, setCount: 3, repetitions: 10),
-      TemplateExercise(exercise: _seatedCableRow, setCount: 3, repetitions: 12),
-      TemplateExercise(exercise: _hammerCurl, setCount: 3, repetitions: 12),
+      TemplateExercise(
+        exercise: ExerciseCatalog.latPulldown,
+        setCount: 3,
+        repetitions: 10,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.seatedCableRow,
+        setCount: 3,
+        repetitions: 12,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.hammerCurl,
+        setCount: 3,
+        repetitions: 12,
+      ),
     ],
   );
 
@@ -623,12 +346,16 @@ class ExploreMockData {
     title: 'Legs B',
     exercises: [
       TemplateExercise(
-        exercise: _squat,
+        exercise: ExerciseCatalog.squat,
         setCount: 3,
         repetitions: 10,
         restSeconds: 120,
       ),
-      TemplateExercise(exercise: _legPress, setCount: 3, repetitions: 12),
+      TemplateExercise(
+        exercise: ExerciseCatalog.legPress,
+        setCount: 3,
+        repetitions: 12,
+      ),
     ],
   );
 
@@ -638,10 +365,26 @@ class ExploreMockData {
     dayNumber: 1,
     title: 'Upper A',
     exercises: [
-      TemplateExercise(exercise: _benchPress, setCount: 3, repetitions: 8),
-      TemplateExercise(exercise: _latPulldown, setCount: 3, repetitions: 10),
-      TemplateExercise(exercise: _shoulderPress, setCount: 3, repetitions: 10),
-      TemplateExercise(exercise: _barbellCurl, setCount: 2, repetitions: 12),
+      TemplateExercise(
+        exercise: ExerciseCatalog.benchPress,
+        setCount: 3,
+        repetitions: 8,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.latPulldown,
+        setCount: 3,
+        repetitions: 10,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.shoulderPress,
+        setCount: 3,
+        repetitions: 10,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.barbellCurl,
+        setCount: 2,
+        repetitions: 12,
+      ),
     ],
   );
 
@@ -649,8 +392,16 @@ class ExploreMockData {
     dayNumber: 2,
     title: 'Lower A',
     exercises: [
-      TemplateExercise(exercise: _squat, setCount: 3, repetitions: 8),
-      TemplateExercise(exercise: _legPress, setCount: 3, repetitions: 12),
+      TemplateExercise(
+        exercise: ExerciseCatalog.squat,
+        setCount: 3,
+        repetitions: 8,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.legPress,
+        setCount: 3,
+        repetitions: 12,
+      ),
     ],
   );
 
@@ -658,11 +409,23 @@ class ExploreMockData {
     dayNumber: 3,
     title: 'Upper B',
     exercises: [
-      TemplateExercise(exercise: _dumbbellPress, setCount: 3, repetitions: 10),
-      TemplateExercise(exercise: _seatedCableRow, setCount: 3, repetitions: 10),
-      TemplateExercise(exercise: _shoulderPress, setCount: 3, repetitions: 10),
       TemplateExercise(
-        exercise: _tricepsPushdown,
+        exercise: ExerciseCatalog.dumbbellPress,
+        setCount: 3,
+        repetitions: 10,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.seatedCableRow,
+        setCount: 3,
+        repetitions: 10,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.shoulderPress,
+        setCount: 3,
+        repetitions: 10,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.tricepsPushdown,
         setCount: 2,
         repetitions: 12,
       ),
@@ -673,8 +436,16 @@ class ExploreMockData {
     dayNumber: 4,
     title: 'Lower B',
     exercises: [
-      TemplateExercise(exercise: _squat, setCount: 3, repetitions: 10),
-      TemplateExercise(exercise: _legPress, setCount: 3, repetitions: 12),
+      TemplateExercise(
+        exercise: ExerciseCatalog.squat,
+        setCount: 3,
+        repetitions: 10,
+      ),
+      TemplateExercise(
+        exercise: ExerciseCatalog.legPress,
+        setCount: 3,
+        repetitions: 12,
+      ),
     ],
   );
 
@@ -691,12 +462,13 @@ class ExploreMockData {
     ExerciseDifficulty? difficulty,
     WorkoutGoal? goal,
   }) {
-    final String normalizedQuery = query.trim().toLowerCase();
+    final String normalizedQuery = normalizeSearch(query);
 
     return getWorkoutTemplates().where((program) {
-      final bool matchesQuery = program.title.toLowerCase().contains(
-        normalizedQuery,
-      );
+      final bool matchesQuery = normalizeSearch(
+        program.title,
+        trim: false,
+      ).contains(normalizedQuery);
 
       final bool matchesDifficulty =
           difficulty == null || program.difficulty == difficulty;
@@ -789,12 +561,18 @@ class ExploreMockData {
     String query = '',
     FitnessArticleCategory? category,
   }) {
-    final String normalizedQuery = query.trim().toLowerCase();
+    final String normalizedQuery = normalizeSearch(query);
 
     return getFitnessArticles().where((article) {
       final bool matchesQuery =
-          article.title.toLowerCase().contains(normalizedQuery) ||
-          article.summary.toLowerCase().contains(normalizedQuery);
+          normalizeSearch(
+            article.title,
+            trim: false,
+          ).contains(normalizedQuery) ||
+          normalizeSearch(
+            article.summary,
+            trim: false,
+          ).contains(normalizedQuery);
 
       final bool matchesCategory =
           category == null || article.category == category;

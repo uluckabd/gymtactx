@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/image_frame_transition.dart';
+import 'package:gymtactx/features/explore/widget/explore_result_tile.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 
@@ -20,34 +22,19 @@ class ExerciseLibraryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final borderRadius = BorderRadius.circular(14);
-
-    return Material(
-      color: Colors.transparent,
-      borderRadius: borderRadius,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Ink(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: borderRadius,
-            border: Border.all(color: theme.colorScheme.outline),
+    return ExploreResultTile(
+      onTap: onTap,
+      child: Row(
+        children: [
+          _buildExerciseImage(context),
+          const SizedBox(width: 12),
+          Expanded(child: _buildExerciseInformation(context)),
+          const SizedBox(width: 8),
+          Icon(
+            Icons.chevron_right_rounded,
+            color: theme.colorScheme.onSurfaceVariant,
           ),
-          child: Row(
-            children: [
-              _buildExerciseImage(context),
-              const SizedBox(width: 12),
-              Expanded(child: _buildExerciseInformation(context)),
-              const SizedBox(width: 8),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }
@@ -66,19 +53,7 @@ class ExerciseLibraryCard extends StatelessWidget {
         width: _imageSize,
         height: _imageSize,
         fit: BoxFit.cover,
-        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-          if (wasSynchronouslyLoaded ||
-              MediaQuery.disableAnimationsOf(context)) {
-            return child;
-          }
-
-          return AnimatedOpacity(
-            opacity: frame == null ? 0 : 1,
-            duration: AppAnimationDuration.cardEntrance,
-            curve: AppAnimationCurve.entrance,
-            child: child,
-          );
-        },
+        frameBuilder: fadeInImageFrame,
         errorBuilder: (context, error, stackTrace) {
           return _buildPlaceholderImage(context);
         },

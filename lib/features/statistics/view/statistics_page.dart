@@ -53,10 +53,8 @@ class _StatisticsPageState extends State<StatisticsPage>
   }
 
   AppBar _buildAppBar(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return AppBar(
-      leading: Icon(Icons.bolt, color: colorScheme.primary),
+      leading: const Icon(Icons.bolt),
       title: Text(_strings.statistics),
       bottom: _buildTabBar(context),
     );

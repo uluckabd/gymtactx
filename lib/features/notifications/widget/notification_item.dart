@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/theme/app_semantic_colors.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 
@@ -209,26 +210,26 @@ class NotificationItem extends StatelessWidget {
   // Bildirim türüne göre renk
 
   Color _getNotificationColor(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final bool isDark = colorScheme.brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     switch (notification.type) {
       case NotificationType.gymAnnouncement:
       case NotificationType.workout:
-        return isDark ? Colors.blueAccent : Colors.blue.shade700;
+        return theme.notificationActivityColor;
 
       case NotificationType.membership:
       case NotificationType.personalRecord:
-        return isDark ? Colors.amber : Colors.amber.shade900;
+        return theme.notificationMilestoneColor;
 
       case NotificationType.aiAnalysis:
-        return isDark ? Colors.purpleAccent : Colors.purple.shade700;
+        return theme.notificationAnalysisColor;
 
       case NotificationType.gymFeedback:
         return colorScheme.primary;
 
       case NotificationType.campaign:
-        return isDark ? Colors.orangeAccent : Colors.orange.shade900;
+        return theme.notificationCampaignColor;
 
       case NotificationType.system:
         return colorScheme.onSurfaceVariant;

@@ -4,9 +4,9 @@ import '../data/home_mock_data.dart';
 import '../model/gym_feedback.dart';
 
 class GymFeedbackController extends ChangeNotifier {
-  GymFeedbackController._();
+  GymFeedbackController();
 
-  static final GymFeedbackController instance = GymFeedbackController._();
+  static final GymFeedbackController instance = GymFeedbackController();
 
   final HomeMockData _mockData = const HomeMockData();
 

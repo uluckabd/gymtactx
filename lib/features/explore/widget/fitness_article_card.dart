@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/image_frame_transition.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 
@@ -85,19 +86,7 @@ class FitnessArticleCard extends StatelessWidget {
         width: 60,
         height: 60,
         fit: BoxFit.cover,
-        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-          if (wasSynchronouslyLoaded ||
-              MediaQuery.disableAnimationsOf(context)) {
-            return child;
-          }
-
-          return AnimatedOpacity(
-            opacity: frame == null ? 0 : 1,
-            duration: AppAnimationDuration.cardEntrance,
-            curve: AppAnimationCurve.entrance,
-            child: child,
-          );
-        },
+        frameBuilder: fadeInImageFrame,
         errorBuilder: (context, error, stackTrace) {
           return _buildPlaceholder(context);
         },

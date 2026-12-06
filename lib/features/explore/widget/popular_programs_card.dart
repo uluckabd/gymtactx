@@ -49,9 +49,7 @@ class PopularProgramsCard extends StatelessWidget {
         Expanded(
           child: Text(
             _strings.popularPrograms,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: theme.textTheme.titleLarge,
           ),
         ),
         ScaleTapAnimation(

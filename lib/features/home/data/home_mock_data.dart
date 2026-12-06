@@ -343,3 +343,26 @@ class HomeMockData {
     return feedbackEntries;
   }
 }
+
+class HomeGymDemoData {
+  HomeGymDemoData(this.gymId);
+
+  final String? gymId;
+  final HomeMockData _mockData = const HomeMockData();
+
+  late final occupancy = _mockData.getGymOccupancy(gymId);
+  late final forecasts = _mockData.getOccupancyForecasts(gymId);
+  late final exercises = _mockData.getLiveExerciseUsage(gymId);
+  late final equipment = _mockData.getLiveEquipmentUsage(gymId);
+  late final suggestion = _mockData.getLiveUsageSuggestion(gymId);
+  late final conditions = _mockData.getGymConditions(gymId);
+}
+
+class HomeMemberDemoData {
+  HomeMemberDemoData(this.memberId);
+
+  final String? memberId;
+  final HomeMockData _mockData = const HomeMockData();
+
+  late final analysis = _mockData.getSmartProgressAnalysis(memberId);
+}

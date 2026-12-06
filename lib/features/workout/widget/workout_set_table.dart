@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/formatting/decimal_input.dart';
 import 'package:flutter/services.dart';
 import 'package:gymtactx/features/workout/controller/workout_controller.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
@@ -311,7 +312,7 @@ class _WorkoutSetRowState extends State<_WorkoutSetRow> {
   }
 
   void _handleFirstValue(String value) {
-    final parsedValue = double.tryParse(value.replaceAll(',', '.'));
+    final parsedValue = tryParseDecimalInput(value);
 
     if (parsedValue == null) {
       return;
@@ -363,9 +364,7 @@ class _WorkoutSetRowState extends State<_WorkoutSetRow> {
   }
 
   bool get _hasValidInputs {
-    final firstValue = double.tryParse(
-      _firstController.text.replaceAll(',', '.'),
-    );
+    final firstValue = tryParseDecimalInput(_firstController.text);
 
     final secondValue = int.tryParse(_secondController.text);
 

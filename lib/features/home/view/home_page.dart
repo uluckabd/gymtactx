@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/home/controller/gym_feedback_controller.dart';
 import 'package:gymtactx/features/home/model/gym_feedback.dart';
@@ -42,10 +43,10 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final AppStrings _strings = const AppStrings();
-  late _HomeGymDemoData _gymData;
-  late _HomeMemberDemoData _memberData;
+  late HomeGymDemoData _gymData;
+  late HomeMemberDemoData _memberData;
   final GymFeedbackController _feedbackController =
-      GymFeedbackController.instance;
+      AppSession.shared.feedback;
 
   final double _pagePadding = 16;
   final double _sectionSpacing = 20;
@@ -57,8 +58,8 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
 
-    _gymData = _HomeGymDemoData(widget.gymId);
-    _memberData = _HomeMemberDemoData(widget.memberId);
+    _gymData = HomeGymDemoData(widget.gymId);
+    _memberData = HomeMemberDemoData(widget.memberId);
 
     _feedbackController.initialize(
       gymId: widget.gymId,
@@ -71,10 +72,10 @@ class _HomePageState extends State<HomePage> {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.gymId != widget.gymId) {
-      _gymData = _HomeGymDemoData(widget.gymId);
+      _gymData = HomeGymDemoData(widget.gymId);
     }
     if (oldWidget.memberId != widget.memberId) {
-      _memberData = _HomeMemberDemoData(widget.memberId);
+      _memberData = HomeMemberDemoData(widget.memberId);
     }
 
     if (oldWidget.gymId != widget.gymId ||
@@ -240,16 +241,9 @@ class _HomePageState extends State<HomePage> {
   // AppBar
 
   AppBar _buildAppBar() {
-    final theme = Theme.of(context);
-
     return AppBar(
-      leading: Icon(
-        Icons.bolt_rounded,
-        size: 30,
-        color: theme.colorScheme.primary,
-      ),
+      leading: const Icon(Icons.bolt_rounded, size: 30),
       title: _buildAppTitle(),
-      centerTitle: true,
       actions: [
         NotificationBell(onTap: widget.onNotificationsTap),
         const SizedBox(width: 6),
@@ -386,29 +380,6 @@ enum _HomeSection {
 
 // Sadece demo verileri için: ilk kullanımda hesapla, aynı kimlikte yeniden kullan.
 // Gerçek API verilerinde güncellik ve yenileme politikası ayrıca yönetilecek.
-class _HomeGymDemoData {
-  _HomeGymDemoData(this.gymId);
-
-  final String? gymId;
-  final HomeMockData _mockData = const HomeMockData();
-
-  late final occupancy = _mockData.getGymOccupancy(gymId);
-  late final forecasts = _mockData.getOccupancyForecasts(gymId);
-  late final exercises = _mockData.getLiveExerciseUsage(gymId);
-  late final equipment = _mockData.getLiveEquipmentUsage(gymId);
-  late final suggestion = _mockData.getLiveUsageSuggestion(gymId);
-  late final conditions = _mockData.getGymConditions(gymId);
-}
-
-class _HomeMemberDemoData {
-  _HomeMemberDemoData(this.memberId);
-
-  final String? memberId;
-  final HomeMockData _mockData = const HomeMockData();
-
-  late final analysis = _mockData.getSmartProgressAnalysis(memberId);
-}
-
 // Animasyon durumunu ve kartların yerel durumunu koruyan bölüm.
 
 class _HomeAnimatedSection extends StatefulWidget {

@@ -12,8 +12,66 @@ class WorkoutSession {
     this.programName,
     this.trainerName,
     this.estimatedMinutes = 0,
-    this.status = WorkoutSessionStatus.notStarted,
-  });
+    WorkoutSessionStatus status = WorkoutSessionStatus.notStarted,
+  }) : _isSnapshot = false,
+       _status = status,
+       _startedAt = null,
+       _finishedAt = null,
+       _elapsedDuration = Duration.zero,
+       _note = '';
+
+  WorkoutSession.snapshot(WorkoutSession source)
+    : _isSnapshot = true,
+      title = source.title,
+      type = source.type,
+      programName = source.programName,
+      trainerName = source.trainerName,
+      estimatedMinutes = source.estimatedMinutes,
+      exercises = List.unmodifiable(
+        source.exercises.map(WorkoutExercise.snapshot),
+      ),
+      _status = source.status,
+      _startedAt = source.startedAt,
+      _finishedAt = source.finishedAt,
+      _elapsedDuration = source.elapsedDuration,
+      _note = source.note;
+
+  final bool _isSnapshot;
+
+  WorkoutSessionStatus _status;
+  WorkoutSessionStatus get status => _status;
+  set status(WorkoutSessionStatus value) {
+    if (_isSnapshot) throw UnsupportedError('Workout history is read-only.');
+    _status = value;
+  }
+
+  DateTime? _startedAt;
+  DateTime? get startedAt => _startedAt;
+  set startedAt(DateTime? value) {
+    if (_isSnapshot) throw UnsupportedError('Workout history is read-only.');
+    _startedAt = value;
+  }
+
+  DateTime? _finishedAt;
+  DateTime? get finishedAt => _finishedAt;
+  set finishedAt(DateTime? value) {
+    if (_isSnapshot) throw UnsupportedError('Workout history is read-only.');
+    _finishedAt = value;
+  }
+
+  Duration _elapsedDuration;
+  Duration get elapsedDuration => _elapsedDuration;
+  set elapsedDuration(Duration value) {
+    if (_isSnapshot) throw UnsupportedError('Workout history is read-only.');
+    _elapsedDuration = value;
+  }
+
+  String _note;
+  String get note => _note;
+  set note(String value) {
+    if (_isSnapshot) throw UnsupportedError('Workout history is read-only.');
+    _note = value;
+  }
 
   final String title;
   final WorkoutSessionType type;
@@ -24,15 +82,6 @@ class WorkoutSession {
   final int estimatedMinutes;
 
   final List<WorkoutExercise> exercises;
-
-  WorkoutSessionStatus status;
-
-  DateTime? startedAt;
-  DateTime? finishedAt;
-
-  Duration elapsedDuration = Duration.zero;
-
-  String note = '';
 
   int get exerciseCount => exercises.length;
 

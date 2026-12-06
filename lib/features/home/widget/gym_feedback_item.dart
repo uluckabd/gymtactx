@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/theme/app_semantic_colors.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../model/gym_feedback.dart';
@@ -163,20 +164,19 @@ class GymFeedbackItem extends StatelessWidget {
 
   Color _getStatusColor(BuildContext context) {
     final theme = Theme.of(context);
-    final bool isDark = theme.brightness == Brightness.dark;
 
     switch (feedback.status) {
       case GymFeedbackStatus.pending:
-        return isDark ? Colors.amber : Colors.orange.shade900;
+        return theme.warningColor;
 
       case GymFeedbackStatus.inReview:
-        return isDark ? Colors.lightBlue : Colors.blue.shade800;
+        return theme.infoColor;
 
       case GymFeedbackStatus.resolved:
-        return isDark ? Colors.lightGreen : Colors.green.shade800;
+        return theme.successColor;
 
       case GymFeedbackStatus.rejected:
-        return theme.colorScheme.error;
+        return theme.errorColor;
     }
   }
 

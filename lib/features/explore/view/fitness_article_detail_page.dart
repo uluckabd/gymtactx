@@ -1,5 +1,7 @@
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/explore/controller/explore_favorites_controller.dart';
+import 'package:gymtactx/product/animation/image_frame_transition.dart';
+import 'package:gymtactx/features/explore/widget/explore_cover_decoration.dart';
 import 'package:gymtactx/features/explore/widget/explore_favorite_button.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
@@ -21,13 +23,12 @@ class FitnessArticleDetailPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(_strings.articleDetail),
-        centerTitle: true,
         actions: [
           ExploreFavoriteButton(
-            isFavorite: () => ExploreFavoritesController.instance
+            isFavorite: () => AppSession.shared.favorites
                 .isArticleFavorite(article.id),
             onTap: () =>
-                ExploreFavoritesController.instance.toggleArticle(article.id),
+                AppSession.shared.favorites.toggleArticle(article.id),
           ),
         ],
       ),
@@ -96,19 +97,7 @@ class FitnessArticleDetailPage extends StatelessWidget {
         width: double.infinity,
         height: 200,
         fit: BoxFit.cover,
-        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-          if (wasSynchronouslyLoaded ||
-              MediaQuery.disableAnimationsOf(context)) {
-            return child;
-          }
-
-          return AnimatedOpacity(
-            opacity: frame == null ? 0 : 1,
-            duration: AppAnimationDuration.cardEntrance,
-            curve: AppAnimationCurve.entrance,
-            child: child,
-          );
-        },
+        frameBuilder: fadeInImageFrame,
         errorBuilder: (context, error, stackTrace) {
           return _buildPlaceholder(context);
         },
@@ -126,13 +115,11 @@ class FitnessArticleDetailPage extends StatelessWidget {
       height: 200,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        gradient: LinearGradient(
+        gradient: ExploreCoverDecoration.gradient(
+          theme.colorScheme,
+          tintOpacity: 0.18,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            theme.colorScheme.primary.withValues(alpha: 0.18),
-            theme.colorScheme.surface,
-          ],
         ),
         border: Border.all(color: theme.colorScheme.outline),
       ),

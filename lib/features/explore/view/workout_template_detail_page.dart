@@ -1,9 +1,11 @@
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/image_frame_transition.dart';
+import 'package:gymtactx/features/explore/widget/explore_cover_decoration.dart';
 import '../../../product/animation/app_animation_curve.dart';
 import '../../../product/animation/app_animation_duration.dart';
 import '../../../product/animation/fade_slide_animation.dart';
 import '../../../product/language/app_strings.dart';
-import '../controller/explore_favorites_controller.dart';
 import '../model/exercise_detail.dart';
 import '../model/workout_template.dart';
 import '../widget/explore_favorite_button.dart';
@@ -51,11 +53,10 @@ class WorkoutTemplateDetailPage extends StatelessWidget {
   }
 
   AppBar _buildAppBar() {
-    final controller = ExploreFavoritesController.instance;
+    final controller = AppSession.shared.favorites;
 
     return AppBar(
       title: Text(_strings.programDetail),
-      centerTitle: true,
       actions: [
         ExploreFavoriteButton(
           isFavorite: () => controller.isProgramFavorite(program.id),
@@ -79,18 +80,7 @@ class WorkoutTemplateDetailPage extends StatelessWidget {
         height: 200,
         width: double.infinity,
         fit: BoxFit.cover,
-        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-          if (wasSynchronouslyLoaded ||
-              MediaQuery.disableAnimationsOf(context)) {
-            return child;
-          }
-          return AnimatedOpacity(
-            opacity: frame == null ? 0 : 1,
-            duration: AppAnimationDuration.cardEntrance,
-            curve: AppAnimationCurve.entrance,
-            child: child,
-          );
-        },
+        frameBuilder: fadeInImageFrame,
         errorBuilder: (context, error, stackTrace) {
           return _buildPlaceholder(context);
         },
@@ -105,11 +95,9 @@ class WorkoutTemplateDetailPage extends StatelessWidget {
       height: 200,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        gradient: LinearGradient(
-          colors: [
-            theme.colorScheme.primary.withValues(alpha: 0.20),
-            theme.colorScheme.surface,
-          ],
+        gradient: ExploreCoverDecoration.gradient(
+          theme.colorScheme,
+          tintOpacity: 0.20,
         ),
         border: Border.all(color: theme.colorScheme.outline),
       ),

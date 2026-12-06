@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/explore/widget/explore_result_tile.dart';
+import 'package:gymtactx/product/widgets/app_filter_chip.dart';
+import 'package:gymtactx/product/theme/app_semantic_colors.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
@@ -122,42 +125,23 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
 
     final bool isSelected = _selectedType == type;
 
-    return ScaleTapAnimation(
-      pressedScale: 0.94,
-      child: ChoiceChip(
-        label: Text(title),
-        selected: isSelected,
-        showCheckmark: false,
-        selectedColor: theme.colorScheme.primary,
-        backgroundColor: theme.colorScheme.surface,
-        chipAnimationStyle: ChipAnimationStyle(
-          selectAnimation: AnimationStyle(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : AppAnimationDuration.navigation,
-            curve: AppAnimationCurve.smooth,
-          ),
-        ),
-        labelStyle: theme.textTheme.labelMedium?.copyWith(
-          color: isSelected
-              ? theme.colorScheme.onPrimary
-              : theme.colorScheme.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
-        ),
-        side: BorderSide(
-          color: isSelected
-              ? theme.colorScheme.primary
-              : theme.colorScheme.outline,
-        ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        onSelected: (_) {
-          if (_selectedType == type) return;
-
-          setState(() {
-            _selectedType = type;
-          });
-        },
+    return AppFilterChip(
+      label: Text(title),
+      selected: isSelected,
+      unselectedOutline: theme.controlOutline,
+      labelStyle: theme.textTheme.labelMedium?.copyWith(
+        color: isSelected
+            ? theme.colorScheme.onPrimary
+            : theme.colorScheme.onSurfaceVariant,
+        fontWeight: FontWeight.w600,
       ),
+      onSelected: () {
+        if (_selectedType == type) return;
+
+        setState(() {
+          _selectedType = type;
+        });
+      },
     );
   }
 
@@ -368,34 +352,19 @@ class _SearchResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final borderRadius = BorderRadius.circular(14);
-
-    return Material(
-      color: Colors.transparent,
-      borderRadius: borderRadius,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Ink(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: borderRadius,
-            border: Border.all(color: theme.colorScheme.outline),
+    return ExploreResultTile(
+      onTap: onTap,
+      child: Row(
+        children: [
+          _buildIcon(context),
+          const SizedBox(width: 12),
+          Expanded(child: _buildInformation(context)),
+          const SizedBox(width: 8),
+          Icon(
+            Icons.chevron_right_rounded,
+            color: theme.colorScheme.onSurfaceVariant,
           ),
-          child: Row(
-            children: [
-              _buildIcon(context),
-              const SizedBox(width: 12),
-              Expanded(child: _buildInformation(context)),
-              const SizedBox(width: 8),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }

@@ -1,3 +1,5 @@
+import 'package:gymtactx/features/progress/model/measurement_history.dart';
+import 'package:gymtactx/features/progress/data/measurement_store.dart';
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
@@ -11,8 +13,6 @@ import '../../../product/language/app_strings.dart';
 import '../model/body_measurement.dart';
 import '../widget/measurement_bottom_sheet.dart';
 
-enum _ChartPeriod { threeMonths, sixMonths, all }
-
 class ProgressPage extends StatefulWidget {
   const ProgressPage({super.key});
 
@@ -24,11 +24,7 @@ class _ProgressPageState extends State<ProgressPage>
     with SingleTickerProviderStateMixin {
   final _strings = const AppStrings();
 
-  final Map<MeasurementType, ValueNotifier<List<BodyMeasurement>>>
-  _measurementsByType = {
-    for (final type in MeasurementType.values)
-      type: ValueNotifier<List<BodyMeasurement>>(const <BodyMeasurement>[]),
-  };
+  final _measurementStore = MeasurementStore();
 
   late final TabController _tabController;
   bool _isMeasurementSheetOpen = false;
@@ -52,9 +48,7 @@ class _ProgressPageState extends State<ProgressPage>
   @override
   void dispose() {
     _tabController.dispose();
-    for (final notifier in _measurementsByType.values) {
-      notifier.dispose();
-    }
+    _measurementStore.dispose();
     super.dispose();
   }
 
@@ -88,7 +82,7 @@ class _ProgressPageState extends State<ProgressPage>
       children: MeasurementType.values.map((type) {
         return ValueListenableBuilder<List<BodyMeasurement>>(
           key: ValueKey(type),
-          valueListenable: _measurementsByType[type]!,
+          valueListenable: _measurementStore.measurements(type),
           builder: (context, measurements, child) =>
               _MeasurementView(type: type, measurements: measurements),
         );
@@ -118,10 +112,6 @@ class _ProgressPageState extends State<ProgressPage>
     );
   }
 
-  List<BodyMeasurement> _getMeasurements(MeasurementType type) {
-    return _measurementsByType[type]!.value;
-  }
-
   Future<void> _handleAddMeasurement() async {
     if (!mounted || _isMeasurementSheetOpen) return;
 
@@ -144,7 +134,7 @@ class _ProgressPageState extends State<ProgressPage>
 
       if (!mounted || measurement == null) return;
 
-      _saveMeasurement(measurement);
+      _measurementStore.save(measurement);
 
       _tabController.animateTo(
         measurement.type.index,
@@ -156,20 +146,6 @@ class _ProgressPageState extends State<ProgressPage>
     } finally {
       _isMeasurementSheetOpen = false;
     }
-  }
-
-  void _saveMeasurement(BodyMeasurement measurement) {
-    final measurements = List<BodyMeasurement>.of(
-      _getMeasurements(measurement.type),
-    );
-    measurements.removeWhere(
-      (item) => DateUtils.isSameDay(item.date, measurement.date),
-    );
-    measurements.add(measurement);
-    measurements.sort((first, second) => first.date.compareTo(second.date));
-
-    _measurementsByType[measurement.type]!.value =
-        List<BodyMeasurement>.unmodifiable(measurements);
   }
 }
 
@@ -194,11 +170,12 @@ class _MeasurementViewState extends State<_MeasurementView>
   final double _sectionSpacing = 24;
   final double _itemSpacing = 12;
 
-  final ValueNotifier<_ChartPeriod> _selectedPeriod =
-      ValueNotifier<_ChartPeriod>(_ChartPeriod.all);
-  final Map<_ChartPeriod, List<BodyMeasurement>> _periodCache = {};
+  final ValueNotifier<MeasurementPeriod> _selectedPeriod =
+      ValueNotifier<MeasurementPeriod>(MeasurementPeriod.all);
+  final Map<MeasurementPeriod, List<BodyMeasurement>> _periodCache = {};
   DateTime? _periodCacheDate;
-  late List<_MonthlyChange> _monthlyChanges;
+  late MeasurementHistory _history;
+  late List<MonthlyChange> _monthlyChanges;
   late Map<Key, int> _monthlyIndices;
   late Map<Key, int> _historyIndices;
 
@@ -224,7 +201,8 @@ class _MeasurementViewState extends State<_MeasurementView>
 
   void _prepareLists() {
     _periodCache.clear();
-    _monthlyChanges = _calculateMonthlyChanges();
+    _history = MeasurementHistory(widget.measurements);
+    _monthlyChanges = _history.monthlyChanges();
     _monthlyIndices = {
       for (int index = 0; index < _monthlyChanges.length; index++)
         _monthKey(_monthlyChanges[index]): index,
@@ -237,7 +215,7 @@ class _MeasurementViewState extends State<_MeasurementView>
     };
   }
 
-  Key _monthKey(_MonthlyChange item) =>
+  Key _monthKey(MonthlyChange item) =>
       ValueKey(DateTime(item.current.date.year, item.current.date.month));
 
   @override
@@ -444,13 +422,13 @@ class _MeasurementViewState extends State<_MeasurementView>
   // Grafik işlemleri
 
   Widget _buildChartCard() {
-    return ValueListenableBuilder<_ChartPeriod>(
+    return ValueListenableBuilder<MeasurementPeriod>(
       valueListenable: _selectedPeriod,
       builder: (context, period, child) => _buildPeriodChartCard(period),
     );
   }
 
-  Widget _buildPeriodChartCard(_ChartPeriod period) {
+  Widget _buildPeriodChartCard(MeasurementPeriod period) {
     final measurements = _getFilteredMeasurements(period);
 
     return Card(
@@ -495,9 +473,9 @@ class _MeasurementViewState extends State<_MeasurementView>
     return _MeasurementChart(measurements: measurements);
   }
 
-  Widget _buildPeriodSelector(_ChartPeriod selectedPeriod) {
+  Widget _buildPeriodSelector(MeasurementPeriod selectedPeriod) {
     return Row(
-      children: _ChartPeriod.values.map((period) {
+      children: MeasurementPeriod.values.map((period) {
         return Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -524,7 +502,10 @@ class _MeasurementViewState extends State<_MeasurementView>
     );
   }
 
-  Color _getPeriodTextColor(_ChartPeriod period, _ChartPeriod selectedPeriod) {
+  Color _getPeriodTextColor(
+    MeasurementPeriod period,
+    MeasurementPeriod selectedPeriod,
+  ) {
     final colorScheme = Theme.of(context).colorScheme;
 
     if (selectedPeriod == period) {
@@ -534,55 +515,36 @@ class _MeasurementViewState extends State<_MeasurementView>
     }
   }
 
-  String _getPeriodTitle(_ChartPeriod period) {
+  String _getPeriodTitle(MeasurementPeriod period) {
     switch (period) {
-      case _ChartPeriod.threeMonths:
+      case MeasurementPeriod.threeMonths:
         return _strings.threeMonths;
 
-      case _ChartPeriod.sixMonths:
+      case MeasurementPeriod.sixMonths:
         return _strings.sixMonths;
 
-      case _ChartPeriod.all:
+      case MeasurementPeriod.all:
         return _strings.allMeasurements;
     }
   }
 
-  void _handlePeriodChanged(_ChartPeriod period) {
+  void _handlePeriodChanged(MeasurementPeriod period) {
     if (_selectedPeriod.value == period) return;
     _selectedPeriod.value = period;
   }
 
-  List<BodyMeasurement> _getFilteredMeasurements(_ChartPeriod period) {
-    if (period == _ChartPeriod.all) return widget.measurements;
+  List<BodyMeasurement> _getFilteredMeasurements(MeasurementPeriod period) {
+    if (period == MeasurementPeriod.all) return widget.measurements;
 
     final now = DateUtils.dateOnly(DateTime.now());
     if (_periodCacheDate != now) {
       _periodCache.clear();
       _periodCacheDate = now;
     }
-    return _periodCache.putIfAbsent(period, () => _filterByPeriod(period, now));
-  }
-
-  List<BodyMeasurement> _filterByPeriod(_ChartPeriod period, DateTime now) {
-    final int monthCount = period == _ChartPeriod.threeMonths ? 3 : 6;
-
-    final DateTime targetMonth = DateTime(now.year, now.month - monthCount, 1);
-
-    final int lastDayOfMonth = DateTime(
-      targetMonth.year,
-      targetMonth.month + 1,
-      0,
-    ).day;
-
-    final DateTime startDate = DateTime(
-      targetMonth.year,
-      targetMonth.month,
-      math.min(now.day, lastDayOfMonth),
+    return _periodCache.putIfAbsent(
+      period,
+      () => _history.forPeriod(period, now),
     );
-
-    return widget.measurements.where((measurement) {
-      return !measurement.date.isBefore(startDate);
-    }).toList();
   }
 
   // İlk ve son ölçüm
@@ -633,34 +595,7 @@ class _MeasurementViewState extends State<_MeasurementView>
     );
   }
 
-  List<_MonthlyChange> _calculateMonthlyChanges() {
-    final Map<DateTime, BodyMeasurement> monthlyData = {};
-
-    for (final measurement in widget.measurements) {
-      final DateTime month = DateTime(
-        measurement.date.year,
-        measurement.date.month,
-      );
-
-      monthlyData[month] = measurement;
-    }
-
-    final List<BodyMeasurement> measurements = monthlyData.values.toList();
-
-    final List<_MonthlyChange> changes = [];
-
-    for (int index = 1; index < measurements.length; index++) {
-      final BodyMeasurement previous = measurements[index - 1];
-
-      final BodyMeasurement current = measurements[index];
-
-      changes.add(_MonthlyChange(previous: previous, current: current));
-    }
-
-    return changes.reversed.toList();
-  }
-
-  Widget _buildMonthlyChangeItem(_MonthlyChange item) {
+  Widget _buildMonthlyChangeItem(MonthlyChange item) {
     final double change = item.current.value - item.previous.value;
 
     return Card(
@@ -815,7 +750,7 @@ class _MeasurementChartState extends State<_MeasurementChart> {
     _spots = [
       for (final measurement in measurements)
         FlSpot(
-          _daysBetween(firstDate, measurement.date).toDouble(),
+          measurementDaysBetween(firstDate, measurement.date).toDouble(),
           measurement.value,
         ),
     ];
@@ -876,14 +811,6 @@ class _MeasurementChartState extends State<_MeasurementChart> {
         ),
       ],
     );
-  }
-
-  int _daysBetween(DateTime first, DateTime last) {
-    final DateTime start = DateTime.utc(first.year, first.month, first.day);
-
-    final DateTime end = DateTime.utc(last.year, last.month, last.day);
-
-    return end.difference(start).inDays;
   }
 
   FlGridData _buildGridData(BuildContext context) {
@@ -957,6 +884,8 @@ class _MeasurementChartState extends State<_MeasurementChart> {
     return LineTouchData(
       enabled: true,
       touchTooltipData: LineTouchTooltipData(
+        // Keep the original fl_chart tooltip surface across app themes.
+        getTooltipColor: (_) => const Color(0xFF526A76),
         getTooltipItems: (spots) {
           return spots.map((spot) {
             return LineTooltipItem(
@@ -1037,13 +966,4 @@ class _AnimatedMeasurementValue extends StatelessWidget {
       },
     );
   }
-}
-
-// Aylık karşılaştırma verisi
-
-class _MonthlyChange {
-  const _MonthlyChange({required this.previous, required this.current});
-
-  final BodyMeasurement previous;
-  final BodyMeasurement current;
 }

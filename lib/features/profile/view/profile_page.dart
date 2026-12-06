@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/achievements/data/achievement_mock_data.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/settings/view/settings_page.dart';
 
@@ -7,7 +8,6 @@ import '../../../product/animation/fade_slide_animation.dart';
 import '../../../product/animation/scale_tap_animation.dart';
 import '../../../product/constants/app_images.dart';
 import '../../../product/language/app_strings.dart';
-import '../../achievements/model/achievement.dart';
 import '../model/user_profile.dart';
 import '../widget/profile_information_card.dart';
 import '../widget/profile_navigation_card.dart';
@@ -296,7 +296,7 @@ class _ProfilePageState extends State<ProfilePage> {
       firstName: 'Ahmet',
       lastName: 'Yılmaz',
       gymName: 'Power Fitness',
-      achievements: _createSampleAchievements(),
+      achievements: createSampleAchievements(),
     );
   }
 
@@ -306,123 +306,4 @@ class _ProfilePageState extends State<ProfilePage> {
 
   // Geçici başarı verileri
 
-  List<Achievement> _createSampleAchievements() {
-    return [
-      Achievement(
-        id: 'first_step',
-        name: _strings.firstStep,
-        description: _strings.firstStepDescription,
-        type: AchievementType.workout,
-        tier: AchievementTier.bronze,
-        target: 1,
-        currentValue: 56,
-        earnedDate: DateTime(2026, 8, 10),
-      ),
-      Achievement(
-        id: 'consistent',
-        name: _strings.consistent,
-        description: _strings.consistentDescription,
-        type: AchievementType.streak,
-        tier: AchievementTier.silver,
-        target: 7,
-        currentValue: 18,
-        earnedDate: DateTime(2026, 8, 25),
-      ),
-      Achievement(
-        id: 'discipline',
-        name: _strings.discipline,
-        description: _strings.disciplineDescription,
-        type: AchievementType.streak,
-        tier: AchievementTier.gold,
-        target: 30,
-        currentValue: 18,
-      ),
-      Achievement(
-        id: 'bronze_athlete',
-        name: _strings.bronzeAthlete,
-        description: _strings.bronzeAthleteDescription,
-        type: AchievementType.workout,
-        tier: AchievementTier.bronze,
-        target: 25,
-        currentValue: 56,
-        earnedDate: DateTime(2026, 9, 20),
-      ),
-      Achievement(
-        id: 'silver_athlete',
-        name: _strings.silverAthlete,
-        description: _strings.silverAthleteDescription,
-        type: AchievementType.workout,
-        tier: AchievementTier.silver,
-        target: 50,
-        currentValue: 56,
-        earnedDate: DateTime(2026, 11, 15),
-      ),
-      Achievement(
-        id: 'gold_athlete',
-        name: _strings.goldAthlete,
-        description: _strings.goldAthleteDescription,
-        type: AchievementType.workout,
-        tier: AchievementTier.gold,
-        target: 100,
-        currentValue: 56,
-      ),
-      Achievement(
-        id: 'new_record',
-        name: _strings.newRecord,
-        description: _strings.newRecordDescription,
-        type: AchievementType.personalRecord,
-        tier: AchievementTier.bronze,
-        target: 1,
-        currentValue: 10,
-        earnedDate: DateTime(2026, 9, 5),
-      ),
-      Achievement(
-        id: 'break_limits',
-        name: _strings.breakLimits,
-        description: _strings.breakLimitsDescription,
-        type: AchievementType.personalRecord,
-        tier: AchievementTier.gold,
-        target: 10,
-        currentValue: 10,
-        earnedDate: DateTime(2026, 11, 28),
-      ),
-      Achievement(
-        id: 'marathoner',
-        name: _strings.marathoner,
-        description: _strings.marathonerDescription,
-        type: AchievementType.workoutDuration,
-        tier: AchievementTier.gold,
-        target: 50,
-        currentValue: 32,
-      ),
-      Achievement(
-        id: 'transformation_started',
-        name: _strings.transformationStarted,
-        description: _strings.transformationStartedDescription,
-        type: AchievementType.bodyMeasurement,
-        tier: AchievementTier.bronze,
-        target: 1,
-        currentValue: 1,
-        earnedDate: DateTime(2026, 8, 12),
-      ),
-      Achievement(
-        id: 'goal_hunter',
-        name: _strings.goalHunter,
-        description: _strings.goalHunterDescription,
-        type: AchievementType.personalGoal,
-        tier: AchievementTier.silver,
-        target: 1,
-        currentValue: 0,
-      ),
-      Achievement(
-        id: 'legend',
-        name: _strings.legend,
-        description: _strings.legendDescription,
-        type: AchievementType.workout,
-        tier: AchievementTier.platinum,
-        target: 365,
-        currentValue: 56,
-      ),
-    ];
-  }
 }

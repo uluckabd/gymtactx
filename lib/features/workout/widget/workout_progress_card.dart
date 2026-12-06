@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/digit_transition.dart';
+import 'package:gymtactx/product/formatting/duration_format.dart';
+import 'package:gymtactx/product/widgets/selection_builder.dart';
 import 'package:gymtactx/features/workout/controller/workout_controller.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 
@@ -21,17 +24,17 @@ class WorkoutProgressCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ProgressValueBuilder<String>(
-            controller: controller,
-            selector: () => controller.session.title,
+          SelectionBuilder<String>(
+            listenable: controller,
+            select: () => controller.session.title,
             builder: (context, title) => _buildTitle(context),
           ),
           const SizedBox(height: 16),
           _buildStatistics(),
           const SizedBox(height: 16),
-          _ProgressValueBuilder<double>(
-            controller: controller,
-            selector: () =>
+          SelectionBuilder<double>(
+            listenable: controller,
+            select: () =>
                 controller.session.progress.clamp(0.0, 1.0).toDouble(),
             builder: (context, progress) => _buildProgress(context, progress),
           ),
@@ -63,9 +66,9 @@ class WorkoutProgressCard extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: _ProgressValueBuilder<String>(
-            controller: controller,
-            selector: () => _formattedDuration,
+          child: SelectionBuilder<String>(
+            listenable: controller.time,
+            select: () => _formattedDuration,
             builder: (context, duration) {
               return _ProgressStatistic(
                 icon: Icons.timer_outlined,
@@ -77,9 +80,9 @@ class WorkoutProgressCard extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: _ProgressValueBuilder<String>(
-            controller: controller,
-            selector: () =>
+          child: SelectionBuilder<String>(
+            listenable: controller,
+            select: () =>
                 '${controller.session.completedSetCount}/'
                 '${controller.session.totalSetCount}',
             builder: (context, sets) {
@@ -93,9 +96,9 @@ class WorkoutProgressCard extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: _ProgressValueBuilder<double>(
-            controller: controller,
-            selector: () => controller.session.totalVolume,
+          child: SelectionBuilder<double>(
+            listenable: controller,
+            select: () => controller.session.totalVolume,
             builder: (context, volume) {
               return _ProgressStatistic(
                 icon: Icons.monitor_weight_outlined,
@@ -150,23 +153,7 @@ class WorkoutProgressCard extends StatelessWidget {
     );
   }
 
-  String get _formattedDuration {
-    final duration = controller.elapsedDuration;
-
-    final hours = duration.inHours;
-    final minutes = duration.inMinutes.remainder(60);
-    final seconds = duration.inSeconds.remainder(60);
-
-    final minuteText = minutes.toString().padLeft(2, '0');
-
-    final secondText = seconds.toString().padLeft(2, '0');
-
-    if (hours > 0) {
-      return '$hours:$minuteText:$secondText';
-    }
-
-    return '$minuteText:$secondText';
-  }
+  String get _formattedDuration => formatElapsedDuration(controller.time.value.elapsed);
 }
 
 class _ProgressStatistic extends StatelessWidget {
@@ -203,24 +190,6 @@ class _ProgressStatistic extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
       ],
-    );
-  }
-
-  static Widget _buildDigitTransition(
-    Widget child,
-    Animation<double> animation,
-  ) {
-    return ClipRect(
-      child: FadeTransition(
-        opacity: animation,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 0.4),
-            end: Offset.zero,
-          ).animate(animation),
-          child: child,
-        ),
-      ),
     );
   }
 
@@ -265,7 +234,7 @@ class _ProgressStatistic extends StatelessWidget {
             duration: AppAnimationDuration.counter,
             switchInCurve: AppAnimationCurve.entrance,
             switchOutCurve: AppAnimationCurve.exit,
-            transitionBuilder: _buildDigitTransition,
+            transitionBuilder: buildDigitTransition,
             child: Text(character, key: ValueKey(character), style: style),
           );
         }),
@@ -273,68 +242,5 @@ class _ProgressStatistic extends StatelessWidget {
     }
 
     return Text(value, style: style);
-  }
-}
-
-class _ProgressValueBuilder<T> extends StatefulWidget {
-  const _ProgressValueBuilder({
-    required this.controller,
-    required this.selector,
-    required this.builder,
-  });
-
-  final WorkoutController controller;
-  final T Function() selector;
-  final Widget Function(BuildContext context, T value) builder;
-
-  @override
-  State<_ProgressValueBuilder<T>> createState() =>
-      _ProgressValueBuilderState<T>();
-}
-
-class _ProgressValueBuilderState<T> extends State<_ProgressValueBuilder<T>> {
-  late T _value;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _value = widget.selector();
-    widget.controller.addListener(_handleChange);
-  }
-
-  @override
-  void didUpdateWidget(covariant _ProgressValueBuilder<T> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    if (oldWidget.controller != widget.controller) {
-      oldWidget.controller.removeListener(_handleChange);
-      widget.controller.addListener(_handleChange);
-    }
-
-    _value = widget.selector();
-  }
-
-  void _handleChange() {
-    if (!mounted) return;
-
-    final newValue = widget.selector();
-
-    if (_value == newValue) return;
-
-    setState(() {
-      _value = newValue;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return widget.builder(context, _value);
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_handleChange);
-    super.dispose();
   }
 }

@@ -10,8 +10,29 @@ class WorkoutExercise {
     required this.sets,
     this.recommendedDurationSeconds = 0,
     this.recommendedDistanceKm = 0,
-    this.restSeconds = 90,
-  });
+    int restSeconds = 90,
+  }) : _isSnapshot = false,
+       _restSeconds = restSeconds;
+
+  WorkoutExercise.snapshot(WorkoutExercise source)
+    : _isSnapshot = true,
+      exercise = source.exercise,
+      recommendedSetCount = source.recommendedSetCount,
+      recommendedRepetitions = source.recommendedRepetitions,
+      recommendedWeight = source.recommendedWeight,
+      recommendedDurationSeconds = source.recommendedDurationSeconds,
+      recommendedDistanceKm = source.recommendedDistanceKm,
+      sets = List.unmodifiable(source.sets.map(WorkoutSet.snapshot)),
+      _restSeconds = source.restSeconds;
+
+  final bool _isSnapshot;
+
+  int _restSeconds;
+  int get restSeconds => _restSeconds;
+  set restSeconds(int value) {
+    if (_isSnapshot) throw UnsupportedError('Workout history is read-only.');
+    _restSeconds = value;
+  }
 
   final Exercise exercise;
 
@@ -22,8 +43,6 @@ class WorkoutExercise {
   final double recommendedDistanceKm;
 
   final List<WorkoutSet> sets;
-
-  int restSeconds;
 
   int get setCount => sets.length;
 

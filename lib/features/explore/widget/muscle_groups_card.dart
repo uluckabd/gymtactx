@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/animation/image_frame_transition.dart';
+import 'package:gymtactx/features/explore/widget/explore_cover_decoration.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
@@ -54,9 +56,7 @@ class MuscleGroupsCard extends StatelessWidget {
         Expanded(
           child: Text(
             _strings.muscleGroups,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: theme.textTheme.titleLarge,
           ),
         ),
         ScaleTapAnimation(
@@ -153,20 +153,7 @@ class _MuscleGroupItem extends StatelessWidget {
       path,
       width: double.infinity,
       fit: BoxFit.cover,
-      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-        final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
-
-        if (wasSynchronouslyLoaded || areAnimationsDisabled) {
-          return child;
-        }
-
-        return AnimatedOpacity(
-          opacity: frame == null ? 0 : 1,
-          duration: AppAnimationDuration.cardEntrance,
-          curve: AppAnimationCurve.entrance,
-          child: child,
-        );
-      },
+      frameBuilder: fadeInImageFrame,
       errorBuilder: (context, error, stackTrace) {
         return _buildPlaceholder(context);
       },
@@ -181,13 +168,11 @@ class _MuscleGroupItem extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: ExploreCoverDecoration.gradient(
+          theme.colorScheme,
+          tintOpacity: 0.10,
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            theme.colorScheme.primary.withValues(alpha: 0.10),
-            theme.colorScheme.surface,
-          ],
         ),
       ),
       child: Center(
