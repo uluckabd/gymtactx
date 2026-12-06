@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/workout/active_workout_page.dart';
+import 'package:gymtactx/features/workout/view/active_workout_page.dart';
 import 'package:gymtactx/features/workout/controller/workout_controller.dart';
 import 'package:gymtactx/features/workout/view/free_workout_page.dart';
 import 'package:gymtactx/features/workout/view/workout_history_page.dart';

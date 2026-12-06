@@ -8,7 +8,7 @@ import '../../product/animation/fade_slide_animation.dart';
 import '../../product/animation/scale_tap_animation.dart';
 import '../../product/language/app_strings.dart';
 import '../../product/widgets/app_password_field.dart';
-import '../main/main_page.dart';
+import '../main/view/main_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});

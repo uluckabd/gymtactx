@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gymtactx/features/calendar/view/calendar_page.dart';
 import 'package:gymtactx/features/nutrition/view/nutrition_page.dart';
 import 'package:gymtactx/features/program/view/program_page.dart';
-import 'package:gymtactx/features/settings/settings_page.dart';
+import 'package:gymtactx/features/settings/view/settings_page.dart';
 
 import '../../product/animation/app_animation_duration.dart';
 import '../../product/animation/app_page_transition.dart';
@@ -14,9 +14,9 @@ import '../achievements/model/achievement.dart';
 import 'model/user_profile.dart';
 import 'widget/profile_information_card.dart';
 import 'widget/profile_navigation_card.dart';
-import '../progress/progress_page.dart';
-import '../achievements/achievements_page.dart';
-import '../gym/my_gym_page.dart';
+import '../progress/view/progress_page.dart';
+import '../achievements/view/achievements_page.dart';
+import '../gym/view/my_gym_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});

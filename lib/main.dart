@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/home/view/home_page.dart';
+import 'package:gymtactx/features/main/view/main_page.dart';
 import 'product/animation/app_animation_curve.dart';
 import 'product/animation/app_animation_duration.dart';
 import 'product/language/app_strings.dart';
@@ -34,7 +34,7 @@ class _MyAppState extends State<MyApp> {
       controller: _themeController,
       child: ListenableBuilder(
         listenable: _themeController,
-        child: HomePage(),
+        child: MainPage(),
         builder: (context, child) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,

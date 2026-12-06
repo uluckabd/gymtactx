@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/auth/login_page.dart';
+import 'package:gymtactx/features/auth/view/login_page.dart';
 import 'package:gymtactx/features/explore/controller/explore_favorites_controller.dart';
 import 'package:gymtactx/features/explore/service/explore_search_service.dart';
 import 'package:gymtactx/features/home/controller/gym_feedback_controller.dart';
