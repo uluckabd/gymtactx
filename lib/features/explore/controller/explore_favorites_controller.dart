@@ -17,31 +17,46 @@ class ExploreFavoritesController extends ChangeNotifier {
   final Set<String> _programIds = {};
   final Set<String> _articleIds = {};
 
+  // Favori önbellekleri
+
+  List<ExerciseDetail>? _exerciseCache;
+  List<WorkoutTemplate>? _programCache;
+  List<FitnessArticle>? _articleCache;
+
   // Favori hareketler
 
   List<ExerciseDetail> get favoriteExercises {
-    return _mockData
-        .getExerciseDetails()
-        .where((exercise) => _exerciseIds.contains(exercise.id))
-        .toList();
+    return _exerciseCache ??= _exerciseIds.isEmpty
+        ? const <ExerciseDetail>[]
+        : List<ExerciseDetail>.unmodifiable(
+            _mockData.getExerciseDetails().where(
+              (exercise) => _exerciseIds.contains(exercise.id),
+            ),
+          );
   }
 
   // Favori programlar
 
   List<WorkoutTemplate> get favoritePrograms {
-    return _mockData
-        .getWorkoutTemplates()
-        .where((program) => _programIds.contains(program.id))
-        .toList();
+    return _programCache ??= _programIds.isEmpty
+        ? const <WorkoutTemplate>[]
+        : List<WorkoutTemplate>.unmodifiable(
+            _mockData.getWorkoutTemplates().where(
+              (program) => _programIds.contains(program.id),
+            ),
+          );
   }
 
   // Favori makaleler
 
   List<FitnessArticle> get favoriteArticles {
-    return _mockData
-        .getFitnessArticles()
-        .where((article) => _articleIds.contains(article.id))
-        .toList();
+    return _articleCache ??= _articleIds.isEmpty
+        ? const <FitnessArticle>[]
+        : List<FitnessArticle>.unmodifiable(
+            _mockData.getFitnessArticles().where(
+              (article) => _articleIds.contains(article.id),
+            ),
+          );
   }
 
   // Favori sayıları
@@ -72,37 +87,59 @@ class ExploreFavoritesController extends ChangeNotifier {
 
   void toggleExercise(String id) {
     _toggleFavorite(_exerciseIds, id);
+
+    _exerciseCache = null;
+
+    notifyListeners();
   }
 
   // Program ekleme ve çıkarma
 
   void toggleProgram(String id) {
     _toggleFavorite(_programIds, id);
+
+    _programCache = null;
+
+    notifyListeners();
   }
 
   // Makale ekleme ve çıkarma
 
   void toggleArticle(String id) {
     _toggleFavorite(_articleIds, id);
+
+    _articleCache = null;
+
+    notifyListeners();
   }
 
   void _toggleFavorite(Set<String> ids, String id) {
-    if (ids.contains(id)) {
-      ids.remove(id);
-    } else {
+    if (!ids.remove(id)) {
       ids.add(id);
     }
+  }
 
-    notifyListeners();
+  // Tüm önbellekleri temizleme
+
+  void _clearCache() {
+    _exerciseCache = null;
+    _programCache = null;
+    _articleCache = null;
   }
 
   // Oturum kapatıldığında kullanılacak
 
   void clearFavorites() {
+    final bool hadFavorites = totalCount > 0;
+
     _exerciseIds.clear();
     _programIds.clear();
     _articleIds.clear();
 
-    notifyListeners();
+    _clearCache();
+
+    if (hadFavorites) {
+      notifyListeners();
+    }
   }
 }

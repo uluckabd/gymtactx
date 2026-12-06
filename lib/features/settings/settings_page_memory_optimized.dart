@@ -1,5 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/auth/login_page.dart';
+import 'package:gymtactx/features/explore/controller/explore_favorites_controller.dart';
+import 'package:gymtactx/features/explore/service/explore_search_service.dart';
+import 'package:gymtactx/features/notifications/controller/notification_controller.dart';
+import 'package:gymtactx/product/animation/app_page_transition.dart';
 
+import '../../product/animation/app_animation_curve.dart';
+import '../../product/animation/app_animation_duration.dart';
+import '../../product/animation/fade_slide_animation.dart';
+import '../../product/animation/scale_tap_animation.dart';
 import '../../product/language/app_strings.dart';
 import '../../product/theme/app_theme_type.dart';
 import '../../product/theme/theme_scope.dart';
@@ -7,11 +16,21 @@ import '../profile/model/user_profile.dart';
 import 'appearance_page.dart';
 import 'model/settings_item.dart';
 import 'widget/settings_section.dart';
+import '../notifications/view/notification_settings_page.dart';
 
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key, required this.profile});
 
   final UserProfile profile;
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  UserProfile get profile => widget.profile;
+  bool _isConfirmationOpen = false;
+  bool _isLoggingOut = false;
 
   final _strings = const AppStrings();
 
@@ -36,17 +55,37 @@ class SettingsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildProfileCard(),
+            FadeSlideAnimation(
+              child: ScaleTapAnimation(
+                pressedScale: 0.97,
+                child: _buildProfileCard(),
+              ),
+            ),
             SizedBox(height: _sectionSpacing),
-            _buildAccountSection(),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 1,
+              child: _buildAccountSection(),
+            ),
             SizedBox(height: _sectionSpacing),
-            _buildPreferencesSection(context),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 2,
+              child: _buildPreferencesSection(context),
+            ),
             SizedBox(height: _sectionSpacing),
-            _buildSupportSection(),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 3,
+              child: _buildSupportSection(),
+            ),
             SizedBox(height: _sectionSpacing),
-            _buildAccountActions(context),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 4,
+              child: _buildAccountActions(context),
+            ),
             SizedBox(height: _sectionSpacing),
-            _buildFooter(context),
+            FadeSlideAnimation(
+              delay: AppAnimationDuration.staggerInterval * 4,
+              child: _buildFooter(context),
+            ),
           ],
         ),
       ),
@@ -100,7 +139,7 @@ class SettingsPage extends StatelessWidget {
           title: _strings.notifications,
           description: _strings.notificationDescription,
           icon: Icons.notifications_outlined,
-          onTap: _handleNotifications,
+          onTap: () => _handleNotifications(context),
         ),
         SettingsItem(
           title: _strings.appLanguage,
@@ -221,8 +260,10 @@ class SettingsPage extends StatelessWidget {
     // Gizlilik ve güvenlik sayfası.
   }
 
-  void _handleNotifications() {
-    // Bildirim tercihleri sayfası.
+  void _handleNotifications(BuildContext context) {
+    Navigator.of(
+      context,
+    ).push(AppPageTransition<void>(page: const NotificationSettingsPage()));
   }
 
   void _handleLanguage() {
@@ -234,11 +275,9 @@ class SettingsPage extends StatelessWidget {
   }
 
   void _handleAppearance(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => const AppearancePage(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(AppPageTransition<void>(page: const AppearancePage()));
   }
 
   String _currentThemeName(BuildContext context) {
@@ -279,22 +318,45 @@ class SettingsPage extends StatelessWidget {
   // Çıkış yapma
 
   Future<void> _handleLogout(BuildContext context) async {
-    final bool? confirmed = await _showConfirmationDialog(
-      context: context,
-      title: _strings.logout,
-      description: _strings.logoutConfirmation,
-    );
+    if (!mounted || _isLoggingOut || _isConfirmationOpen) return;
 
-    if (confirmed != true || !context.mounted) {
-      return;
+    _isLoggingOut = true;
+
+    try {
+      final confirmed = await _showConfirmationDialog(
+        context: context,
+        title: _strings.logout,
+        description: _strings.logoutConfirmation,
+      );
+
+      if (confirmed != true || !mounted || !context.mounted) return;
+
+      if (ModalRoute.of(context)?.isCurrent != true) return;
+
+      FocusScope.of(context).unfocus();
+
+      NotificationController.instance.clearNotifications();
+      ExploreFavoritesController.instance.clearFavorites();
+      GymFeedbackController.instance.clearFeedbacks();
+
+      const ExploreSearchService().invalidateIndex();
+
+      Navigator.of(context).pushAndRemoveUntil<void>(
+        AppPageTransition<void>(
+          page: const LoginPage(),
+          beginOffset: Offset.zero,
+        ),
+        (route) => false,
+      );
+    } finally {
+      _isLoggingOut = false;
     }
-
-    // Gerçek çıkış işlemi daha sonra eklenecek.
   }
 
   // Hesap silme
 
   Future<void> _handleDeleteAccount(BuildContext context) async {
+    if (!mounted || _isLoggingOut || _isConfirmationOpen) return;
     final bool? confirmed = await _showConfirmationDialog(
       context: context,
       title: _strings.deleteAccount,
@@ -314,33 +376,41 @@ class SettingsPage extends StatelessWidget {
     required BuildContext context,
     required String title,
     required String description,
-  }) {
-    return showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(title),
-          content: Text(description),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop(false);
-              },
-              child: Text(_strings.cancel),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop(true);
-              },
-              style: TextButton.styleFrom(
-                foregroundColor: Theme.of(dialogContext).colorScheme.error,
+  }) async {
+    if (!mounted || _isConfirmationOpen) return null;
+    _isConfirmationOpen = true;
+    try {
+      return await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) {
+          return AlertDialog(
+            title: Text(title),
+            content: Text(description),
+            actions: [
+              ScaleTapAnimation(
+                pressedScale: 0.94,
+                child: TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: Text(_strings.cancel),
+                ),
               ),
-              child: Text(_strings.confirm),
-            ),
-          ],
-        );
-      },
-    );
+              ScaleTapAnimation(
+                pressedScale: 0.94,
+                child: TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Theme.of(dialogContext).colorScheme.error,
+                  ),
+                  child: Text(_strings.confirm),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    } finally {
+      _isConfirmationOpen = false;
+    }
   }
 }
 
@@ -395,16 +465,25 @@ class _SettingsProfileCard extends StatelessWidget {
   Widget _buildAvatar(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Container(
-      width: _avatarSize,
-      height: _avatarSize,
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: colorScheme.primary.withValues(alpha: 0.08),
-        border: Border.all(color: colorScheme.primary),
+    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.8, end: 1.0),
+      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.slow,
+      curve: AppAnimationCurve.softBounce,
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+      child: Container(
+        width: _avatarSize,
+        height: _avatarSize,
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: colorScheme.primary.withValues(alpha: 0.08),
+          border: Border.all(color: colorScheme.primary),
+        ),
+        child: ClipOval(child: _buildAvatarImage(context)),
       ),
-      child: ClipOval(child: _buildAvatarImage(context)),
     );
   }
 
@@ -418,6 +497,18 @@ class _SettingsProfileCard extends StatelessWidget {
     return Image.network(
       url,
       fit: BoxFit.cover,
+      cacheWidth: (_avatarSize * MediaQuery.devicePixelRatioOf(context)).ceil(),
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded || MediaQuery.disableAnimationsOf(context)) {
+          return child;
+        }
+        return AnimatedOpacity(
+          opacity: frame == null ? 0 : 1,
+          duration: AppAnimationDuration.cardEntrance,
+          curve: AppAnimationCurve.entrance,
+          child: child,
+        );
+      },
       errorBuilder: (context, error, stackTrace) {
         return _buildAvatarPlaceholder(context);
       },

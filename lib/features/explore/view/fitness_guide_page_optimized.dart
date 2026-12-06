@@ -55,7 +55,7 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
 
   @override
   void dispose() {
-    _searchTimer?.cancel();
+    _cancelSearchTimer();
     _searchController.dispose();
     super.dispose();
   }
@@ -223,10 +223,11 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
         onSelected: (_) {
           if (_selectedCategory == category) return;
 
-          _searchTimer?.cancel();
+          _cancelSearchTimer();
+
           setState(() {
             _selectedCategory = category;
-            _searchQuery = _searchController.text;
+            _searchQuery = _searchController.text.trim();
             _refreshArticles();
           });
         },
@@ -342,27 +343,41 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
     );
   }
 
-  void _onSearchChanged(String value) {
+  void _cancelSearchTimer() {
     _searchTimer?.cancel();
-    if (value == _searchQuery) return;
+    _searchTimer = null;
+  }
 
-    if (value.trim().isEmpty) {
-      _applySearch(value);
+  void _onSearchChanged(String value) {
+    _cancelSearchTimer();
+
+    final query = value.trim();
+
+    if (query == _searchQuery) return;
+
+    if (query.isEmpty) {
+      _applySearch(query);
       return;
     }
 
     _searchTimer = Timer(_searchDelay, () {
+      _searchTimer = null;
+
       if (!mounted) return;
-      _applySearch(value);
+
+      _applySearch(query);
     });
   }
 
   void _applySearch(String value) {
-    _searchTimer?.cancel();
-    if (!mounted || value == _searchQuery) return;
+    _cancelSearchTimer();
+
+    final query = value.trim();
+
+    if (!mounted || query == _searchQuery) return;
 
     setState(() {
-      _searchQuery = value;
+      _searchQuery = query;
       _refreshArticles();
     });
   }
@@ -373,8 +388,9 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
   }
 
   void _clearFilters() {
-    _searchTimer?.cancel();
+    _cancelSearchTimer();
     _searchController.clear();
+
     if (_searchQuery.isEmpty && _selectedCategory == null) return;
 
     setState(() {

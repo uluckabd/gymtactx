@@ -59,6 +59,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   bool _isChangingStep = false;
 
   Timer? _resendTimer;
+  DateTime? _resendDeadline;
 
   @override
   Widget build(BuildContext context) {
@@ -325,7 +326,10 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   // Aşama geçişleri
 
   Future<void> _goToStep(_ResetStep step) async {
-    if (_isChangingStep || step == _currentStep) {
+    if (!mounted ||
+        !_pageController.hasClients ||
+        _isChangingStep ||
+        step == _currentStep) {
       return;
     }
 
@@ -349,7 +353,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   }
 
   Future<void> _handleSendCode() async {
-    if (_isChangingStep) {
+    if (_isChangingStep || _currentStep != _ResetStep.email) {
       return;
     }
 
@@ -378,7 +382,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   }
 
   Future<void> _handleVerifyCode() async {
-    if (_isChangingStep) {
+    if (_isChangingStep || _currentStep != _ResetStep.verification) {
       return;
     }
 
@@ -398,6 +402,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   }
 
   void _handleResetPassword() {
+    if (_isChangingStep || _currentStep != _ResetStep.password) return;
+
     FocusScope.of(context).unfocus();
 
     if (!_isPasswordSubmitted) {
@@ -418,6 +424,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   // Geri dönüş işlemleri
 
   void _handleBack() {
+    if (_isChangingStep) return;
+
     switch (_currentStep) {
       case _ResetStep.email:
         _handleBackToLogin();
@@ -434,7 +442,9 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   }
 
   void _handleChangeEmail() {
-    _resendTimer?.cancel();
+    if (_isChangingStep || _currentStep != _ResetStep.verification) return;
+
+    _stopResendTimer();
     _secondsRemaining.value = 0;
 
     _codeController.clear();
@@ -449,6 +459,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   }
 
   void _handleBackToLogin() {
+    if (_isChangingStep || _currentStep != _ResetStep.email) return;
+
     FocusScope.of(context).unfocus();
 
     Navigator.of(context).pop();
@@ -456,9 +468,18 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
   // Geri sayım işlemleri
 
-  void _startResendTimer() {
+  void _stopResendTimer() {
     _resendTimer?.cancel();
+    _resendTimer = null;
+    _resendDeadline = null;
+  }
 
+  void _startResendTimer() {
+    _stopResendTimer();
+
+    _resendDeadline = DateTime.now().add(
+      Duration(seconds: _resendDuration),
+    );
     _secondsRemaining.value = _resendDuration;
 
     _resendTimer = Timer.periodic(
@@ -468,12 +489,18 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   }
 
   void _updateRemainingTime(Timer timer) {
-    if (_secondsRemaining.value > 0) {
-      _secondsRemaining.value--;
+    final deadline = _resendDeadline;
+    if (!mounted || deadline == null || !identical(timer, _resendTimer)) {
+      timer.cancel();
+      return;
     }
 
-    if (_secondsRemaining.value == 0) {
-      timer.cancel();
+    final milliseconds = deadline.difference(DateTime.now()).inMilliseconds;
+    final seconds = (milliseconds / 1000).ceil().clamp(0, _resendDuration).toInt();
+    _secondsRemaining.value = seconds;
+
+    if (seconds == 0) {
+      _stopResendTimer();
     }
   }
 
@@ -486,6 +513,12 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   }
 
   void _handleResendCode() {
+    if (_isChangingStep ||
+        _currentStep != _ResetStep.verification ||
+        _secondsRemaining.value > 0) {
+      return;
+    }
+
     _codeController.clear();
     _codeError.value = null;
 
@@ -502,7 +535,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
   @override
   void dispose() {
-    _resendTimer?.cancel();
+    _stopResendTimer();
 
     _pageController.dispose();
 

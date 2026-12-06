@@ -27,6 +27,7 @@ class WorkoutAnalysisChart extends StatefulWidget {
 
 class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
   final _strings = const AppStrings();
+  static final RegExp _numberPattern = RegExp(r'\B(?=(\d{3})+(?!\d))');
 
   final double _padding = 16;
   final double _spacing = 16;
@@ -317,7 +318,6 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
     final barWidth = _barWidth;
 
     return List.generate(values.length, (index) {
-
       return BarChartGroupData(
         x: index,
         barRods: [
@@ -452,7 +452,7 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
 
   String _formatNumber(num value) {
     return value.round().toString().replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      _numberPattern,
       (match) => '.',
     );
   }

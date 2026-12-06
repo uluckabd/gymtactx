@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/workout/controller/workout_controller_optimized.dart';
 import 'package:gymtactx/features/workout/widget/active_exercise_card_optimized.dart';
+import 'package:gymtactx/features/workout/widget/personal_record_celebration_optimized.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/app_page_transition.dart';
@@ -12,7 +13,6 @@ import 'widget/workout_progress_card.dart';
 import 'widget/rest_timer_card.dart';
 import 'widget/workout_exercise_list.dart';
 import 'widget/workout_tools.dart';
-import 'widget/personal_record_celebration.dart';
 import 'workout_summary_page.dart';
 
 class ActiveWorkoutPage extends StatefulWidget {
@@ -34,6 +34,7 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
 
   bool _recordDialogOpen = false;
   bool _recordCheckScheduled = false;
+  bool _isFinishingWorkout = false;
 
   @override
   void initState() {
@@ -376,34 +377,48 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
   }
 
   Future<void> _handleFinish(BuildContext context) async {
-    final session = controller.session;
+    if (_isFinishingWorkout || !mounted) return;
+
+    final activeController = controller;
+    final session = activeController.session;
 
     if (session.completedSetCount == 0) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(_strings.minimumCompletedSet)));
-
       return;
     }
 
-    final confirmed = await _showFinishDialog(context);
+    _isFinishingWorkout = true;
 
-    if (confirmed != true || !context.mounted) {
-      return;
-    }
+    try {
+      final confirmed = await _showFinishDialog(context);
 
-    final success = controller.finishWorkout();
+      if (confirmed != true ||
+          !context.mounted ||
+          !identical(activeController, controller)) {
+        return;
+      }
 
-    if (!success) {
-      return;
-    }
+      final success = activeController.finishWorkout();
 
-    final saved = await Navigator.of(context).push<bool>(
-      AppPageTransition<bool>(page: WorkoutSummaryPage(session: session)),
-    );
+      if (!success) return;
 
-    if (saved == true && context.mounted) {
-      Navigator.of(context).pop(true);
+      final route = AppPageTransition<bool>(
+        page: WorkoutSummaryPage(session: session),
+      );
+
+      final saved = await Navigator.of(context).push<bool>(route);
+
+      await route.completed;
+
+      if (saved == true &&
+          context.mounted &&
+          identical(activeController, controller)) {
+        Navigator.of(context).pop(true);
+      }
+    } finally {
+      _isFinishingWorkout = false;
     }
   }
 

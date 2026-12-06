@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:gymtactx/features/workout/controller/workout_controller_optimized.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
-import '../controller/workout_controller.dart';
 import '../model/workout_exercise.dart';
 import '../model/workout_set.dart';
 
@@ -421,6 +421,8 @@ class _SetInput extends StatelessWidget {
 
   final bool enabled;
   final bool allowDecimal;
+  static final RegExp _decimalPattern = RegExp(r'[0-9.,]');
+  static final RegExp _integerPattern = RegExp(r'[0-9]');
 
   @override
   Widget build(BuildContext context) {
@@ -438,7 +440,7 @@ class _SetInput extends StatelessWidget {
           keyboardType: TextInputType.numberWithOptions(decimal: allowDecimal),
           inputFormatters: [
             FilteringTextInputFormatter.allow(
-              allowDecimal ? RegExp(r'[0-9.,]') : RegExp(r'[0-9]'),
+              allowDecimal ? _decimalPattern : _integerPattern,
             ),
           ],
           style: Theme.of(

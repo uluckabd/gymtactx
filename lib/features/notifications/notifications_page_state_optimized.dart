@@ -48,7 +48,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
     return _NotificationSnapshot(
       filter: _selectedFilter.value,
       day: DateUtils.dateOnly(DateTime.now()),
-      notifications: _controller.getFilteredNotifications(_selectedFilter.value),
+      notifications: _controller.getFilteredNotifications(
+        _selectedFilter.value,
+      ),
     );
   }
 
@@ -196,10 +198,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
           children: [
             Expanded(
               child: TweenAnimationBuilder<int>(
-                tween: IntTween(
-                  begin: unreadCount,
-                  end: unreadCount,
-                ),
+                tween: IntTween(begin: unreadCount, end: unreadCount),
                 duration: animationsDisabled
                     ? Duration.zero
                     : AppAnimationDuration.slow,
@@ -218,9 +217,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               pressedScale: 0.94,
               enabled: (unreadCount > 0),
               child: TextButton(
-                onPressed: (unreadCount > 0)
-                    ? _controller.markAllAsRead
-                    : null,
+                onPressed: (unreadCount > 0) ? _controller.markAllAsRead : null,
                 child: AnimatedDefaultTextStyle(
                   duration: animationsDisabled
                       ? Duration.zero
@@ -256,10 +253,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   // Bildirim grubu
 
-  List<Widget> _buildSection(
-    String title,
-    _NotificationGroup group,
-  ) {
+  List<Widget> _buildSection(String title, _NotificationGroup group) {
     final theme = Theme.of(context);
     final notifications = group.notifications;
 
@@ -468,11 +462,11 @@ class _NotificationSnapshot {
 
 class _NotificationGroup {
   _NotificationGroup(List<AppNotification> items)
-      : notifications = List<AppNotification>.unmodifiable(items),
-        indices = Map<Key, int>.unmodifiable({
-          for (int index = 0; index < items.length; index++)
-            ValueKey(items[index].id): index,
-        });
+    : notifications = List<AppNotification>.unmodifiable(items),
+      indices = Map<Key, int>.unmodifiable({
+        for (int index = 0; index < items.length; index++)
+          ValueKey(items[index].id): index,
+      });
 
   final List<AppNotification> notifications;
   final Map<Key, int> indices;

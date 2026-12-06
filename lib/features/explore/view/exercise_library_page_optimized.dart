@@ -33,6 +33,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   final double _sectionSpacing = 20;
 
   String _searchQuery = '';
+  static const _searchDebounceDuration = Duration(milliseconds: 300);
   Timer? _searchDebounce;
   late List<ExerciseDetail> _filteredExercises;
   Map<Key, int> _exerciseIndices = {};
@@ -72,7 +73,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
 
   @override
   void dispose() {
-    _searchDebounce?.cancel();
+    _cancelSearchDebounce();
     _searchController.dispose();
     super.dispose();
   }
@@ -93,9 +94,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    FadeSlideAnimation(
-                      child: _buildHeader(),
-                    ),
+                    FadeSlideAnimation(child: _buildHeader()),
                     SizedBox(height: _sectionSpacing),
                     FadeSlideAnimation(
                       delay: AppAnimationDuration.staggerInterval * 1,
@@ -280,7 +279,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       titleBuilder: (muscleGroup) => muscleGroup.title,
       onChanged: (value) {
         if (_selectedMuscleGroup == value) return;
-        _searchDebounce?.cancel();
+        _cancelSearchDebounce();
         setState(() {
           _selectedMuscleGroup = value;
           _searchQuery = _searchController.text.trim();
@@ -310,7 +309,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       titleBuilder: (equipment) => equipment.title,
       onChanged: (value) {
         if (_selectedEquipment == value) return;
-        _searchDebounce?.cancel();
+        _cancelSearchDebounce();
         setState(() {
           _selectedEquipment = value;
           _searchQuery = _searchController.text.trim();
@@ -329,7 +328,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       titleBuilder: (difficulty) => difficulty.title,
       onChanged: (value) {
         if (_selectedDifficulty == value) return;
-        _searchDebounce?.cancel();
+        _cancelSearchDebounce();
         setState(() {
           _selectedDifficulty = value;
           _searchQuery = _searchController.text.trim();
@@ -377,7 +376,8 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
 
           return FadeSlideAnimation(
             key: ValueKey(detail.id),
-            delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+            delay:
+                AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
             child: Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: ScaleTapAnimation(
@@ -438,9 +438,16 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
     );
   }
 
-  void _onSearchChanged(String value) {
+  void _cancelSearchDebounce() {
     _searchDebounce?.cancel();
+    _searchDebounce = null;
+  }
+
+  void _onSearchChanged(String value) {
+    _cancelSearchDebounce();
+
     final query = value.trim();
+
     if (query == _searchQuery) return;
 
     if (query.isEmpty) {
@@ -448,15 +455,22 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       return;
     }
 
-    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+    _searchDebounce = Timer(_searchDebounceDuration, () {
+      _searchDebounce = null;
+
       if (!mounted) return;
+
       _applySearchImmediately();
     });
   }
 
   void _applySearchImmediately() {
-    _searchDebounce?.cancel();
+    _cancelSearchDebounce();
+
+    if (!mounted) return;
+
     final query = _searchController.text.trim();
+
     if (query == _searchQuery) return;
 
     setState(() {
@@ -477,7 +491,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   }
 
   void _clearAllFilters() {
-    _searchDebounce?.cancel();
+    _cancelSearchDebounce();
     _searchController.clear();
     if (!_hasActiveFilters) return;
 

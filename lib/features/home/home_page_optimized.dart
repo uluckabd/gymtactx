@@ -40,8 +40,7 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage>
-    with AutomaticKeepAliveClientMixin {
+class _HomePageState extends State<HomePage> {
   final AppStrings _strings = const AppStrings();
   late _HomeGymDemoData _gymData;
   late _HomeMemberDemoData _memberData;
@@ -51,16 +50,11 @@ class _HomePageState extends State<HomePage>
   final double _pagePadding = 16;
   final double _sectionSpacing = 20;
 
-  @override
-  bool get wantKeepAlive => true;
-
   bool get _hasGymMembership =>
       widget.gymId != null && widget.gymId!.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
-    super.build(context);
-
     return Scaffold(
       appBar: _buildAppBar(),
       body: SafeArea(
@@ -69,9 +63,7 @@ class _HomePageState extends State<HomePage>
           slivers: [
             SliverPadding(
               padding: EdgeInsets.all(_pagePadding),
-              sliver: SliverList(
-                delegate: _buildSectionDelegate(),
-              ),
+              sliver: SliverList(delegate: _buildSectionDelegate()),
             ),
 
             const SliverToBoxAdapter(child: SizedBox(height: 50)),
@@ -301,10 +293,7 @@ class _HomePageState extends State<HomePage>
   // 1. Anlık salon yoğunluğu
 
   Widget _buildGymOccupancySection() {
-    return GymOccupancyCard(
-      occupancy: _gymData.occupancy,
-      isDemo: true,
-    );
+    return GymOccupancyCard(occupancy: _gymData.occupancy, isDemo: true);
   }
 
   // 2. Saatlik yoğunluk tahmini
@@ -333,19 +322,13 @@ class _HomePageState extends State<HomePage>
   // 4. Akıllı gelişim analizi
 
   Widget _buildSmartProgressSection() {
-    return SmartProgressCard(
-      analysis: _memberData.analysis,
-      isDemo: true,
-    );
+    return SmartProgressCard(analysis: _memberData.analysis, isDemo: true);
   }
 
   // 5. Salon koşulları
 
   Widget _buildGymConditionsSection() {
-    return GymConditionsCard(
-      conditions: _gymData.conditions,
-      isDemo: true,
-    );
+    return GymConditionsCard(conditions: _gymData.conditions, isDemo: true);
   }
 
   // Salon üyeliği bulunmayan kullanıcılar

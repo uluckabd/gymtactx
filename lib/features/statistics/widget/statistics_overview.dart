@@ -23,6 +23,7 @@ class _StatisticsOverviewState extends State<StatisticsOverview>
     with AutomaticKeepAliveClientMixin {
   final _strings = const AppStrings();
   final _mockData = const StatisticsMockData();
+  static final RegExp _numberPattern = RegExp(r'\B(?=(\d{3})+(?!\d))');
 
   final double _padding = 16;
   final double _sectionSpacing = 24;
@@ -296,9 +297,6 @@ class _StatisticsOverviewState extends State<StatisticsOverview>
   String _formatNumber(num value) {
     final text = value.round().toString();
 
-    return text.replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (match) => '.',
-    );
+    return text.replaceAllMapped(_numberPattern, (match) => '.');
   }
 }

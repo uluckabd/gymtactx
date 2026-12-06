@@ -75,7 +75,8 @@ class WorkoutController extends ChangeNotifier {
         for (final previousExercise in previousSession.exercises) {
           if (previousExercise.exercise.name != name) continue;
 
-          final eligibleForRecord = !identical(previousSession, session) &&
+          final eligibleForRecord =
+              !identical(previousSession, session) &&
               _isWeightRecordExercise(previousExercise);
 
           for (var index = 0; index < previousExercise.sets.length; index++) {
@@ -85,7 +86,8 @@ class WorkoutController extends ChangeNotifier {
             // Geçmiş sırası korunur: ilk tamamlanmış eşleşme kullanılır.
             previousSets.putIfAbsent(index, () => set);
 
-            if (eligibleForRecord && _isWeightRecordSet(set) &&
+            if (eligibleForRecord &&
+                _isWeightRecordSet(set) &&
                 (maximum == null || set.weight > maximum)) {
               maximum = set.weight;
             }
@@ -139,23 +141,21 @@ class WorkoutController extends ChangeNotifier {
   // Antrenmanı duraklat
 
   void pauseWorkout() {
-    if (!isActive) {
-      return;
-    }
+    if (!isActive) return;
 
     _updateRestTimer();
 
     session.status = WorkoutSessionStatus.paused;
 
     _stopwatch.stop();
-    _timer?.cancel();
+    _cancelTimer();
+
     _restEndTime = null;
 
     session.elapsedDuration = elapsedDuration;
 
     notifyListeners();
   }
-
   // Antrenmana devam et
 
   void resumeWorkout() {
@@ -640,13 +640,16 @@ class WorkoutController extends ChangeNotifier {
         (set.repetitions > 0 || set.durationSeconds > 0 || set.distanceKm > 0);
   }
 
-  void _startTimer() {
+  void _cancelTimer() {
     _timer?.cancel();
+    _timer = null;
+  }
+
+  void _startTimer() {
+    _cancelTimer();
 
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!isActive) {
-        return;
-      }
+      if (!isActive) return;
 
       session.elapsedDuration = elapsedDuration;
 
@@ -673,7 +676,7 @@ class WorkoutController extends ChangeNotifier {
   }
 
   void _stopTimers() {
-    _timer?.cancel();
+    _cancelTimer();
     _stopwatch.stop();
 
     session.elapsedDuration = elapsedDuration;
@@ -684,9 +687,15 @@ class WorkoutController extends ChangeNotifier {
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _cancelTimer();
     _stopwatch.stop();
+
+    _restEndTime = null;
+    _pendingPersonalRecord = null;
+
     _exerciseHistoryCache.clear();
+    _personalRecords.clear();
+    _celebratedRecords.clear();
 
     super.dispose();
   }

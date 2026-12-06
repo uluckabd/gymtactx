@@ -31,6 +31,7 @@ class _ActiveExerciseCardState extends State<ActiveExerciseCard> {
   WorkoutController get controller => widget.controller;
 
   late _ActiveExerciseSnapshot _snapshot;
+  bool _isSetCountSheetOpen = false;
 
   @override
   void initState() {
@@ -298,36 +299,43 @@ class _ActiveExerciseCardState extends State<ActiveExerciseCard> {
   }
 
   Future<void> _handleSetCount(BuildContext context) async {
+    if (_isSetCountSheetOpen || !mounted) return;
+
     final originalController = controller;
     final exercise = controller.currentExercise;
 
-    if (exercise == null) {
-      return;
-    }
+    if (exercise == null || !controller.isActive) return;
 
-    final count = await showModalBottomSheet<int>(
-      context: context,
-      builder: (context) {
-        return _SetCountSheet(
-          initialCount: exercise.setCount,
-          minimumCount: _minimumSetCount(exercise),
-        );
-      },
-    );
+    _isSetCountSheetOpen = true;
 
-    if (count == null ||
-        !context.mounted ||
-        !identical(originalController, controller) ||
-        !identical(exercise, controller.currentExercise)) {
-      return;
-    }
+    try {
+      final count = await showModalBottomSheet<int>(
+        context: context,
+        builder: (context) {
+          return _SetCountSheet(
+            initialCount: exercise.setCount,
+            minimumCount: _minimumSetCount(exercise),
+          );
+        },
+      );
 
-    final success = controller.updateSetCount(count);
+      if (count == null ||
+          !context.mounted ||
+          !identical(originalController, controller) ||
+          !identical(exercise, controller.currentExercise) ||
+          !controller.isActive) {
+        return;
+      }
 
-    if (!success) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(_strings.completedSetWarning)));
+      final success = controller.updateSetCount(count);
+
+      if (!success) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_strings.completedSetWarning)));
+      }
+    } finally {
+      _isSetCountSheetOpen = false;
     }
   }
 

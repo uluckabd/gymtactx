@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/explore/view/favorites_page_memory_optimized.dart';
 import 'package:gymtactx/features/explore/view/fitness_guide_page_optimized.dart';
-import 'package:gymtactx/features/explore/widget/explore_search_results_optimized%20(1).dart';
+import 'package:gymtactx/features/explore/widget/explore_search_results_optimized.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/app_page_transition.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
@@ -19,7 +20,6 @@ import 'service/explore_search_service.dart';
 import 'view/calculators_page_optimized.dart';
 import 'view/exercise_detail_page.dart';
 import 'view/exercise_library_page_optimized.dart';
-import 'view/favorites_page.dart';
 import 'view/fitness_article_detail_page.dart';
 import 'view/workout_template_detail_page.dart';
 import 'view/workout_templates_page_optimized.dart';
@@ -38,8 +38,7 @@ class ExplorePage extends StatefulWidget {
   State<ExplorePage> createState() => _ExplorePageState();
 }
 
-class _ExplorePageState extends State<ExplorePage>
-    with AutomaticKeepAliveClientMixin {
+class _ExplorePageState extends State<ExplorePage> {
   final AppStrings _strings = const AppStrings();
 
   final ExploreMockData _mockData = const ExploreMockData();
@@ -65,20 +64,16 @@ class _ExplorePageState extends State<ExplorePage>
   late final _fitnessArticles = _mockData.getFitnessArticles();
 
   @override
-  bool get wantKeepAlive => true;
-
-  @override
   void dispose() {
-    _searchDebounce?.cancel();
+    _cancelSearchDebounce();
     _searchState.dispose();
     _searchController.dispose();
+
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    super.build(context);
-
     return Scaffold(
       appBar: _buildAppBar(),
       body: SafeArea(
@@ -300,6 +295,10 @@ class _ExplorePageState extends State<ExplorePage>
   }
 
   // Arama işlemleri
+  void _cancelSearchDebounce() {
+    _searchDebounce?.cancel();
+    _searchDebounce = null;
+  }
 
   void _onSearchChanged(String value) {
     final query = value.trim();
@@ -320,10 +319,10 @@ class _ExplorePageState extends State<ExplorePage>
       );
     }
 
-    _searchDebounce = Timer(
-      _searchDebounceDuration,
-      () => _performSearch(query),
-    );
+    _searchDebounce = Timer(_searchDebounceDuration, () {
+      _searchDebounce = null;
+      _performSearch(query);
+    });
   }
 
   void _performSearch(String query) {
@@ -337,8 +336,7 @@ class _ExplorePageState extends State<ExplorePage>
 
   void _submitSearch(String value) {
     _onSearchChanged(value);
-    _searchDebounce?.cancel();
-
+    _cancelSearchDebounce();
     if (_searchState.value?.pending == true) {
       _performSearch(_searchQuery);
     }

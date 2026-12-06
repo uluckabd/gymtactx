@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/auth/reset_password_page_memory_optimized.dart';
 import 'package:gymtactx/features/notifications/controller/notification_controller.dart';
 
 import '../../product/animation/app_page_transition.dart';
@@ -8,7 +9,6 @@ import '../../product/language/app_strings.dart';
 import '../../product/widgets/app_password_field.dart';
 import '../main/main_page.dart';
 import 'member_register_page.dart';
-import 'reset_password_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -231,7 +231,11 @@ class _LoginPageState extends State<LoginPage> {
     FocusScope.of(context).unfocus();
 
     setState(() {
-      _isFormSubmitted = true;
+      if (!_isFormSubmitted) {
+        setState(() {
+          _isFormSubmitted = true;
+        });
+      }
     });
 
     if (!(_formKey.currentState?.validate() ?? false)) {
@@ -244,8 +248,6 @@ class _LoginPageState extends State<LoginPage> {
 
     _openMainPage();
   }
-
-  // Ana sayfaya geçiş
 
   // Ana sayfaya geçiş
 

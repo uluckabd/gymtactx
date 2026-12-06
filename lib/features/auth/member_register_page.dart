@@ -336,9 +336,11 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
   void _handleSave() {
     FocusScope.of(context).unfocus();
 
-    setState(() {
-      _isFormSubmitted = true;
-    });
+    if (!_isFormSubmitted) {
+      setState(() {
+        _isFormSubmitted = true;
+      });
+    }
 
     if (_formKey.currentState?.validate() ?? false) {
       ScaffoldMessenger.of(
@@ -351,16 +353,16 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
   void dispose() {
     _usernameController.dispose();
     _passwordController.dispose();
+    _emailController.dispose();
     _firstNameController.dispose();
     _lastNameController.dispose();
     _gymCodeController.dispose();
 
     _usernameFocusNode.dispose();
     _passwordFocusNode.dispose();
+    _emailFocusNode.dispose();
     _firstNameFocusNode.dispose();
     _lastNameFocusNode.dispose();
-    _emailController.dispose();
-    _emailFocusNode.dispose();
 
     super.dispose();
   }
@@ -480,6 +482,8 @@ class _GymSelectionFieldsState extends State<_GymSelectionFields> {
   }
 
   void _updateCity(String? value) {
+    if (_selectedCity == value) return;
+
     setState(() {
       _selectedCity = value;
       _selectedDistrict = null;
@@ -488,6 +492,8 @@ class _GymSelectionFieldsState extends State<_GymSelectionFields> {
   }
 
   void _updateDistrict(String? value) {
+    if (_selectedDistrict == value) return;
+
     setState(() {
       _selectedDistrict = value;
       _selectedGym = null;
@@ -495,6 +501,8 @@ class _GymSelectionFieldsState extends State<_GymSelectionFields> {
   }
 
   void _updateGym(String? value) {
+    if (_selectedGym == value) return;
+
     setState(() {
       _selectedGym = value;
     });

@@ -3,12 +3,21 @@ import 'package:gymtactx/features/workout/controller/workout_controller_optimize
 
 import '../../../product/language/app_strings.dart';
 
-class WorkoutTools extends StatelessWidget {
+class WorkoutTools extends StatefulWidget {
   const WorkoutTools({super.key, required this.controller});
 
   final WorkoutController controller;
 
+  @override
+  State<WorkoutTools> createState() => _WorkoutToolsState();
+}
+
+class _WorkoutToolsState extends State<WorkoutTools> {
   final _strings = const AppStrings();
+
+  bool _isSheetOpen = false;
+
+  WorkoutController get controller => widget.controller;
 
   @override
   Widget build(BuildContext context) {
@@ -34,35 +43,71 @@ class WorkoutTools extends StatelessWidget {
   }
 
   Future<void> _handleNote(BuildContext context) async {
-    final note = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) {
-        return _WorkoutNoteSheet(initialNote: controller.session.note);
-      },
-    );
+    if (_isSheetOpen || !mounted || !controller.session.isOngoing) {
+      return;
+    }
 
-    if (note != null && context.mounted) {
+    final originalController = controller;
+
+    _isSheetOpen = true;
+
+    try {
+      final note = await showModalBottomSheet<String>(
+        context: context,
+        isScrollControlled: true,
+        builder: (context) {
+          return _WorkoutNoteSheet(
+            initialNote: originalController.session.note,
+          );
+        },
+      );
+
+      if (note == null ||
+          !mounted ||
+          !context.mounted ||
+          !identical(originalController, controller) ||
+          !controller.session.isOngoing) {
+        return;
+      }
+
       controller.updateNote(note);
+    } finally {
+      _isSheetOpen = false;
     }
   }
 
   Future<void> _handleRestSettings(BuildContext context) async {
-    final exercise = controller.currentExercise;
-
-    if (exercise == null) {
+    if (_isSheetOpen || !mounted || !controller.session.isOngoing) {
       return;
     }
 
-    final seconds = await showModalBottomSheet<int>(
-      context: context,
-      builder: (context) {
-        return _RestSettingsSheet(initialSeconds: exercise.restSeconds);
-      },
-    );
+    final originalController = controller;
+    final exercise = controller.currentExercise;
 
-    if (seconds != null && context.mounted) {
+    if (exercise == null) return;
+
+    _isSheetOpen = true;
+
+    try {
+      final seconds = await showModalBottomSheet<int>(
+        context: context,
+        builder: (context) {
+          return _RestSettingsSheet(initialSeconds: exercise.restSeconds);
+        },
+      );
+
+      if (seconds == null ||
+          !mounted ||
+          !context.mounted ||
+          !identical(originalController, controller) ||
+          !identical(exercise, controller.currentExercise) ||
+          !controller.session.isOngoing) {
+        return;
+      }
+
       controller.updateRestSeconds(seconds);
+    } finally {
+      _isSheetOpen = false;
     }
   }
 }

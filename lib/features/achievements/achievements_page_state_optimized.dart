@@ -31,6 +31,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
   late final Map<AchievementFilter, Map<Key, int>> _achievementIndices;
   late final int _earnedCount;
   late final Achievement? _latestAchievement;
+  bool _isAchievementSheetOpen = false;
 
   @override
   void initState() {
@@ -244,15 +245,23 @@ class _AchievementsPageState extends State<AchievementsPage> {
 
   // Rozet detay paneli
 
-  void _handleAchievementTap(Achievement achievement) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) {
-        return _AchievementDetailSheet(achievement: achievement);
-      },
-    );
+  Future<void> _handleAchievementTap(Achievement achievement) async {
+    if (!mounted || _isAchievementSheetOpen) return;
+
+    _isAchievementSheetOpen = true;
+
+    try {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (context) {
+          return _AchievementDetailSheet(achievement: achievement);
+        },
+      );
+    } finally {
+      _isAchievementSheetOpen = false;
+    }
   }
 
   // Geçici rozet verileri

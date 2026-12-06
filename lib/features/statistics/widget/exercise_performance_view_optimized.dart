@@ -40,15 +40,31 @@ class _ExercisePerformanceViewState extends State<ExercisePerformanceView>
   late final List<Exercise> _exercises;
   late Exercise _selectedExercise;
 
+  static const int _maxCachedExercises = 10;
   final Map<String, _ExercisePerformanceData> _performanceCache = {};
 
-  _ExercisePerformanceData get _performanceData =>
-      _performanceCache.putIfAbsent(
-        _selectedExercise.name,
-        () => _ExercisePerformanceData(
-          _mockData.getExercisePerformance(_selectedExercise),
-        ),
-      );
+  _ExercisePerformanceData get _performanceData {
+    final key = _selectedExercise.name;
+
+    final cachedData = _performanceCache.remove(key);
+
+    if (cachedData != null) {
+      _performanceCache[key] = cachedData;
+      return cachedData;
+    }
+
+    final data = _ExercisePerformanceData(
+      _mockData.getExercisePerformance(_selectedExercise),
+    );
+
+    if (_performanceCache.length >= _maxCachedExercises) {
+      _performanceCache.remove(_performanceCache.keys.first);
+    }
+
+    _performanceCache[key] = data;
+
+    return data;
+  }
 
   List<ExercisePerformance> get _performances => _performanceData.performances;
 

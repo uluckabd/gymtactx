@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/settings/settings_page_memory_optimized.dart';
 
 import '../../product/animation/app_animation_duration.dart';
 import '../../product/animation/app_page_transition.dart';
@@ -16,7 +17,6 @@ import '../calendar/calendar_page_state_optimized.dart';
 import '../achievements/achievements_page_state_optimized.dart';
 import '../nutrition/nutrition_page.dart';
 import '../gym/my_gym_page_state_optimized.dart';
-import '../settings/settings_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});

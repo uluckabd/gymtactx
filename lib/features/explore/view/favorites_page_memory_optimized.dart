@@ -31,18 +31,86 @@ class _FavoritesPageState extends State<FavoritesPage>
       ExploreFavoritesController.instance;
 
   late final TabController _tabController;
+  late final ValueNotifier<_FavoriteCategory<ExerciseDetail>> _exercises;
+  late final ValueNotifier<_FavoriteCategory<WorkoutTemplate>> _programs;
+  late final ValueNotifier<_FavoriteCategory<FitnessArticle>> _articles;
 
   @override
   void initState() {
     super.initState();
 
-    _tabController = TabController(length: 3, vsync: this, animationDuration: AppAnimationDuration.pageTransition);
+    _tabController = TabController(
+      length: 3,
+      vsync: this,
+      animationDuration: AppAnimationDuration.pageTransition,
+    );
+    _exercises = ValueNotifier(
+      _FavoriteCategory(
+        _controller.favoriteExercises,
+        _controller.exerciseCount,
+      ),
+    );
+    _programs = ValueNotifier(
+      _FavoriteCategory(_controller.favoritePrograms, _controller.programCount),
+    );
+    _articles = ValueNotifier(
+      _FavoriteCategory(_controller.favoriteArticles, _controller.articleCount),
+    );
+    _controller.addListener(_handleFavoritesChanged);
   }
 
   @override
   void dispose() {
+    _controller.removeListener(_handleFavoritesChanged);
+    _exercises.dispose();
+    _programs.dispose();
+    _articles.dispose();
     _tabController.dispose();
     super.dispose();
+  }
+
+  void _handleFavoritesChanged() {
+    if (!mounted) return;
+
+    _updateCategory(
+      _exercises,
+      _controller.favoriteExercises,
+      _controller.exerciseCount,
+      (item) => item.id,
+    );
+    _updateCategory(
+      _programs,
+      _controller.favoritePrograms,
+      _controller.programCount,
+      (item) => item.id,
+    );
+    _updateCategory(
+      _articles,
+      _controller.favoriteArticles,
+      _controller.articleCount,
+      (item) => item.id,
+    );
+  }
+
+  void _updateCategory<T>(
+    ValueNotifier<_FavoriteCategory<T>> notifier,
+    List<T> items,
+    int count,
+    Object Function(T) idOf,
+  ) {
+    final previous = notifier.value;
+    // Demo modellerinin içeriği sabittir; üyelik ve sıra ID ile karşılaştırılır.
+    if (previous.count == count && previous.items.length == items.length) {
+      bool same = true;
+      for (var index = 0; index < items.length; index++) {
+        if (idOf(previous.items[index]) != idOf(items[index])) {
+          same = false;
+          break;
+        }
+      }
+      if (same) return;
+    }
+    notifier.value = _FavoriteCategory(items, count);
   }
 
   @override
@@ -50,45 +118,50 @@ class _FavoritesPageState extends State<FavoritesPage>
     return Scaffold(
       appBar: AppBar(title: Text(_strings.favorites), centerTitle: true),
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: _controller,
-          builder: (context, child) {
-            return Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      FadeSlideAnimation(
-                        child: _buildHeader(),
-                      ),
-                      const SizedBox(height: 20),
-                      FadeSlideAnimation(
-                        delay: AppAnimationDuration.staggerInterval * 1,
-                        child: _buildSummaryCard(),
-                      ),
-                      const SizedBox(height: 20),
-                      FadeSlideAnimation(
-                        delay: AppAnimationDuration.staggerInterval * 2,
-                        child: _buildTabBar(),
-                      ),
-                    ],
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FadeSlideAnimation(child: _buildHeader()),
+                  const SizedBox(height: 20),
+                  FadeSlideAnimation(
+                    delay: AppAnimationDuration.staggerInterval,
+                    child: _buildSummaryCard(),
                   ),
-                ),
-                Expanded(
-                  child: TabBarView(
-                    controller: _tabController,
-                    children: [
-                      _buildExerciseFavorites(),
-                      _buildProgramFavorites(),
-                      _buildArticleFavorites(),
-                    ],
+                  const SizedBox(height: 20),
+                  FadeSlideAnimation(
+                    delay: AppAnimationDuration.staggerInterval * 2,
+                    child: _buildTabBar(),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              ),
+            ),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  ValueListenableBuilder<_FavoriteCategory<ExerciseDetail>>(
+                    valueListenable: _exercises,
+                    builder: (context, value, child) =>
+                        _buildExerciseFavorites(value.items),
+                  ),
+                  ValueListenableBuilder<_FavoriteCategory<WorkoutTemplate>>(
+                    valueListenable: _programs,
+                    builder: (context, value, child) =>
+                        _buildProgramFavorites(value.items),
+                  ),
+                  ValueListenableBuilder<_FavoriteCategory<FitnessArticle>>(
+                    valueListenable: _articles,
+                    builder: (context, value, child) =>
+                        _buildArticleFavorites(value.items),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -130,29 +203,38 @@ class _FavoritesPageState extends State<FavoritesPage>
       child: Row(
         children: [
           Expanded(
-            child: _FavoriteSummaryItem(
-              icon: Icons.fitness_center_rounded,
-              title: _strings.savedExercises,
-              count: _controller.exerciseCount,
-              onTap: () => _selectTab(0),
+            child: ValueListenableBuilder<_FavoriteCategory<ExerciseDetail>>(
+              valueListenable: _exercises,
+              builder: (context, value, child) => _FavoriteSummaryItem(
+                icon: Icons.fitness_center_rounded,
+                title: _strings.savedExercises,
+                count: value.count,
+                onTap: () => _selectTab(0),
+              ),
             ),
           ),
           _buildSummaryDivider(),
           Expanded(
-            child: _FavoriteSummaryItem(
-              icon: Icons.assignment_outlined,
-              title: _strings.savedPrograms,
-              count: _controller.programCount,
-              onTap: () => _selectTab(1),
+            child: ValueListenableBuilder<_FavoriteCategory<WorkoutTemplate>>(
+              valueListenable: _programs,
+              builder: (context, value, child) => _FavoriteSummaryItem(
+                icon: Icons.assignment_outlined,
+                title: _strings.savedPrograms,
+                count: value.count,
+                onTap: () => _selectTab(1),
+              ),
             ),
           ),
           _buildSummaryDivider(),
           Expanded(
-            child: _FavoriteSummaryItem(
-              icon: Icons.menu_book_rounded,
-              title: _strings.savedArticles,
-              count: _controller.articleCount,
-              onTap: () => _selectTab(2),
+            child: ValueListenableBuilder<_FavoriteCategory<FitnessArticle>>(
+              valueListenable: _articles,
+              builder: (context, value, child) => _FavoriteSummaryItem(
+                icon: Icons.menu_book_rounded,
+                title: _strings.savedArticles,
+                count: value.count,
+                onTap: () => _selectTab(2),
+              ),
             ),
           ),
         ],
@@ -214,20 +296,20 @@ class _FavoritesPageState extends State<FavoritesPage>
 
   // Favori hareketler
 
-  Widget _buildExerciseFavorites() {
-    final List<ExerciseDetail> exercises = _controller.favoriteExercises;
-
+  Widget _buildExerciseFavorites(List<ExerciseDetail> exercises) {
     if (exercises.isEmpty) {
       return _buildEmptyState(_strings.noFavoriteExercises);
     }
 
+    final indices = <Key, int>{
+      for (var index = 0; index < exercises.length; index++)
+        ValueKey(exercises[index].id): index * 2,
+    };
+
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       key: const PageStorageKey('exercises_favorites'),
-      findChildIndexCallback: (key) {
-        final index = exercises.indexWhere((item) => ValueKey(item.id) == key);
-        return index < 0 ? null : index * 2;
-      },
+      findChildIndexCallback: (key) => indices[key],
       itemCount: exercises.length,
       separatorBuilder: (context, index) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
@@ -260,20 +342,20 @@ class _FavoritesPageState extends State<FavoritesPage>
 
   // Favori programlar
 
-  Widget _buildProgramFavorites() {
-    final List<WorkoutTemplate> programs = _controller.favoritePrograms;
-
+  Widget _buildProgramFavorites(List<WorkoutTemplate> programs) {
     if (programs.isEmpty) {
       return _buildEmptyState(_strings.noFavoritePrograms);
     }
 
+    final indices = <Key, int>{
+      for (var index = 0; index < programs.length; index++)
+        ValueKey(programs[index].id): index * 2,
+    };
+
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       key: const PageStorageKey('programs_favorites'),
-      findChildIndexCallback: (key) {
-        final index = programs.indexWhere((item) => ValueKey(item.id) == key);
-        return index < 0 ? null : index * 2;
-      },
+      findChildIndexCallback: (key) => indices[key],
       itemCount: programs.length,
       separatorBuilder: (context, index) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
@@ -302,20 +384,20 @@ class _FavoritesPageState extends State<FavoritesPage>
 
   // Favori makaleler
 
-  Widget _buildArticleFavorites() {
-    final List<FitnessArticle> articles = _controller.favoriteArticles;
-
+  Widget _buildArticleFavorites(List<FitnessArticle> articles) {
     if (articles.isEmpty) {
       return _buildEmptyState(_strings.noFavoriteArticles);
     }
 
+    final indices = <Key, int>{
+      for (var index = 0; index < articles.length; index++)
+        ValueKey(articles[index].id): index * 2,
+    };
+
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       key: const PageStorageKey('articles_favorites'),
-      findChildIndexCallback: (key) {
-        final index = articles.indexWhere((item) => ValueKey(item.id) == key);
-        return index < 0 ? null : index * 2;
-      },
+      findChildIndexCallback: (key) => indices[key],
       itemCount: articles.length,
       separatorBuilder: (context, index) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
@@ -358,10 +440,8 @@ class _FavoritesPageState extends State<FavoritesPage>
                   ? Duration.zero
                   : AppAnimationDuration.slow,
               curve: AppAnimationCurve.softBounce,
-              builder: (context, scale, child) => Transform.scale(
-                scale: scale,
-                child: child,
-              ),
+              builder: (context, scale, child) =>
+                  Transform.scale(scale: scale, child: child),
               child: Icon(
                 Icons.bookmark_border_rounded,
                 color: theme.colorScheme.primary,
@@ -385,11 +465,9 @@ class _FavoritesPageState extends State<FavoritesPage>
   // Sayfa yönlendirmeleri
 
   void _openExercise(ExerciseDetail detail) {
-    Navigator.of(context).push(
-      AppPageTransition<void>(
-        page: ExerciseDetailPage(detail: detail),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(AppPageTransition<void>(page: ExerciseDetailPage(detail: detail)));
   }
 
   void _openProgram(WorkoutTemplate program) {
@@ -402,11 +480,18 @@ class _FavoritesPageState extends State<FavoritesPage>
 
   void _openArticle(FitnessArticle article) {
     Navigator.of(context).push(
-      AppPageTransition<void>(
-        page: FitnessArticleDetailPage(article: article),
-      ),
+      AppPageTransition<void>(page: FitnessArticleDetailPage(article: article)),
     );
   }
+}
+
+// Kategori verisinin değişmez liste kopyası.
+class _FavoriteCategory<T> {
+  _FavoriteCategory(List<T> items, this.count)
+    : items = List<T>.unmodifiable(items);
+
+  final List<T> items;
+  final int count;
 }
 
 // Favori sayısı gösteren özet kartı

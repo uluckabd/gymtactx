@@ -11,6 +11,7 @@ class NotificationController extends ChangeNotifier {
   NotificationController._() {
     _notifications.addAll(_mockData.getNotifications());
     _sortNotifications();
+    _refreshCache();
   }
 
   static final NotificationController instance = NotificationController._();
@@ -19,41 +20,83 @@ class NotificationController extends ChangeNotifier {
 
   final List<AppNotification> _notifications = [];
 
+  final Map<NotificationFilter, List<AppNotification>> _filterCache = {};
+
+  List<AppNotification> _notificationSnapshot = const [];
+
+  int _unreadCount = 0;
+
   NotificationPreferences _preferences = const NotificationPreferences();
 
   // Getter metotları
 
-  List<AppNotification> get notifications => List.unmodifiable(_notifications);
+  List<AppNotification> get notifications => _notificationSnapshot;
 
   NotificationPreferences get preferences => _preferences;
 
-  int get unreadCount {
-    return _notifications.where((notification) => !notification.isRead).length;
+  int get unreadCount => _unreadCount;
+
+  bool get hasUnreadNotifications => _unreadCount > 0;
+
+  // Önbellek yönetimi
+
+  void _refreshCache() {
+    _filterCache.clear();
+
+    _notificationSnapshot = List<AppNotification>.unmodifiable(_notifications);
+
+    _unreadCount = 0;
+
+    for (final notification in _notifications) {
+      if (!notification.isRead) {
+        _unreadCount++;
+      }
+    }
   }
 
-  bool get hasUnreadNotifications => unreadCount > 0;
+  void _notifyNotificationsChanged() {
+    _refreshCache();
+    notifyListeners();
+  }
 
   // Bildirim filtreleme
 
   List<AppNotification> getFilteredNotifications(NotificationFilter filter) {
+    if (filter == NotificationFilter.all) {
+      return notifications;
+    }
+
+    return _filterCache.putIfAbsent(
+      filter,
+      () => _createFilteredNotifications(filter),
+    );
+  }
+
+  List<AppNotification> _createFilteredNotifications(
+    NotificationFilter filter,
+  ) {
     switch (filter) {
       case NotificationFilter.all:
         return notifications;
 
       case NotificationFilter.unread:
-        return _notifications
-            .where((notification) => !notification.isRead)
-            .toList();
+        return List<AppNotification>.unmodifiable(
+          _notifications.where((notification) => !notification.isRead),
+        );
 
       case NotificationFilter.gym:
-        return _notifications
-            .where((notification) => _isGymNotification(notification.type))
-            .toList();
+        return List<AppNotification>.unmodifiable(
+          _notifications.where(
+            (notification) => _isGymNotification(notification.type),
+          ),
+        );
 
       case NotificationFilter.personal:
-        return _notifications
-            .where((notification) => _isPersonalNotification(notification.type))
-            .toList();
+        return List<AppNotification>.unmodifiable(
+          _notifications.where(
+            (notification) => _isPersonalNotification(notification.type),
+          ),
+        );
     }
   }
 
@@ -83,15 +126,13 @@ class NotificationController extends ChangeNotifier {
 
     _notifications[index] = _notifications[index].copyWith(isRead: true);
 
-    notifyListeners();
+    _notifyNotificationsChanged();
   }
 
   // Tüm bildirimleri okundu olarak işaretleme
 
   void markAllAsRead() {
-    if (!hasUnreadNotifications) {
-      return;
-    }
+    if (!hasUnreadNotifications) return;
 
     for (int i = 0; i < _notifications.length; i++) {
       if (!_notifications[i].isRead) {
@@ -99,7 +140,7 @@ class NotificationController extends ChangeNotifier {
       }
     }
 
-    notifyListeners();
+    _notifyNotificationsChanged();
   }
 
   // Yeni bildirim ekleme
@@ -109,37 +150,41 @@ class NotificationController extends ChangeNotifier {
       return;
     }
 
-    final bool alreadyExists = _notifications.any(
+    final alreadyExists = _notifications.any(
       (item) => item.id == notification.id,
     );
 
-    if (alreadyExists) {
-      return;
-    }
+    if (alreadyExists) return;
 
     _notifications.add(notification);
     _sortNotifications();
 
-    notifyListeners();
+    _notifyNotificationsChanged();
   }
 
   // Bildirim silme
 
   void removeNotification(String notificationId) {
-    final int previousLength = _notifications.length;
+    final previousLength = _notifications.length;
 
     _notifications.removeWhere(
       (notification) => notification.id == notificationId,
     );
 
-    if (previousLength != _notifications.length) {
-      notifyListeners();
-    }
+    if (previousLength == _notifications.length) return;
+
+    _notifyNotificationsChanged();
   }
 
   // Bildirim tercihlerini güncelleme
 
   void updatePreferences(NotificationPreferences preferences) {
+    final hasChanges = NotificationType.values.any(
+      (type) => _preferences.isEnabled(type) != preferences.isEnabled(type),
+    );
+
+    if (!hasChanges) return;
+
     _preferences = preferences;
 
     notifyListeners();
@@ -159,18 +204,17 @@ class NotificationController extends ChangeNotifier {
     _notifications.clear();
     _preferences = const NotificationPreferences();
 
-    notifyListeners();
+    _notifyNotificationsChanged();
   }
 
+  // Demo bildirimlerini yükleme
+
   void initializeDemoNotifications() {
-    if (_notifications.isNotEmpty) {
-      return;
-    }
+    if (_notifications.isNotEmpty) return;
 
     _notifications.addAll(_mockData.getNotifications());
-
     _sortNotifications();
 
-    notifyListeners();
+    _notifyNotificationsChanged();
   }
 }

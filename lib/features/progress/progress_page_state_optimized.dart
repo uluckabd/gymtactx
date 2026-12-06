@@ -31,6 +31,7 @@ class _ProgressPageState extends State<ProgressPage>
   };
 
   late final TabController _tabController;
+  bool _isMeasurementSheetOpen = false;
 
   final double _buttonHeight = 52;
   final double _horizontalPadding = 24;
@@ -113,33 +114,39 @@ class _ProgressPageState extends State<ProgressPage>
   }
 
   Future<void> _handleAddMeasurement() async {
-    final MeasurementType currentType =
-        MeasurementType.values[_tabController.index];
+    if (!mounted || _isMeasurementSheetOpen) return;
 
-    final BodyMeasurement? measurement =
-        await showModalBottomSheet<BodyMeasurement>(
-          context: context,
-          isScrollControlled: true,
-          showDragHandle: true,
-          backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-          builder: (context) {
-            return MeasurementBottomSheet(initialType: currentType);
-          },
-        );
+    _isMeasurementSheetOpen = true;
 
-    if (!mounted || measurement == null) {
-      return;
+    try {
+      final MeasurementType currentType =
+          MeasurementType.values[_tabController.index];
+
+      final BodyMeasurement? measurement =
+          await showModalBottomSheet<BodyMeasurement>(
+            context: context,
+            isScrollControlled: true,
+            showDragHandle: true,
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+            builder: (context) {
+              return MeasurementBottomSheet(initialType: currentType);
+            },
+          );
+
+      if (!mounted || measurement == null) return;
+
+      _saveMeasurement(measurement);
+
+      _tabController.animateTo(
+        measurement.type.index,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : AppAnimationDuration.pageTransition,
+        curve: AppAnimationCurve.smooth,
+      );
+    } finally {
+      _isMeasurementSheetOpen = false;
     }
-
-    _saveMeasurement(measurement);
-
-    _tabController.animateTo(
-      measurement.type.index,
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : AppAnimationDuration.pageTransition,
-      curve: AppAnimationCurve.smooth,
-    );
   }
 
   void _saveMeasurement(BodyMeasurement measurement) {

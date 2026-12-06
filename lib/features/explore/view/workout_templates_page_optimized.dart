@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../product/animation/app_animation_curve.dart';
@@ -25,16 +27,35 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
   final TextEditingController _searchController = TextEditingController();
 
   String _searchQuery = '';
+  Timer? _searchDebounce;
+  late List<WorkoutTemplate> _filteredPrograms;
+  Map<Key, int> _programIndices = {};
+  (String, ExerciseDifficulty?, WorkoutGoal?)? _appliedFilters;
 
   ExerciseDifficulty? _selectedDifficulty;
   WorkoutGoal? _selectedGoal;
 
-  List<WorkoutTemplate> get _filteredPrograms {
-    return _mockData.filterPrograms(
-      query: _searchQuery,
+  void _refreshPrograms() {
+    final query = _searchQuery.trim();
+    final filters = (query, _selectedDifficulty, _selectedGoal);
+    if (_appliedFilters == filters) return;
+
+    _filteredPrograms = _mockData.filterPrograms(
+      query: query,
       difficulty: _selectedDifficulty,
       goal: _selectedGoal,
     );
+    _programIndices = {
+      for (int index = 0; index < _filteredPrograms.length; index++)
+        ValueKey(_filteredPrograms[index].id): index,
+    };
+    _appliedFilters = filters;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshPrograms();
   }
 
   bool get _hasActiveFilters =>
@@ -44,6 +65,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -102,10 +124,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
   }
 
   Widget _buildProgramList(List<WorkoutTemplate> programs) {
-    final programIndices = {
-      for (int index = 0; index < programs.length; index++)
-        ValueKey(programs[index].id): index,
-    };
+    final programIndices = _programIndices;
 
     return SliverList(
       delegate: SliverChildBuilderDelegate(
@@ -114,8 +133,8 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
 
           return FadeSlideAnimation(
             key: ValueKey(program.id),
-            delay: AppAnimationDuration.staggerInterval *
-                (index > 4 ? 4 : index),
+            delay:
+                AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
             child: Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: ScaleTapAnimation(
@@ -161,13 +180,11 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
     return TextField(
       controller: _searchController,
       textInputAction: TextInputAction.search,
-      onChanged: (value) {
-        if (_searchQuery == value) return;
-        setState(() {
-          _searchQuery = value;
-        });
+      onChanged: _onSearchChanged,
+      onSubmitted: (_) {
+        _applyPendingSearch();
+        FocusScope.of(context).unfocus();
       },
-      onSubmitted: (_) => FocusScope.of(context).unfocus(),
       decoration: InputDecoration(
         hintText: _strings.programSearchHint,
         prefixIcon: const Icon(Icons.search_rounded),
@@ -180,10 +197,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
                   key: const ValueKey('clear_search'),
                   pressedScale: 0.90,
                   child: IconButton(
-                    onPressed: () {
-                      _searchController.clear();
-                      setState(() => _searchQuery = '');
-                    },
+                    onPressed: _clearSearch,
                     icon: const Icon(Icons.close_rounded),
                   ),
                 )
@@ -240,8 +254,10 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
                   titleBuilder: (difficulty) => difficulty.title,
                   onChanged: (value) {
                     if (_selectedDifficulty == value) return;
+                    _searchDebounce?.cancel();
                     setState(() {
                       _selectedDifficulty = value;
+                      _refreshPrograms();
                     });
                   },
                 ),
@@ -256,8 +272,10 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
                   titleBuilder: (goal) => goal.title,
                   onChanged: (value) {
                     if (_selectedGoal == value) return;
+                    _searchDebounce?.cancel();
                     setState(() {
                       _selectedGoal = value;
+                      _refreshPrograms();
                     });
                   },
                 ),
@@ -311,10 +329,8 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
                 ? Duration.zero
                 : AppAnimationDuration.slow,
             curve: AppAnimationCurve.softBounce,
-            builder: (context, scale, child) => Transform.scale(
-              scale: scale,
-              child: child,
-            ),
+            builder: (context, scale, child) =>
+                Transform.scale(scale: scale, child: child),
             child: Icon(
               Icons.search_off_rounded,
               color: theme.colorScheme.primary,
@@ -335,13 +351,51 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
     );
   }
 
-  void _clearFilters() {
+  void _onSearchChanged(String value) {
+    if (_searchQuery == value) return;
+
+    _searchDebounce?.cancel();
+    final visibilityChanged = _searchQuery.isEmpty != value.isEmpty;
+    _searchQuery = value;
+
+    if (value.trim().isEmpty) {
+      setState(_refreshPrograms);
+      return;
+    }
+
+    if (visibilityChanged) setState(() {});
+
+    _searchDebounce = Timer(
+      const Duration(milliseconds: 300),
+      _applyPendingSearch,
+    );
+  }
+
+  void _applyPendingSearch() {
+    _searchDebounce?.cancel();
+    if (!mounted) return;
+
+    final filters = (_searchQuery.trim(), _selectedDifficulty, _selectedGoal);
+    if (_appliedFilters == filters) return;
+
+    setState(_refreshPrograms);
+  }
+
+  void _clearSearch() {
     _searchController.clear();
+    _onSearchChanged('');
+  }
+
+  void _clearFilters() {
+    _searchDebounce?.cancel();
+    _searchController.clear();
+    if (!_hasActiveFilters) return;
 
     setState(() {
       _searchQuery = '';
       _selectedDifficulty = null;
       _selectedGoal = null;
+      _refreshPrograms();
     });
   }
 

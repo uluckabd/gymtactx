@@ -80,16 +80,13 @@ class _PersonalRecordCelebrationState extends State<PersonalRecordCelebration>
             ),
             Positioned.fill(
               child: IgnorePointer(
-                child: AnimatedBuilder(
-                  animation: _animationController,
-                  builder: (context, child) {
-                    return CustomPaint(
-                      painter: _RecordConfettiPainter(
-                        progress: _animationController.value,
-                        color: colorScheme.primary,
-                      ),
-                    );
-                  },
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: _RecordConfettiPainter(
+                      animation: _animationController,
+                      color: colorScheme.primary,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -304,59 +301,66 @@ class _PersonalRecordCelebrationState extends State<PersonalRecordCelebration>
 // Mini konfeti animasyonu
 
 class _RecordConfettiPainter extends CustomPainter {
-  const _RecordConfettiPainter({required this.progress, required this.color});
+  _RecordConfettiPainter({required this.animation, required this.color})
+    : super(repaint: animation);
 
-  final double progress;
+  final Animation<double> animation;
   final Color color;
 
   static const int _particleCount = 32;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (progress >= 1 || progress <= 0) {
-      return;
-    }
-
-    final origin = Offset(size.width / 2, 70);
-
-    final colors = [color, Colors.white, color.withValues(alpha: 0.65)];
-
-    final paint = Paint();
-
-    for (int index = 0; index < _particleCount; index++) {
+  static final List<Offset> _particleOffsets = List<Offset>.generate(
+    _particleCount,
+    (index) {
       final angle = index / _particleCount * 2 * math.pi;
-
       final distance = 70.0 + (index % 5) * 22;
 
-      final x = origin.dx + math.cos(angle) * distance * progress;
-
-      final y =
-          origin.dy +
-          math.sin(angle) * distance * progress +
-          150 * progress * progress;
-
-      paint.color = colors[index % colors.length].withValues(
-        alpha: (1 - progress).clamp(0.0, 1.0).toDouble(),
+      return Offset(
+        math.cos(angle) * distance,
+        math.sin(angle) * distance,
       );
+    },
+    growable: false,
+  );
+
+  static final RRect _particleShape = RRect.fromRectAndRadius(
+    const Rect.fromLTWH(-2.5, -5, 5, 10),
+    const Radius.circular(1.5),
+  );
+
+  final Paint _paint = Paint();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final progress = animation.value;
+
+    if (progress >= 1 || progress <= 0) return;
+
+    final origin = Offset(size.width / 2, 70);
+    final alpha = (1 - progress).clamp(0.0, 1.0).toDouble();
+    final primaryColor = color.withValues(alpha: alpha);
+    final whiteColor = Colors.white.withValues(alpha: alpha);
+    final gravity = 150 * progress * progress;
+    final rotation = progress * math.pi * 2;
+
+    for (int index = 0; index < _particleCount; index++) {
+      final offset = _particleOffsets[index];
+      final x = origin.dx + offset.dx * progress;
+      final y = origin.dy + offset.dy * progress + gravity;
+
+      // Önceki çizimde tüm renklerin alfa değeri aynı şekilde eziliyordu.
+      _paint.color = index % 3 == 1 ? whiteColor : primaryColor;
 
       canvas.save();
       canvas.translate(x, y);
-      canvas.rotate(index + progress * math.pi * 2);
-
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(-2.5, -5, 5, 10),
-          const Radius.circular(1.5),
-        ),
-        paint,
-      );
-
+      canvas.rotate(index + rotation);
+      canvas.drawRRect(_particleShape, _paint);
       canvas.restore();
     }
   }
 
   @override
   bool shouldRepaint(covariant _RecordConfettiPainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.color != color;
+    return oldDelegate.animation != animation || oldDelegate.color != color;
   }
 }

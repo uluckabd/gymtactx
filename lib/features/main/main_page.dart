@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/explore/explore_page_optimized.dart';
-import 'package:gymtactx/features/gym/my_gym_page.dart';
+import 'package:gymtactx/features/gym/my_gym_page_state_optimized.dart';
 import 'package:gymtactx/features/home/data/home_mock_data.dart';
 import 'package:gymtactx/features/home/home_page_optimized.dart';
 import 'package:gymtactx/features/home/view/gym_feedback_history_page.dart';
 import 'package:gymtactx/features/notifications/model/app_notification.dart';
 import 'package:gymtactx/features/notifications/model/notification_type.dart';
-import 'package:gymtactx/features/notifications/notifications_page.dart';
+import 'package:gymtactx/features/notifications/notifications_page_state_optimized.dart';
 import 'package:gymtactx/features/workout/workout_page_optimized.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';

@@ -166,8 +166,7 @@ class ProfileInformationCard extends StatelessWidget {
       );
     }
 
-    final achievements = profile.latestAchievements.toList();
-
+    final achievements = profile.latestAchievements;
     return ScaleTapAnimation(
       pressedScale: 0.96,
       child: InkWell(
@@ -298,6 +297,7 @@ class _ProfileAvatar extends StatelessWidget {
     return Image.network(
       url,
       fit: BoxFit.cover,
+      cacheWidth: (_size * MediaQuery.devicePixelRatioOf(context)).ceil(),
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
         if (wasSynchronouslyLoaded || MediaQuery.disableAnimationsOf(context)) {
           return child;

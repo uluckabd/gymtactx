@@ -37,6 +37,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
   final double _itemSpacing = 10;
 
   late WorkoutController _controller;
+  bool _isOpeningWorkout = false;
+  bool _isOpeningFreeWorkout = false;
 
   WorkoutSession? _lastCompletedSession;
 
@@ -322,65 +324,46 @@ class _WorkoutPageState extends State<WorkoutPage> {
   // Yönlendirme işlemleri
 
   Future<void> _handleStartWorkout() async {
-    if (_session.status == WorkoutSessionStatus.notStarted) {
-      _controller.startWorkout();
-      if (_session.isOngoing) {
+    if (_isOpeningWorkout || !mounted) return;
+
+    _isOpeningWorkout = true;
+
+    try {
+      if (_session.status == WorkoutSessionStatus.notStarted) {
+        _controller.startWorkout();
+
+        if (_session.isOngoing) {
+          setState(() {});
+        }
+      }
+
+      if (!_session.isOngoing) return;
+
+      final controller = _controller;
+
+      final route = AppPageTransition<bool>(
+        page: ActiveWorkoutPage(controller: controller),
+      );
+
+      final saved = await Navigator.of(context).push<bool>(route);
+
+      await route.completed;
+
+      if (!mounted || !identical(controller, _controller)) {
+        return;
+      }
+
+      if (saved == true) {
+        _handleWorkoutSaved();
+      } else {
         setState(() {});
       }
-    }
-
-    if (!_session.isOngoing) {
-      return;
-    }
-
-    final saved = await Navigator.of(context).push<bool>(
-      AppPageTransition<bool>(page: ActiveWorkoutPage(controller: _controller)),
-    );
-
-    if (!mounted) return;
-
-    if (saved == true) {
-      _handleWorkoutSaved();
-    } else {
-      // Aktif ekranda değişen hareketleri ve oturum durumunu yenile.
-      setState(() {});
+    } finally {
+      _isOpeningWorkout = false;
     }
   }
 
-  void _handleWorkoutSaved() {
-    final oldController = _controller;
-
-    setState(() {
-      _lastCompletedSession = oldController.session;
-
-      _workoutHistory.insert(0, oldController.session);
-
-      _controller = WorkoutController(
-        session: _createSampleWorkout(),
-        workoutHistory: _workoutHistory,
-      );
-    });
-
-    oldController.dispose();
-
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(_strings.workoutSaved)));
-  }
-
-  Future<void> _handleFreeWorkout() async {
-    if (_session.isOngoing) {
-      return;
-    }
-
-    final session = await Navigator.of(context).push<WorkoutSession>(
-      AppPageTransition<WorkoutSession>(page: const FreeWorkoutPage()),
-    );
-
-    if (session == null || !mounted || _session.isOngoing) {
-      return;
-    }
-
+  void _replaceController(WorkoutSession session) {
     final oldController = _controller;
 
     setState(() {
@@ -390,9 +373,50 @@ class _WorkoutPageState extends State<WorkoutPage> {
       );
     });
 
-    oldController.dispose();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      oldController.dispose();
+    });
+  }
 
-    await _handleStartWorkout();
+  void _handleWorkoutSaved() {
+    final completedSession = _controller.session;
+
+    _lastCompletedSession = completedSession;
+    _workoutHistory.insert(0, completedSession);
+
+    _replaceController(_createSampleWorkout());
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(_strings.workoutSaved)));
+  }
+
+  Future<void> _handleFreeWorkout() async {
+    if (_isOpeningFreeWorkout || _isOpeningWorkout || _session.isOngoing) {
+      return;
+    }
+
+    _isOpeningFreeWorkout = true;
+
+    try {
+      final route = AppPageTransition<WorkoutSession>(
+        page: const FreeWorkoutPage(),
+      );
+
+      final session = await Navigator.of(context).push<WorkoutSession>(route);
+
+      await route.completed;
+
+      if (!mounted || session == null || _session.isOngoing) {
+        return;
+      }
+
+      _replaceController(session);
+
+      await _handleStartWorkout();
+    } finally {
+      _isOpeningFreeWorkout = false;
+    }
   }
 
   void _handleHistory() {

@@ -12,7 +12,10 @@ class GymFeedbackController extends ChangeNotifier {
 
   final List<GymFeedback> _feedbacks = [];
 
-  final Set<String> _initializedAccounts = {};
+  final Set<({String gymId, String memberId})> _initializedAccounts = {};
+
+  final Map<({String gymId, String memberId}), List<GymFeedback>>
+  _feedbackCache = {};
 
   int _idCounter = 0;
 
@@ -21,7 +24,7 @@ class GymFeedbackController extends ChangeNotifier {
   void initialize({required String? gymId, required String? memberId}) {
     if (gymId == null || memberId == null) return;
 
-    final String accountKey = '$gymId:$memberId';
+    final accountKey = (gymId: gymId, memberId: memberId);
 
     if (_initializedAccounts.contains(accountKey)) {
       return;
@@ -32,6 +35,7 @@ class GymFeedbackController extends ChangeNotifier {
     );
 
     _initializedAccounts.add(accountKey);
+    _feedbackCache.remove(accountKey);
   }
 
   // Kullanıcıya ait bildirimler
@@ -41,12 +45,20 @@ class GymFeedbackController extends ChangeNotifier {
     required String? memberId,
   }) {
     if (gymId == null || memberId == null) {
-      return [];
+      return const <GymFeedback>[];
     }
 
-    return _feedbacks.where((feedback) {
-      return feedback.gymId == gymId && feedback.memberId == memberId;
-    }).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final accountKey = (gymId: gymId, memberId: memberId);
+
+    return _feedbackCache.putIfAbsent(accountKey, () {
+      final feedbacks = _feedbacks.where((feedback) {
+        return feedback.gymId == gymId && feedback.memberId == memberId;
+      }).toList();
+
+      feedbacks.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+      return List<GymFeedback>.unmodifiable(feedbacks);
+    });
   }
 
   // Son bildirim
@@ -55,14 +67,18 @@ class GymFeedbackController extends ChangeNotifier {
     required String? gymId,
     required String? memberId,
   }) {
-    final List<GymFeedback> feedbacks = getFeedbacks(
-      gymId: gymId,
-      memberId: memberId,
-    );
+    final feedbacks = getFeedbacks(gymId: gymId, memberId: memberId);
 
-    if (feedbacks.isEmpty) return null;
+    return feedbacks.isEmpty ? null : feedbacks.first;
+  }
 
-    return feedbacks.first;
+  // Kullanıcıya ait önbelleği temizleme
+
+  void _invalidateAccountCache({
+    required String gymId,
+    required String memberId,
+  }) {
+    _feedbackCache.remove((gymId: gymId, memberId: memberId));
   }
 
   // Yeni bildirim oluşturma
@@ -88,10 +104,12 @@ class GymFeedbackController extends ChangeNotifier {
       status: GymFeedbackStatus.pending,
       createdAt: now,
       equipmentId: equipmentId,
-      imagePaths: List.unmodifiable(imagePaths),
+      imagePaths: List<String>.unmodifiable(imagePaths),
     );
 
     _feedbacks.add(feedback);
+
+    _invalidateAccountCache(gymId: gymId, memberId: memberId);
 
     notifyListeners();
 
@@ -105,17 +123,21 @@ class GymFeedbackController extends ChangeNotifier {
     required GymFeedbackStatus status,
     String? managementResponse,
   }) {
-    final int index = _feedbacks.indexWhere(
+    final index = _feedbacks.indexWhere(
       (feedback) => feedback.id == feedbackId,
     );
 
     if (index == -1) return;
 
-    _feedbacks[index] = _feedbacks[index].copyWith(
+    final current = _feedbacks[index];
+
+    _feedbacks[index] = current.copyWith(
       status: status,
       managementResponse: managementResponse,
       updatedAt: DateTime.now(),
     );
+
+    _invalidateAccountCache(gymId: current.gymId, memberId: current.memberId);
 
     notifyListeners();
   }
@@ -123,9 +145,16 @@ class GymFeedbackController extends ChangeNotifier {
   // Oturum kapatıldığında kullanılacak
 
   void clearFeedbacks() {
+    final hadData = _feedbacks.isNotEmpty || _initializedAccounts.isNotEmpty;
+
     _feedbacks.clear();
     _initializedAccounts.clear();
+    _feedbackCache.clear();
 
-    notifyListeners();
+    _idCounter = 0;
+
+    if (hadData) {
+      notifyListeners();
+    }
   }
 }
