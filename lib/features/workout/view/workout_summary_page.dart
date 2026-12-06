@@ -166,7 +166,7 @@ class WorkoutSummaryPage extends StatelessWidget {
         numericValue: session.elapsedDuration.inSeconds.toDouble(),
         valueFormatter: (value) =>
             _formatDuration(Duration(seconds: value.round())),
-        animate: !isHistoryView,
+        shouldAnimate: !isHistoryView,
       ),
       _SummaryStatisticCard(
         icon: Icons.layers_outlined,
@@ -174,16 +174,15 @@ class WorkoutSummaryPage extends StatelessWidget {
         title: _strings.completedSets,
         numericValue: session.completedSetCount.toDouble(),
         valueFormatter: (value) => '${value.round()}/${session.totalSetCount}',
-        animate: !isHistoryView,
+        shouldAnimate: !isHistoryView,
       ),
       _SummaryStatisticCard(
         icon: Icons.monitor_weight_outlined,
-        value: '${_formatNumber(session.totalVolume)} ${_strings.kilogram}',
+        value: _strings.formatWeight(session.totalVolume),
         title: _strings.totalVolume,
         numericValue: session.totalVolume,
-        valueFormatter: (value) =>
-            '${_formatNumber(value)} ${_strings.kilogram}',
-        animate: !isHistoryView,
+        valueFormatter: (value) => _strings.formatWeight(value),
+        shouldAnimate: !isHistoryView,
       ),
       _SummaryStatisticCard(
         icon: Icons.fitness_center,
@@ -191,7 +190,7 @@ class WorkoutSummaryPage extends StatelessWidget {
         title: _strings.performedExercises,
         numericValue: session.performedExerciseCount.toDouble(),
         valueFormatter: (value) => '${value.round()}/${session.exerciseCount}',
-        animate: !isHistoryView,
+        shouldAnimate: !isHistoryView,
       ),
     ];
 
@@ -311,12 +310,6 @@ class WorkoutSummaryPage extends StatelessWidget {
     return '${minutes.toString().padLeft(2, '0')}:'
         '${seconds.toString().padLeft(2, '0')}';
   }
-
-  String _formatNumber(double value) {
-    return value == value.truncateToDouble()
-        ? value.toStringAsFixed(0)
-        : value.toStringAsFixed(1);
-  }
 }
 
 // İstatistik kartı
@@ -328,12 +321,12 @@ class _SummaryStatisticCard extends StatelessWidget {
     required this.title,
     required this.numericValue,
     required this.valueFormatter,
-    required this.animate,
+    required this.shouldAnimate,
   });
 
   final double numericValue;
   final String Function(double) valueFormatter;
-  final bool animate;
+  final bool shouldAnimate;
   final IconData icon;
   final String value;
   final String title;
@@ -359,7 +352,7 @@ class _SummaryStatisticCard extends StatelessWidget {
           const SizedBox(height: 12),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: !animate || MediaQuery.disableAnimationsOf(context)
+            child: !shouldAnimate || MediaQuery.disableAnimationsOf(context)
                 ? Text(value, style: theme.textTheme.headlineSmall)
                 : TweenAnimationBuilder<double>(
                     tween: Tween<double>(begin: 0, end: numericValue),
@@ -411,8 +404,7 @@ class _SummaryExerciseCard extends StatelessWidget {
         ),
         title: Text(exercise.exercise.name, style: theme.textTheme.titleSmall),
         subtitle: Text(
-          '${exercise.completedSetCount}/'
-          '${exercise.setCount} ${_strings.set}',
+          _strings.setProgress(exercise.completedSetCount, exercise.setCount),
           style: theme.textTheme.bodySmall,
         ),
         children: [_buildSetDetails(context)],
@@ -455,10 +447,7 @@ class _SummaryExerciseCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Text(
-            '${_strings.set} ${index + 1}',
-            style: theme.textTheme.bodySmall,
-          ),
+          Text(_strings.setNumber(index + 1), style: theme.textTheme.bodySmall),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -476,25 +465,14 @@ class _SummaryExerciseCard extends StatelessWidget {
 
   String _formatSet(WorkoutSet set) {
     if (exercise.recommendedDistanceKm > 0) {
-      return '${_formatNumber(set.distanceKm)} '
-          '${_strings.kilometer} · '
-          '${set.durationSeconds} ${_strings.second}';
+      return _strings.distanceAndDuration(set.distanceKm, set.durationSeconds);
     }
 
     if (exercise.recommendedDurationSeconds > 0) {
-      return '${_formatNumber(set.weight)} '
-          '${_strings.kilogram} · '
-          '${set.durationSeconds} ${_strings.second}';
+      return _strings.weightAndDuration(set.weight, set.durationSeconds);
     }
 
-    return '${_formatNumber(set.weight)} '
-        '${_strings.kilogram} × ${set.repetitions}';
-  }
-
-  String _formatNumber(double value) {
-    return value == value.truncateToDouble()
-        ? value.toStringAsFixed(0)
-        : value.toStringAsFixed(1);
+    return _strings.weightAndRepetitions(set.weight, set.repetitions);
   }
 }
 

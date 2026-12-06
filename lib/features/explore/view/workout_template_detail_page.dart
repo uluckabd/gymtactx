@@ -237,7 +237,7 @@ class WorkoutTemplateDetailPage extends StatelessWidget {
                   (index > 3 ? 3 : index),
               child: _TemplateWorkoutDayCard(
                 day: day,
-                initiallyExpanded: index == 0,
+                isInitiallyExpanded: index == 0,
               ),
             );
           },
@@ -312,11 +312,11 @@ class _TemplateSummaryCard extends StatelessWidget {
 class _TemplateWorkoutDayCard extends StatelessWidget {
   const _TemplateWorkoutDayCard({
     required this.day,
-    required this.initiallyExpanded,
+    required this.isInitiallyExpanded,
   });
 
   final TemplateWorkoutDay day;
-  final bool initiallyExpanded;
+  final bool isInitiallyExpanded;
 
   final AppStrings _strings = const AppStrings();
 
@@ -331,7 +331,7 @@ class _TemplateWorkoutDayCard extends StatelessWidget {
 
     return ExpansionTile(
       key: PageStorageKey(day.dayNumber),
-      initiallyExpanded: initiallyExpanded,
+      initiallyExpanded: isInitiallyExpanded,
       expansionAnimationStyle: AnimationStyle(
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
@@ -355,7 +355,7 @@ class _TemplateWorkoutDayCard extends StatelessWidget {
         ),
       ),
       subtitle: Text(
-        '${day.exercises.length} ${_strings.exercises}',
+        _strings.programExerciseCount(day.exercises.length),
         style: theme.textTheme.bodySmall,
       ),
       children: [
@@ -430,8 +430,7 @@ class _TemplateExerciseRow extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                '${_strings.restTime}: '
-                '${exercise.restSeconds} ${_strings.second}',
+                _strings.restDuration(exercise.restSeconds),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

@@ -432,7 +432,7 @@ class WorkoutController extends ChangeNotifier {
 
   // Varsayılan dinlenme süresini güncelle
 
-  void updateRestSeconds(int seconds) {
+  void updateCurrentExerciseRestDuration(int seconds) {
     final exercise = currentExercise;
 
     if (exercise == null ||

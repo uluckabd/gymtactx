@@ -175,7 +175,7 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
       spacing: 8,
       runSpacing: 8,
       children: [
-        _buildCategoryChip(title: _strings.allTime, category: null),
+        _buildCategoryChip(title: _strings.filterAll, category: null),
         ...FitnessArticleCategory.values.map(
           (category) =>
               _buildCategoryChip(title: category.title, category: category),
@@ -253,7 +253,7 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
               ? Duration.zero
               : AppAnimationDuration.counter,
           child: Text(
-            '$count ${_strings.articlesFound}',
+            _strings.matchingArticles(count),
             key: ValueKey(count),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -282,7 +282,7 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
                 pressedScale: 0.97,
                 child: FitnessArticleCard(
                   article: article,
-                  showSummary: true,
+                  shouldShowSummary: true,
                   onTap: () => _openArticle(article),
                 ),
               ),
@@ -298,7 +298,7 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
   Widget _buildEmptyState() {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Padding(
       padding: const EdgeInsets.all(32),
@@ -306,10 +306,10 @@ class _FitnessGuidePageState extends State<FitnessGuidePage> {
         children: [
           TweenAnimationBuilder<double>(
             tween: Tween<double>(
-              begin: animationsDisabled ? 1.0 : 0.65,
+              begin: areAnimationsDisabled ? 1.0 : 0.65,
               end: 1.0,
             ),
-            duration: animationsDisabled
+            duration: areAnimationsDisabled
                 ? Duration.zero
                 : AppAnimationDuration.slow,
             curve: AppAnimationCurve.softBounce,

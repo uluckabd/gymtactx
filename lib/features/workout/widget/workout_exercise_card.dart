@@ -119,34 +119,28 @@ class WorkoutExerciseCard extends StatelessWidget {
 
   String get _recommendationText {
     final int sets = workoutExercise.recommendedSetCount;
-    final int reps = workoutExercise.recommendedRepetitions;
+    final int repetitions = workoutExercise.recommendedRepetitions;
     final int seconds = workoutExercise.recommendedDurationSeconds;
     final double distance = workoutExercise.recommendedDistanceKm;
 
     if (seconds > 0) {
       if (seconds % 60 == 0) {
-        return '$sets × ${seconds ~/ 60} ${_strings.minute}';
+        return _strings.setsByMinutes(sets, seconds ~/ 60);
       }
 
-      return '$sets × $seconds ${_strings.second}';
+      return _strings.setsBySeconds(sets, seconds);
     }
 
     if (distance > 0) {
-      return '$sets × ${_formatNumber(distance)} km';
+      return _strings.setsByDistance(sets, distance);
     }
 
-    if (reps > 0) {
-      return '$sets × $reps';
+    if (repetitions > 0) {
+      return '$sets × $repetitions';
     }
 
-    return '$sets ${_strings.set}';
+    return _strings.setsLabel(sets);
   }
 
-  String _formatNumber(double value) {
-    if (value == value.truncateToDouble()) {
-      return value.toStringAsFixed(0);
-    }
-
-    return value.toString();
-  }
+  String _formatNumber(double value) => _strings.formatNumber(value);
 }

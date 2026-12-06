@@ -166,7 +166,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
         FocusScope.of(context).unfocus();
       },
       decoration: InputDecoration(
-        hintText: _strings.exerciseSearchHint,
+        hintText: _strings.searchExercise,
         prefixIcon: const Icon(Icons.search_rounded),
         suffixIcon: ValueListenableBuilder<TextEditingValue>(
           valueListenable: _searchController,
@@ -241,12 +241,13 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: _searchController,
           builder: (context, value, child) {
-            final enabled = _hasActiveFilters || value.text.isNotEmpty;
+            final canClearFiltersOrSearch =
+                _hasActiveFilters || value.text.isNotEmpty;
             return ScaleTapAnimation(
-              enabled: enabled,
+              isEnabled: canClearFiltersOrSearch,
               pressedScale: 0.94,
               child: TextButton(
-                onPressed: enabled ? _clearAllFilters : null,
+                onPressed: canClearFiltersOrSearch ? _clearAllFilters : null,
                 child: Text(_strings.clearFilters),
               ),
             );
@@ -273,7 +274,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   Widget _buildMuscleGroupFilter() {
     return _ExerciseFilterDropdown<MuscleGroup>(
       label: _strings.muscleGroup,
-      allLabel: _strings.allTime,
+      allLabel: _strings.filterAll,
       value: _selectedMuscleGroup,
       values: MuscleGroup.values,
       titleBuilder: (muscleGroup) => muscleGroup.title,
@@ -303,7 +304,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   Widget _buildEquipmentFilter() {
     return _ExerciseFilterDropdown<ExerciseEquipment>(
       label: _strings.equipment,
-      allLabel: _strings.allTime,
+      allLabel: _strings.filterAll,
       value: _selectedEquipment,
       values: ExerciseEquipment.values,
       titleBuilder: (equipment) => equipment.title,
@@ -322,7 +323,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   Widget _buildDifficultyFilter() {
     return _ExerciseFilterDropdown<ExerciseDifficulty>(
       label: _strings.difficultyLevel,
-      allLabel: _strings.allTime,
+      allLabel: _strings.filterAll,
       value: _selectedDifficulty,
       values: ExerciseDifficulty.values,
       titleBuilder: (difficulty) => difficulty.title,
@@ -356,7 +357,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
               ? Duration.zero
               : AppAnimationDuration.counter,
           child: Text(
-            '$count ${_strings.exercisesFound}',
+            _strings.matchingExercises(count),
             key: ValueKey(count),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -419,7 +420,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
           ),
           const SizedBox(height: 16),
           Text(
-            _strings.noExercisesFound,
+            _strings.noMatchingExercises,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,

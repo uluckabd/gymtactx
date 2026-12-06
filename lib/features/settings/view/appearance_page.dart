@@ -94,8 +94,7 @@ class AppearancePage extends StatelessWidget {
             );
           },
           child: Text(
-            '${_strings.activeTheme}: '
-            '${_getThemeName(currentTheme)}',
+            _strings.activeThemeLabel(_getThemeName(currentTheme)),
             key: ValueKey(currentTheme),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.primary,
@@ -325,10 +324,10 @@ class _ThemeOptionCard extends StatelessWidget {
   Widget _buildSelectionIndicator(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return AnimatedSwitcher(
-      duration: animationsDisabled
+      duration: areAnimationsDisabled
           ? Duration.zero
           : AppAnimationDuration.normal,
       transitionBuilder: _buildSelectionTransition,
@@ -356,14 +355,16 @@ class _ThemeOptionCard extends StatelessWidget {
   Widget _buildAnimatedPreviewProgress() {
     return Builder(
       builder: (context) {
-        final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+        final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(
+          context,
+        );
 
         return TweenAnimationBuilder<double>(
           tween: Tween<double>(
-            begin: animationsDisabled ? 0.65 : 0.0,
+            begin: areAnimationsDisabled ? 0.65 : 0.0,
             end: 0.65,
           ),
-          duration: animationsDisabled
+          duration: areAnimationsDisabled
               ? Duration.zero
               : AppAnimationDuration.progress,
           curve: AppAnimationCurve.entrance,

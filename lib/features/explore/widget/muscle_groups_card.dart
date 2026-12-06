@@ -154,9 +154,9 @@ class _MuscleGroupItem extends StatelessWidget {
       width: double.infinity,
       fit: BoxFit.cover,
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-        final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+        final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
-        if (wasSynchronouslyLoaded || animationsDisabled) {
+        if (wasSynchronouslyLoaded || areAnimationsDisabled) {
           return child;
         }
 
@@ -176,7 +176,7 @@ class _MuscleGroupItem extends StatelessWidget {
   Widget _buildPlaceholder(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       width: double.infinity,
@@ -193,10 +193,10 @@ class _MuscleGroupItem extends StatelessWidget {
       child: Center(
         child: TweenAnimationBuilder<double>(
           tween: Tween<double>(
-            begin: animationsDisabled ? 1.0 : 0.70,
+            begin: areAnimationsDisabled ? 1.0 : 0.70,
             end: 1.0,
           ),
-          duration: animationsDisabled
+          duration: areAnimationsDisabled
               ? Duration.zero
               : AppAnimationDuration.slow,
           curve: AppAnimationCurve.softBounce,

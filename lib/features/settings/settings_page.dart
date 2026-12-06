@@ -238,7 +238,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 8),
         Text(
-          '${_strings.version} $_appVersion',
+          _strings.versionLabel(_appVersion),
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 4),
@@ -324,13 +324,13 @@ class _SettingsPageState extends State<SettingsPage> {
     _isLoggingOut = true;
 
     try {
-      final confirmed = await _showConfirmationDialog(
+      final isConfirmed = await _showConfirmationDialog(
         context: context,
         title: _strings.logout,
         description: _strings.logoutConfirmation,
       );
 
-      if (confirmed != true || !mounted || !context.mounted) return;
+      if (isConfirmed != true || !mounted || !context.mounted) return;
 
       if (ModalRoute.of(context)?.isCurrent != true) return;
 
@@ -338,7 +338,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
       NotificationController.instance.clearNotifications();
       ExploreFavoritesController.instance.clearFavorites();
-      GymFeedbackController.instance.clearFeedbacks();
+      GymFeedbackController.instance.clearFeedbackEntries();
 
       const ExploreSearchService().invalidateIndex();
 
@@ -358,13 +358,13 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> _handleDeleteAccount(BuildContext context) async {
     if (!mounted || _isLoggingOut || _isConfirmationOpen) return;
-    final bool? confirmed = await _showConfirmationDialog(
+    final bool? isConfirmed = await _showConfirmationDialog(
       context: context,
       title: _strings.deleteAccount,
       description: _strings.deleteAccountConfirmation,
     );
 
-    if (confirmed != true || !context.mounted) {
+    if (isConfirmed != true || !context.mounted) {
       return;
     }
 
@@ -466,11 +466,13 @@ class _SettingsProfileCard extends StatelessWidget {
   Widget _buildAvatar(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.8, end: 1.0),
-      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.slow,
+      tween: Tween<double>(begin: areAnimationsDisabled ? 1.0 : 0.8, end: 1.0),
+      duration: areAnimationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.slow,
       curve: AppAnimationCurve.softBounce,
       builder: (context, scale, child) =>
           Transform.scale(scale: scale, child: child),

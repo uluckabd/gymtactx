@@ -89,7 +89,7 @@ class ExerciseLibraryCard extends StatelessWidget {
   Widget _buildPlaceholderImage(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       width: _imageSize,
@@ -99,8 +99,8 @@ class ExerciseLibraryCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.75, end: 1.0),
-        duration: animationsDisabled
+        tween: Tween<double>(begin: areAnimationsDisabled ? 1.0 : 0.75, end: 1.0),
+        duration: areAnimationsDisabled
             ? Duration.zero
             : AppAnimationDuration.slow,
         curve: AppAnimationCurve.softBounce,

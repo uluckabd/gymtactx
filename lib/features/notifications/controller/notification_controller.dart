@@ -36,7 +36,7 @@ class NotificationController extends ChangeNotifier {
 
   int get unreadCount => _unreadCount;
 
-  bool get hasUnreadNotifications => _unreadCount > 0;
+  bool get _hasUnreadNotifications => _unreadCount > 0;
 
   // Önbellek yönetimi
 
@@ -132,7 +132,7 @@ class NotificationController extends ChangeNotifier {
   // Tüm bildirimleri okundu olarak işaretleme
 
   void markAllAsRead() {
-    if (!hasUnreadNotifications) return;
+    if (!_hasUnreadNotifications) return;
 
     for (int i = 0; i < _notifications.length; i++) {
       if (!_notifications[i].isRead) {

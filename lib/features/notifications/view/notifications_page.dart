@@ -9,7 +9,7 @@ import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 import '../../../product/language/app_strings.dart';
 import '../controller/notification_controller.dart';
 import '../model/app_notification.dart';
-import '../widget/notification_filter.dart';
+import '../widget/notification_filter_bar.dart';
 import '../widget/notification_item.dart';
 
 class NotificationsPage extends StatefulWidget {
@@ -182,7 +182,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   Widget _buildHeader(int unreadCount) {
     final theme = Theme.of(context);
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,13 +199,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
             Expanded(
               child: TweenAnimationBuilder<int>(
                 tween: IntTween(begin: unreadCount, end: unreadCount),
-                duration: animationsDisabled
+                duration: areAnimationsDisabled
                     ? Duration.zero
                     : AppAnimationDuration.slow,
                 curve: AppAnimationCurve.entrance,
                 builder: (context, count, child) {
                   return Text(
-                    '$count ${_strings.unreadNotifications}',
+                    _strings.unreadNotificationTotal(count),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -215,11 +215,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
             ),
             ScaleTapAnimation(
               pressedScale: 0.94,
-              enabled: (unreadCount > 0),
+              isEnabled: (unreadCount > 0),
               child: TextButton(
                 onPressed: (unreadCount > 0) ? _controller.markAllAsRead : null,
                 child: AnimatedDefaultTextStyle(
-                  duration: animationsDisabled
+                  duration: areAnimationsDisabled
                       ? Duration.zero
                       : AppAnimationDuration.normal,
                   style: (theme.textTheme.labelSmall ?? const TextStyle())
@@ -243,23 +243,39 @@ class _NotificationsPageState extends State<NotificationsPage> {
   List<Widget> _buildNotificationSections(_NotificationSnapshot snapshot) {
     return [
       if (snapshot.today.notifications.isNotEmpty)
-        ..._buildSection(_strings.notificationToday, snapshot.today),
+        ..._buildSection(
+          _NotificationSection.today,
+          _strings.today,
+          snapshot.today,
+        ),
       if (snapshot.yesterday.notifications.isNotEmpty)
-        ..._buildSection(_strings.notificationYesterday, snapshot.yesterday),
+        ..._buildSection(
+          _NotificationSection.yesterday,
+          _strings.notificationYesterday,
+          snapshot.yesterday,
+        ),
       if (snapshot.older.notifications.isNotEmpty)
-        ..._buildSection(_strings.olderNotifications, snapshot.older),
+        ..._buildSection(
+          _NotificationSection.older,
+          _strings.olderNotifications,
+          snapshot.older,
+        ),
     ];
   }
 
   // Bildirim grubu
 
-  List<Widget> _buildSection(String title, _NotificationGroup group) {
+  List<Widget> _buildSection(
+    _NotificationSection section,
+    String title,
+    _NotificationGroup group,
+  ) {
     final theme = Theme.of(context);
     final notifications = group.notifications;
 
     return [
       SliverPadding(
-        key: ValueKey('header_$title'),
+        key: ValueKey('header_${section.name}'),
         padding: EdgeInsets.only(
           left: _padding,
           right: _padding,
@@ -279,7 +295,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       ),
 
       SliverPadding(
-        key: ValueKey('section_$title'),
+        key: ValueKey('section_${section.name}'),
         padding: EdgeInsets.symmetric(horizontal: _padding),
         sliver: SliverList(
           delegate: SliverChildBuilderDelegate(
@@ -316,7 +332,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       ),
 
       SliverToBoxAdapter(
-        key: ValueKey('spacing_$title'),
+        key: ValueKey('spacing_${section.name}'),
         child: SizedBox(height: _sectionSpacing),
       ),
     ];
@@ -327,7 +343,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
   Widget _buildEmptyState(NotificationFilter filter) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Center(
       child: Padding(
@@ -337,10 +353,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
           children: [
             TweenAnimationBuilder<double>(
               tween: Tween<double>(
-                begin: animationsDisabled ? 1.0 : 0.65,
+                begin: areAnimationsDisabled ? 1.0 : 0.65,
                 end: 1.0,
               ),
-              duration: animationsDisabled
+              duration: areAnimationsDisabled
                   ? Duration.zero
                   : AppAnimationDuration.slow,
               curve: AppAnimationCurve.softBounce,
@@ -459,6 +475,8 @@ class _NotificationSnapshot {
     return true;
   }
 }
+
+enum _NotificationSection { today, yesterday, older }
 
 class _NotificationGroup {
   _NotificationGroup(List<AppNotification> items)

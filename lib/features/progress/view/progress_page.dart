@@ -50,6 +50,15 @@ class _ProgressPageState extends State<ProgressPage>
   }
 
   @override
+  void dispose() {
+    _tabController.dispose();
+    for (final notifier in _measurementsByType.values) {
+      notifier.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: _buildAppBar(),
@@ -161,15 +170,6 @@ class _ProgressPageState extends State<ProgressPage>
 
     _measurementsByType[measurement.type]!.value =
         List<BodyMeasurement>.unmodifiable(measurements);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    for (final notifier in _measurementsByType.values) {
-      notifier.dispose();
-    }
-    super.dispose();
   }
 }
 
@@ -746,7 +746,7 @@ class _MeasurementViewState extends State<_MeasurementView>
   }
 
   String _formatMeasurement(double value) {
-    return '${value.toStringAsFixed(1)} ${widget.type.unit}';
+    return _strings.measurementLabel(value, widget.type.unit, decimalPlaces: 1);
   }
 
   String _formatChange(double value) {
@@ -758,17 +758,10 @@ class _MeasurementViewState extends State<_MeasurementView>
   }
 
   String _formatMonth(DateTime date) {
-    return '${_strings.monthNames[date.month - 1]} '
-        '${date.year}';
+    return _strings.monthAndYear(date);
   }
 
-  String _formatDate(DateTime date) {
-    final String day = date.day.toString().padLeft(2, '0');
-
-    final String month = date.month.toString().padLeft(2, '0');
-
-    return '$day.$month.${date.year}';
-  }
+  String _formatDate(DateTime date) => _strings.numericDate(date);
 }
 
 // Grafik widget'ımız
@@ -937,7 +930,7 @@ class _MeasurementChartState extends State<_MeasurementChart> {
 
   Widget _buildLeftTitle(BuildContext context, double value) {
     return Text(
-      value.toStringAsFixed(1),
+      const AppStrings().formatNumber(value, decimalPlaces: 1),
       style: Theme.of(context).textTheme.bodySmall,
     );
   }
@@ -967,8 +960,11 @@ class _MeasurementChartState extends State<_MeasurementChart> {
         getTooltipItems: (spots) {
           return spots.map((spot) {
             return LineTooltipItem(
-              '${spot.y.toStringAsFixed(1)} '
-              '${measurements.first.type.unit}',
+              const AppStrings().measurementLabel(
+                spot.y,
+                measurements.first.type.unit,
+                decimalPlaces: 1,
+              ),
               const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             );
           }).toList();

@@ -10,12 +10,12 @@ class FitnessArticleCard extends StatelessWidget {
     super.key,
     required this.article,
     required this.onTap,
-    this.showSummary = false,
+    this.shouldShowSummary = false,
   });
 
   final FitnessArticle article;
   final VoidCallback onTap;
-  final bool showSummary;
+  final bool shouldShowSummary;
 
   final AppStrings _strings = const AppStrings();
 
@@ -52,7 +52,7 @@ class FitnessArticleCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (showSummary) ...[
+              if (shouldShowSummary) ...[
                 const SizedBox(height: 12),
                 Text(
                   article.summary,
@@ -108,7 +108,7 @@ class FitnessArticleCard extends StatelessWidget {
   Widget _buildPlaceholder(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       width: 60,
@@ -118,8 +118,11 @@ class FitnessArticleCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.70, end: 1.0),
-        duration: animationsDisabled
+        tween: Tween<double>(
+          begin: areAnimationsDisabled ? 1.0 : 0.70,
+          end: 1.0,
+        ),
+        duration: areAnimationsDisabled
             ? Duration.zero
             : AppAnimationDuration.slow,
         curve: AppAnimationCurve.softBounce,
@@ -181,8 +184,7 @@ class FitnessArticleCard extends StatelessWidget {
                   );
                 },
                 child: Text(
-                  '${article.readingTimeMinutes} '
-                  '${_strings.minuteRead}',
+                  _strings.readingDuration(article.readingTimeMinutes),
                   key: ValueKey(article.readingTimeMinutes),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,

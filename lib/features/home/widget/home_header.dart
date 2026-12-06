@@ -20,31 +20,6 @@ class HomeHeader extends StatelessWidget {
 
   final double _avatarSize = 56;
 
-  static const List<String> _weekdays = [
-    'Pazartesi',
-    'Salı',
-    'Çarşamba',
-    'Perşembe',
-    'Cuma',
-    'Cumartesi',
-    'Pazar',
-  ];
-
-  static const List<String> _months = [
-    'Ocak',
-    'Şubat',
-    'Mart',
-    'Nisan',
-    'Mayıs',
-    'Haziran',
-    'Temmuz',
-    'Ağustos',
-    'Eylül',
-    'Ekim',
-    'Kasım',
-    'Aralık',
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -74,7 +49,7 @@ class HomeHeader extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          '${_strings.greeting}, $displayName! 👋',
+          _strings.greetingFor(displayName),
           style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -146,10 +121,5 @@ class HomeHeader extends StatelessWidget {
     );
   }
 
-  String get _formattedDate {
-    final String weekday = _weekdays[date.weekday - 1];
-    final String month = _months[date.month - 1];
-
-    return '$weekday, ${date.day} $month';
-  }
+  String get _formattedDate => _strings.homeDate(date);
 }

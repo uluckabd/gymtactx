@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../product/animation/app_animation_curve.dart';
 import '../../../product/animation/app_animation_duration.dart';
 import '../../../product/animation/scale_tap_animation.dart';
+import '../../../product/language/app_strings.dart';
 import '../model/workout_personal_record.dart';
 
 class PersonalRecordCelebration extends StatefulWidget {
@@ -19,6 +20,7 @@ class PersonalRecordCelebration extends StatefulWidget {
 
 class _PersonalRecordCelebrationState extends State<PersonalRecordCelebration>
     with SingleTickerProviderStateMixin {
+  final _strings = const AppStrings();
   late final AnimationController _animationController;
 
   WorkoutPersonalRecord get _record => widget.record;
@@ -53,7 +55,7 @@ class _PersonalRecordCelebrationState extends State<PersonalRecordCelebration>
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Dialog(
       backgroundColor: colorScheme.surface,
@@ -79,7 +81,7 @@ class _PersonalRecordCelebrationState extends State<PersonalRecordCelebration>
                 ],
               ),
             ),
-            if (!animationsDisabled)
+            if (!areAnimationsDisabled)
               Positioned.fill(
                 child: IgnorePointer(
                   child: RepaintBoundary(
@@ -149,7 +151,7 @@ class _PersonalRecordCelebrationState extends State<PersonalRecordCelebration>
     return Column(
       children: [
         Text(
-          'YENİ REKOR!',
+          _strings.recordCelebrationTitle,
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineSmall?.copyWith(
             color: theme.colorScheme.primary,
@@ -158,7 +160,7 @@ class _PersonalRecordCelebrationState extends State<PersonalRecordCelebration>
         ),
         const SizedBox(height: 8),
         Text(
-          'Bir kez daha sınırlarını aştın.',
+          _strings.recordCelebrationDescription,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall,
         ),
@@ -181,7 +183,7 @@ class _PersonalRecordCelebrationState extends State<PersonalRecordCelebration>
       children: [
         Expanded(
           child: _buildWeightValue(
-            title: 'Önceki rekor',
+            title: _strings.previousRecord,
             weight: _record.previousWeight,
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -201,7 +203,7 @@ class _PersonalRecordCelebrationState extends State<PersonalRecordCelebration>
             curve: AppAnimationCurve.entrance,
             builder: (context, value, child) {
               return _buildWeightValue(
-                title: 'Yeni rekor',
+                title: _strings.recordCelebrationNewWeight,
                 weight: value,
                 color: theme.colorScheme.primary,
               );
@@ -230,7 +232,7 @@ class _PersonalRecordCelebrationState extends State<PersonalRecordCelebration>
         FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            '${_formatNumber(weight)} kg',
+            _strings.formatWeight(weight),
             style: theme.textTheme.headlineSmall?.copyWith(
               color: color,
               fontWeight: FontWeight.bold,
@@ -265,8 +267,10 @@ class _PersonalRecordCelebrationState extends State<PersonalRecordCelebration>
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(
-          '+${_formatNumber(_record.improvement)} kg · '
-          '%${_formatNumber(_record.improvementPercentage)} gelişim',
+          _strings.recordImprovement(
+            _record.improvement,
+            _record.improvementPercentage,
+          ),
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.primary,
@@ -287,16 +291,10 @@ class _PersonalRecordCelebrationState extends State<PersonalRecordCelebration>
           onPressed: () {
             Navigator.of(context).pop();
           },
-          child: const Text('Antrenmana devam et'),
+          child: Text(_strings.resumeWorkout),
         ),
       ),
     );
-  }
-
-  String _formatNumber(double value) {
-    return value == value.roundToDouble()
-        ? value.toStringAsFixed(0)
-        : value.toStringAsFixed(1).replaceAll('.', ',');
   }
 }
 

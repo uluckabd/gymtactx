@@ -45,8 +45,11 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
       }
       if (record.previousWeight != null) {
         final month = (record.recordDate.year, record.recordDate.month);
-        _monthlyRecordCounts.update(month, (count) => count + 1,
-            ifAbsent: () => 1);
+        _monthlyRecordCounts.update(
+          month,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
       }
     }
   }
@@ -212,16 +215,16 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
   Widget _buildSummaryMetric({required int value, required String title}) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Column(
       children: [
         TweenAnimationBuilder<double>(
           tween: Tween<double>(
-            begin: animationsDisabled ? value.toDouble() : 0,
+            begin: areAnimationsDisabled ? value.toDouble() : 0,
             end: value.toDouble(),
           ),
-          duration: animationsDisabled
+          duration: areAnimationsDisabled
               ? Duration.zero
               : AppAnimationDuration.progress,
           curve: AppAnimationCurve.entrance,
@@ -491,7 +494,7 @@ class _PersonalRecordCard extends StatelessWidget {
   Widget _buildCurrentRecord(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -502,10 +505,10 @@ class _PersonalRecordCard extends StatelessWidget {
 
         TweenAnimationBuilder<double>(
           tween: Tween<double>(
-            begin: animationsDisabled ? record.currentWeight : 0,
+            begin: areAnimationsDisabled ? record.currentWeight : 0,
             end: record.currentWeight,
           ),
-          duration: animationsDisabled
+          duration: areAnimationsDisabled
               ? Duration.zero
               : AppAnimationDuration.progress,
           curve: AppAnimationCurve.entrance,
@@ -535,11 +538,11 @@ class _PersonalRecordCard extends StatelessWidget {
 
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.75, end: 1.0),
-      duration: animationsDisabled
+      tween: Tween<double>(begin: areAnimationsDisabled ? 1.0 : 0.75, end: 1.0),
+      duration: areAnimationsDisabled
           ? Duration.zero
           : AppAnimationDuration.achievement,
       curve: AppAnimationCurve.softBounce,
@@ -592,18 +595,7 @@ class _PersonalRecordCard extends StatelessWidget {
     );
   }
 
-  String _formatWeight(double weight) {
-    final value = weight.toStringAsFixed(
-      weight == weight.roundToDouble() ? 0 : 1,
-    );
+  String _formatWeight(double weight) => _strings.formatWeight(weight);
 
-    return '${value.replaceAll('.', ',')} '
-        '${_strings.kilogram}';
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.day} '
-        '${_strings.monthNames[date.month - 1]} '
-        '${date.year}';
-  }
+  String _formatDate(DateTime date) => _strings.longDate(date);
 }

@@ -18,13 +18,19 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
   final _strings = const AppStrings();
   final _library = const WorkoutExerciseLibrary();
 
-  final double _padding = 16;
-  final double _spacing = 16;
-  final double _itemSpacing = 10;
+  static const double _padding = 16;
+  static const double _spacing = 16;
+  static const double _itemSpacing = 10;
 
   late final TextEditingController _nameController;
 
   final TextEditingController _searchController = TextEditingController();
+
+  final _searchText = ValueNotifier('');
+  late final ValueNotifier<bool> _hasWorkoutName;
+
+  (String, ExerciseCategory?, MuscleGroup?)? _appliedFilters;
+  late List<Exercise> _cachedExercises;
 
   final List<Exercise> _selectedExercises = [];
 
@@ -36,12 +42,15 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
     super.initState();
 
     _nameController = TextEditingController(text: _strings.freeWorkout);
+    _hasWorkoutName = ValueNotifier(_nameController.text.trim().isNotEmpty);
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _searchController.dispose();
+    _searchText.dispose();
+    _hasWorkoutName.dispose();
 
     super.dispose();
   }
@@ -49,34 +58,35 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: _buildAppBar(),
+      appBar: AppBar(title: Text(_strings.freeWorkout)),
       body: _buildBody(),
       bottomNavigationBar: _buildStartButton(),
     );
   }
 
-  AppBar _buildAppBar() {
-    return AppBar(title: Text(_strings.freeWorkout));
-  }
-
   Widget _buildBody() {
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.all(_padding),
+        padding: const EdgeInsets.all(_padding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildWorkoutInformation(),
-            SizedBox(height: _spacing),
+            const SizedBox(height: _spacing),
             _buildLibraryTitle(),
-            SizedBox(height: _itemSpacing),
+            const SizedBox(height: _itemSpacing),
             _buildSearchField(),
-            SizedBox(height: _itemSpacing),
+            const SizedBox(height: _itemSpacing),
             _buildFilters(),
-            SizedBox(height: _itemSpacing),
-            Expanded(child: _buildExerciseList()),
+            const SizedBox(height: _itemSpacing),
+            Expanded(
+              child: ValueListenableBuilder<String>(
+                valueListenable: _searchText,
+                builder: (context, query, child) => _buildExerciseList(query),
+              ),
+            ),
             if (_selectedExercises.isNotEmpty) ...[
-              SizedBox(height: _spacing),
+              const SizedBox(height: _spacing),
               _buildSelectedExercises(),
             ],
           ],
@@ -91,19 +101,20 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
     final theme = Theme.of(context);
 
     return Container(
-      padding: EdgeInsets.all(_padding),
+      padding: const EdgeInsets.all(_padding),
       decoration: _buildCardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(_strings.workoutName, style: theme.textTheme.titleSmall),
-          SizedBox(height: _itemSpacing),
+          const SizedBox(height: _itemSpacing),
           TextField(
             controller: _nameController,
             textInputAction: TextInputAction.done,
-            onChanged: (_) => setState(() {}),
+            onChanged: (value) =>
+                _hasWorkoutName.value = value.trim().isNotEmpty,
           ),
-          SizedBox(height: _itemSpacing),
+          const SizedBox(height: _itemSpacing),
           Row(
             children: [
               Icon(
@@ -113,8 +124,7 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
               ),
               const SizedBox(width: 8),
               Text(
-                '${_selectedExercises.length} '
-                '${_strings.selectedExerciseCount}',
+                _strings.selectedExerciseTotal(_selectedExercises.length),
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -136,23 +146,30 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
   // Hareket arama
 
   Widget _buildSearchField() {
-    return TextField(
-      controller: _searchController,
-      onChanged: (_) => setState(() {}),
-      decoration: InputDecoration(
-        hintText: _strings.searchExercise,
-        prefixIcon: const Icon(Icons.search),
-        suffixIcon: _searchController.text.isNotEmpty
-            ? IconButton(onPressed: _clearSearch, icon: const Icon(Icons.close))
-            : null,
-      ),
+    return ValueListenableBuilder<String>(
+      valueListenable: _searchText,
+      builder: (context, query, child) {
+        return TextField(
+          controller: _searchController,
+          onChanged: (value) => _searchText.value = value,
+          decoration: InputDecoration(
+            hintText: _strings.searchExercise,
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: query.isNotEmpty
+                ? IconButton(
+                    onPressed: _clearSearch,
+                    icon: const Icon(Icons.close),
+                  )
+                : null,
+          ),
+        );
+      },
     );
   }
 
   void _clearSearch() {
     _searchController.clear();
-
-    setState(() {});
+    _searchText.value = '';
   }
 
   // Kategori ve kas grubu filtreleri
@@ -161,7 +178,7 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
     return Row(
       children: [
         Expanded(child: _buildCategoryFilter()),
-        SizedBox(width: _itemSpacing),
+        const SizedBox(width: _itemSpacing),
         Expanded(child: _buildMuscleGroupFilter()),
       ],
     );
@@ -178,7 +195,7 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
       items: [
         DropdownMenuItem<ExerciseCategory>(
           value: null,
-          child: Text(_strings.allAchievements),
+          child: Text(_strings.filterAll),
         ),
         ...ExerciseCategory.values.map(
           (category) => DropdownMenuItem(
@@ -188,6 +205,7 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
         ),
       ],
       onChanged: (category) {
+        if (_selectedCategory == category) return;
         setState(() {
           _selectedCategory = category;
         });
@@ -206,7 +224,7 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
       items: [
         DropdownMenuItem<MuscleGroup>(
           value: null,
-          child: Text(_strings.allAchievements),
+          child: Text(_strings.filterAll),
         ),
         ...MuscleGroup.values.map(
           (muscleGroup) => DropdownMenuItem(
@@ -216,6 +234,7 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
         ),
       ],
       onChanged: (muscleGroup) {
+        if (_selectedMuscleGroup == muscleGroup) return;
         setState(() {
           _selectedMuscleGroup = muscleGroup;
         });
@@ -225,8 +244,8 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
 
   // Hareket listesi
 
-  Widget _buildExerciseList() {
-    final exercises = _filteredExercises;
+  Widget _buildExerciseList(String query) {
+    final exercises = _getFilteredExercises(query);
 
     if (exercises.isEmpty) {
       return Center(
@@ -238,7 +257,7 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       itemCount: exercises.length,
       separatorBuilder: (context, index) {
-        return SizedBox(height: _itemSpacing);
+        return const SizedBox(height: _itemSpacing);
       },
       itemBuilder: (context, index) {
         final exercise = exercises[index];
@@ -252,10 +271,12 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
     );
   }
 
-  List<Exercise> get _filteredExercises {
-    final query = _searchController.text.trim().toLowerCase();
+  List<Exercise> _getFilteredExercises(String searchText) {
+    final query = searchText.trim().toLowerCase();
+    final filters = (query, _selectedCategory, _selectedMuscleGroup);
+    if (_appliedFilters == filters) return _cachedExercises;
 
-    return _library.exercises.where((exercise) {
+    _cachedExercises = _library.exercises.where((exercise) {
       final matchesSearch = exercise.name.toLowerCase().contains(query);
 
       final matchesCategory =
@@ -267,6 +288,8 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
 
       return matchesSearch && matchesCategory && matchesMuscleGroup;
     }).toList();
+    _appliedFilters = filters;
+    return _cachedExercises;
   }
 
   bool _isSelected(Exercise exercise) {
@@ -291,8 +314,7 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
       child: ExpansionTile(
         initiallyExpanded: false,
         title: Text(
-          '${_strings.selectedExercises} '
-          '(${_selectedExercises.length})',
+          _strings.selectedExercisesTitle(_selectedExercises.length),
           style: Theme.of(context).textTheme.titleSmall,
         ),
         children: [
@@ -337,13 +359,19 @@ class _FreeWorkoutPageState extends State<FreeWorkoutPage> {
   Widget _buildStartButton() {
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.all(_padding),
+        padding: const EdgeInsets.all(_padding),
         child: SizedBox(
           height: 48,
-          child: ElevatedButton.icon(
-            onPressed: _canStart ? _handleStartWorkout : null,
-            icon: const Icon(Icons.play_circle_outline),
-            label: Text(_strings.startWorkout),
+          child: ValueListenableBuilder<bool>(
+            valueListenable: _hasWorkoutName,
+            child: Text(_strings.startWorkout),
+            builder: (context, hasName, child) => ElevatedButton.icon(
+              onPressed: hasName && _selectedExercises.isNotEmpty
+                  ? _handleStartWorkout
+                  : null,
+              icon: const Icon(Icons.play_circle_outline),
+              label: child!,
+            ),
           ),
         ),
       ),

@@ -84,7 +84,7 @@ class _ActiveExerciseCardState extends State<ActiveExerciseCard> {
   void _handleControllerChange() {
     if (!mounted) return;
     final next = _readSnapshot();
-    if (_snapshot.sameAs(next)) return;
+    if (_snapshot.hasSameValuesAs(next)) return;
     setState(() => _snapshot = next);
   }
 
@@ -276,7 +276,7 @@ class _ActiveExerciseCardState extends State<ActiveExerciseCard> {
           ),
         ),
         ScaleTapAnimation(
-          enabled: !controller.isPaused,
+          isEnabled: !controller.isPaused,
           pressedScale: 0.95,
           child: TextButton.icon(
             onPressed: controller.isPaused
@@ -288,7 +288,7 @@ class _ActiveExerciseCardState extends State<ActiveExerciseCard> {
                   ? Duration.zero
                   : AppAnimationDuration.counter,
               child: Text(
-                '${_strings.setCount}: ${exercise.setCount}',
+                _strings.setCountLabel(exercise.setCount),
                 key: ValueKey(exercise.setCount),
               ),
             ),
@@ -350,7 +350,7 @@ class _ActiveExerciseCardState extends State<ActiveExerciseCard> {
   String _formatNumber(double value) {
     return value == value.truncateToDouble()
         ? value.toStringAsFixed(0)
-        : value.toString();
+        : value.toString().replaceFirst('.', ',');
   }
 }
 
@@ -374,7 +374,7 @@ class _ActiveExerciseSnapshot {
   final (int, int, double, int, double)? recommendation;
   final List<(double, int, int, double, bool)> sets;
 
-  bool sameAs(_ActiveExerciseSnapshot other) {
+  bool hasSameValuesAs(_ActiveExerciseSnapshot other) {
     return identical(exercise, other.exercise) &&
         isPaused == other.isPaused &&
         isActive == other.isActive &&
@@ -395,16 +395,16 @@ class _RecommendedValue extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Column(
       children: [
         TweenAnimationBuilder<double>(
           tween: Tween<double>(
-            begin: animationsDisabled ? 1.0 : 0.85,
+            begin: areAnimationsDisabled ? 1.0 : 0.85,
             end: 1.0,
           ),
-          duration: animationsDisabled
+          duration: areAnimationsDisabled
               ? Duration.zero
               : AppAnimationDuration.slow,
           curve: AppAnimationCurve.entrance,
@@ -514,7 +514,7 @@ class _SetCountSheetState extends State<_SetCountSheet> {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         ScaleTapAnimation(
-          enabled: canDecrease,
+          isEnabled: canDecrease,
           pressedScale: 0.90,
           child: IconButton.outlined(
             onPressed: canDecrease ? () => _changeCount(-1) : null,
@@ -531,14 +531,14 @@ class _SetCountSheetState extends State<_SetCountSheet> {
           switchOutCurve: AppAnimationCurve.exit,
           transitionBuilder: _buildCountTransition,
           child: Text(
-            '$_count ${_strings.set}',
+            _strings.setsLabel(_count),
             key: ValueKey(_count),
             style: Theme.of(context).textTheme.headlineSmall,
           ),
         ),
 
         ScaleTapAnimation(
-          enabled: canIncrease,
+          isEnabled: canIncrease,
           pressedScale: 0.90,
           child: IconButton.outlined(
             onPressed: canIncrease ? () => _changeCount(1) : null,

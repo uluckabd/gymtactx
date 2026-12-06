@@ -54,6 +54,39 @@ class _HomePageState extends State<HomePage> {
       widget.gymId != null && widget.gymId!.isNotEmpty;
 
   @override
+  void initState() {
+    super.initState();
+
+    _gymData = _HomeGymDemoData(widget.gymId);
+    _memberData = _HomeMemberDemoData(widget.memberId);
+
+    _feedbackController.initialize(
+      gymId: widget.gymId,
+      memberId: widget.memberId,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant HomePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.gymId != widget.gymId) {
+      _gymData = _HomeGymDemoData(widget.gymId);
+    }
+    if (oldWidget.memberId != widget.memberId) {
+      _memberData = _HomeMemberDemoData(widget.memberId);
+    }
+
+    if (oldWidget.gymId != widget.gymId ||
+        oldWidget.memberId != widget.memberId) {
+      _feedbackController.initialize(
+        gymId: widget.gymId,
+        memberId: widget.memberId,
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: _buildAppBar(),
@@ -131,39 +164,6 @@ class _HomePageState extends State<HomePage> {
         return _buildGymConditionsSection();
       case _HomeSection.gymFeedback:
         return _buildGymFeedbackSection();
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-
-    _gymData = _HomeGymDemoData(widget.gymId);
-    _memberData = _HomeMemberDemoData(widget.memberId);
-
-    _feedbackController.initialize(
-      gymId: widget.gymId,
-      memberId: widget.memberId,
-    );
-  }
-
-  @override
-  void didUpdateWidget(covariant HomePage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    if (oldWidget.gymId != widget.gymId) {
-      _gymData = _HomeGymDemoData(widget.gymId);
-    }
-    if (oldWidget.memberId != widget.memberId) {
-      _memberData = _HomeMemberDemoData(widget.memberId);
-    }
-
-    if (oldWidget.gymId != widget.gymId ||
-        oldWidget.memberId != widget.memberId) {
-      _feedbackController.initialize(
-        gymId: widget.gymId,
-        memberId: widget.memberId,
-      );
     }
   }
 
@@ -262,14 +262,14 @@ class _HomePageState extends State<HomePage> {
 
     return Text.rich(
       TextSpan(
-        text: 'GymTact',
+        text: _strings.brandName,
         style: theme.textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.bold,
           letterSpacing: 0.5,
         ),
         children: [
           TextSpan(
-            text: 'X',
+            text: _strings.brandAccent,
             style: TextStyle(color: theme.colorScheme.primary),
           ),
         ],

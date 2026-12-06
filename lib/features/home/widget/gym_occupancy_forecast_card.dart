@@ -29,26 +29,6 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
 
   late int _selectedWeekday;
 
-  static const List<String> _shortWeekdays = [
-    'Pzt',
-    'Sal',
-    'Çar',
-    'Per',
-    'Cum',
-    'Cmt',
-    'Paz',
-  ];
-
-  static const List<String> _fullWeekdays = [
-    'Pazartesi',
-    'Salı',
-    'Çarşamba',
-    'Perşembe',
-    'Cuma',
-    'Cumartesi',
-    'Pazar',
-  ];
-
   GymOccupancyForecast? get _selectedForecast {
     for (final forecast in widget.forecasts) {
       if (forecast.weekday == _selectedWeekday) {
@@ -148,14 +128,14 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
 
   Widget _buildWeekdaySelector() {
     return Row(
-      children: List.generate(_shortWeekdays.length, (index) {
+      children: List.generate(_strings.shortDayNames.length, (index) {
         final int weekday = index + 1;
 
         return Expanded(
           child: Padding(
             padding: EdgeInsets.only(right: index == 6 ? 0 : 4),
             child: _WeekdayButton(
-              title: _shortWeekdays[index],
+              title: _strings.shortDayNames[index],
               isSelected: _selectedWeekday == weekday,
               onTap: () => _selectWeekday(weekday),
             ),
@@ -171,20 +151,20 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
     final sortedForecasts = [...forecasts]
       ..sort((a, b) => a.hour.compareTo(b.hour));
 
-    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return SizedBox(
       height: _chartHeight,
       child: _buildBarChart(
         sortedForecasts,
-        animationsDisabled: animationsDisabled,
+        areAnimationsDisabled: areAnimationsDisabled,
       ),
     );
   }
 
   Widget _buildBarChart(
     List<HourlyOccupancyForecast> sortedForecasts, {
-    required bool animationsDisabled,
+    required bool areAnimationsDisabled,
   }) {
     final theme = Theme.of(context);
 
@@ -242,7 +222,9 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
         // Sütuna dokunulduğunda
         barTouchData: _buildBarTouchData(sortedForecasts),
       ),
-      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.chart,
+      duration: areAnimationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.chart,
       curve: AppAnimationCurve.entrance,
     );
   }
@@ -277,7 +259,7 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
     return Padding(
       padding: const EdgeInsets.only(right: 5),
       child: Text(
-        '%${value.toInt()}',
+        _strings.formatPercentage(value.toInt()),
         textAlign: TextAlign.right,
         style: theme.textTheme.labelSmall?.copyWith(
           fontSize: 10,
@@ -331,15 +313,12 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
 
           final HourlyOccupancyForecast forecast = forecasts[groupIndex];
 
-          final String peopleText = forecast.expectedPeople == null
-              ? ''
-              : '\n${forecast.expectedPeople} '
-                    '${_strings.person}';
-
           return BarTooltipItem(
-            '${forecast.formattedHour}\n'
-            '%${forecast.occupancyPercentage.round()}'
-            '$peopleText',
+            _strings.forecastTooltip(
+              forecast.formattedHour,
+              forecast.occupancyPercentage.round(),
+              forecast.expectedPeople,
+            ),
             TextStyle(
               color: theme.colorScheme.onInverseSurface,
               fontWeight: FontWeight.w600,
@@ -440,11 +419,9 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
 
     if (quietestHour == null) return null;
 
-    final String dayName = _fullWeekdays[forecast.weekday - 1];
+    final String dayName = _strings.dayNames[forecast.weekday - 1];
 
-    return '$dayName günü saat '
-        '${quietestHour.formattedHour} '
-        '${_strings.forecastSuggestionSuffix}';
+    return _strings.forecastSuggestion(dayName, quietestHour.formattedHour);
   }
 
   // Veri bulunamadığında

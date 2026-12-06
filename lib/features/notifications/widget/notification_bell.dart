@@ -72,7 +72,7 @@ class _NotificationBellState extends State<NotificationBell>
 
     return ScaleTapAnimation(
       pressedScale: 0.90,
-      enabled: widget.onTap != null,
+      isEnabled: widget.onTap != null,
       child: IconButton(
         onPressed: widget.onTap,
         tooltip: _strings.notifications,
@@ -96,12 +96,12 @@ class _NotificationBellState extends State<NotificationBell>
   }
 
   Widget _buildAnimatedCount(BuildContext context) {
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     final String label = _unreadCount > 99 ? '99+' : '$_unreadCount';
 
     return AnimatedSwitcher(
-      duration: animationsDisabled
+      duration: areAnimationsDisabled
           ? Duration.zero
           : AppAnimationDuration.normal,
       switchInCurve: AppAnimationCurve.entrance,

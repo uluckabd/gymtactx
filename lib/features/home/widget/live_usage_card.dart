@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../../../product/animation/app_animation_curve.dart';
@@ -41,14 +42,44 @@ class _LiveUsageCardState extends State<LiveUsageCard> {
 
   bool get _isExerciseSelected => _selectedType == _LiveUsageType.exercises;
 
-  List<LiveExerciseUsage> get _sortedExercises {
-    return [...widget.exercises]
-      ..sort((a, b) => b.activePeople.compareTo(a.activePeople));
+  List<LiveExerciseUsage> _exerciseInput = const [];
+  List<LiveEquipmentUsage> _equipmentInput = const [];
+  List<LiveExerciseUsage> _sortedExercises = const [];
+  List<LiveEquipmentUsage> _sortedEquipment = const [];
+  Map<Key, int> _exerciseIndices = const {};
+  Map<Key, int> _equipmentIndices = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _prepareLists();
   }
 
-  List<LiveEquipmentUsage> get _sortedEquipment {
-    return [...widget.equipment]
-      ..sort((a, b) => b.occupancyRatio.compareTo(a.occupancyRatio));
+  @override
+  void didUpdateWidget(covariant LiveUsageCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _prepareLists();
+  }
+
+  void _prepareLists() {
+    if (!listEquals(_exerciseInput, widget.exercises)) {
+      _exerciseInput = List.of(widget.exercises);
+      _sortedExercises = [..._exerciseInput]
+        ..sort((a, b) => b.activePeople.compareTo(a.activePeople));
+      _exerciseIndices = {
+        for (final (index, usage) in _sortedExercises.reversed.indexed)
+          ValueKey(usage.exerciseId): _sortedExercises.length - index - 1,
+      };
+    }
+    if (!listEquals(_equipmentInput, widget.equipment)) {
+      _equipmentInput = List.of(widget.equipment);
+      _sortedEquipment = [..._equipmentInput]
+        ..sort((a, b) => b.occupancyRatio.compareTo(a.occupancyRatio));
+      _equipmentIndices = {
+        for (final (index, usage) in _sortedEquipment.reversed.indexed)
+          ValueKey(usage.equipmentId): _sortedEquipment.length - index - 1,
+      };
+    }
   }
 
   @override
@@ -198,12 +229,7 @@ class _LiveUsageCardState extends State<LiveUsageCard> {
         primary: false,
         padding: EdgeInsets.zero,
         itemCount: exercises.length,
-        findChildIndexCallback: (key) {
-          final index = exercises.indexWhere(
-            (usage) => ValueKey(usage.exerciseId) == key,
-          );
-          return index < 0 ? null : index;
-        },
+        findChildIndexCallback: (key) => _exerciseIndices[key],
         itemBuilder: (context, index) {
           final LiveExerciseUsage usage = exercises[index];
 
@@ -242,12 +268,7 @@ class _LiveUsageCardState extends State<LiveUsageCard> {
         primary: false,
         padding: EdgeInsets.zero,
         itemCount: equipment.length,
-        findChildIndexCallback: (key) {
-          final index = equipment.indexWhere(
-            (usage) => ValueKey(usage.equipmentId) == key,
-          );
-          return index < 0 ? null : index;
-        },
+        findChildIndexCallback: (key) => _equipmentIndices[key],
         itemBuilder: (context, index) {
           final LiveEquipmentUsage usage = equipment[index];
 
@@ -487,14 +508,16 @@ class _LiveExerciseUsageItem extends StatelessWidget {
   Widget _buildPeopleCount(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(
-        begin: animationsDisabled ? usage.activePeople.toDouble() : 0,
+        begin: areAnimationsDisabled ? usage.activePeople.toDouble() : 0,
         end: usage.activePeople.toDouble(),
       ),
-      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.chart,
+      duration: areAnimationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.chart,
       curve: AppAnimationCurve.entrance,
       builder: (context, value, child) {
         return Text.rich(
@@ -589,14 +612,16 @@ class _LiveEquipmentUsageItem extends StatelessWidget {
   Widget _buildEquipmentCount(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(
-        begin: animationsDisabled ? usage.occupiedCount.toDouble() : 0,
+        begin: areAnimationsDisabled ? usage.occupiedCount.toDouble() : 0,
         end: usage.occupiedCount.toDouble(),
       ),
-      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.chart,
+      duration: areAnimationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.chart,
       curve: AppAnimationCurve.entrance,
       builder: (context, value, child) {
         return Text(
@@ -618,8 +643,7 @@ class _LiveEquipmentUsageItem extends StatelessWidget {
       return _strings.fullyOccupied;
     }
 
-    return '${usage.availableCount} '
-        '${_strings.availableEquipment}';
+    return _strings.availableEquipmentLabel(usage.availableCount);
   }
 
   Color _getStatusColor(BuildContext context) {
@@ -706,12 +730,17 @@ class _AnimatedUsageProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
     final double target = value.clamp(0.0, 1.0).toDouble();
 
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: animationsDisabled ? target : 0, end: target),
-      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.chart,
+      tween: Tween<double>(
+        begin: areAnimationsDisabled ? target : 0,
+        end: target,
+      ),
+      duration: areAnimationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.chart,
       curve: AppAnimationCurve.entrance,
       builder: (context, progress, child) {
         return ClipRRect(

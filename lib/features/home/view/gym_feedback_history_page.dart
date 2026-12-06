@@ -25,16 +25,64 @@ class _GymFeedbackHistoryPageState extends State<GymFeedbackHistoryPage> {
   final GymFeedbackController _feedbackController =
       GymFeedbackController.instance;
 
-  GymFeedbackStatus? _selectedStatus;
+  final _selectedStatus = ValueNotifier<GymFeedbackStatus?>(null);
+  final _feedbackEntries = ValueNotifier<List<GymFeedback>>(const []);
+  final _entriesByStatus = <GymFeedbackStatus, List<GymFeedback>>{};
+  int _resolvedCount = 0;
+  int _openCount = 0;
 
   @override
   void initState() {
     super.initState();
 
+    _loadAccount();
+    _feedbackController.addListener(_refreshFeedback);
+  }
+
+  @override
+  void didUpdateWidget(covariant GymFeedbackHistoryPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.gymId != widget.gymId ||
+        oldWidget.memberId != widget.memberId) {
+      _loadAccount();
+    }
+  }
+
+  @override
+  void dispose() {
+    _feedbackController.removeListener(_refreshFeedback);
+    _feedbackEntries.dispose();
+    _selectedStatus.dispose();
+    super.dispose();
+  }
+
+  void _loadAccount() {
     _feedbackController.initialize(
       gymId: widget.gymId,
       memberId: widget.memberId,
     );
+    _refreshFeedback();
+  }
+
+  void _refreshFeedback() {
+    final entries = _feedbackController.getFeedbackEntries(
+      gymId: widget.gymId,
+      memberId: widget.memberId,
+    );
+    if (identical(entries, _feedbackEntries.value)) return;
+
+    _entriesByStatus.clear();
+    _resolvedCount = 0;
+    _openCount = 0;
+    for (final entry in entries) {
+      (_entriesByStatus[entry.status] ??= []).add(entry);
+      if (entry.status == GymFeedbackStatus.resolved) _resolvedCount++;
+      if (entry.status == GymFeedbackStatus.pending ||
+          entry.status == GymFeedbackStatus.inReview) {
+        _openCount++;
+      }
+    }
+    _feedbackEntries.value = entries;
   }
 
   @override
@@ -42,36 +90,41 @@ class _GymFeedbackHistoryPageState extends State<GymFeedbackHistoryPage> {
     return Scaffold(
       appBar: AppBar(title: Text(_strings.feedbackHistory)),
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: _feedbackController,
-          builder: (context, child) {
-            final List<GymFeedback> feedbacks = _feedbackController
-                .getFeedbacks(gymId: widget.gymId, memberId: widget.memberId);
-
-            final List<GymFeedback> filteredFeedbacks = _filterFeedbacks(
-              feedbacks,
-            );
-
+        child: ValueListenableBuilder<List<GymFeedback>>(
+          valueListenable: _feedbackEntries,
+          builder: (context, feedbackEntries, child) {
             return CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
-                    child: _buildSummary(feedbacks),
+                    child: _buildSummary(feedbackEntries.length),
                   ),
                 ),
-                SliverToBoxAdapter(child: _buildFilters()),
-
-                if (filteredFeedbacks.isEmpty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: _buildEmptyState(feedbacks.isEmpty),
-                  )
-                else
-                  SliverPadding(
-                    padding: const EdgeInsets.all(16),
-                    sliver: _buildFeedbackList(filteredFeedbacks),
+                SliverToBoxAdapter(
+                  child: ValueListenableBuilder<GymFeedbackStatus?>(
+                    valueListenable: _selectedStatus,
+                    builder: (context, status, child) => _buildFilters(status),
                   ),
+                ),
+                ValueListenableBuilder<GymFeedbackStatus?>(
+                  valueListenable: _selectedStatus,
+                  builder: (context, status, child) {
+                    final entries = status == null
+                        ? feedbackEntries
+                        : _entriesByStatus[status] ?? const <GymFeedback>[];
+                    if (entries.isEmpty) {
+                      return SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _buildEmptyState(feedbackEntries.isEmpty),
+                      );
+                    }
+                    return SliverPadding(
+                      padding: const EdgeInsets.all(16),
+                      sliver: _buildFeedbackList(entries),
+                    );
+                  },
+                ),
               ],
             );
           },
@@ -82,20 +135,8 @@ class _GymFeedbackHistoryPageState extends State<GymFeedbackHistoryPage> {
 
   // Bildirim özeti
 
-  Widget _buildSummary(List<GymFeedback> feedbacks) {
+  Widget _buildSummary(int totalCount) {
     final theme = Theme.of(context);
-
-    final int resolvedCount = feedbacks
-        .where((feedback) => feedback.status == GymFeedbackStatus.resolved)
-        .length;
-
-    final int openCount = feedbacks
-        .where(
-          (feedback) =>
-              feedback.status == GymFeedbackStatus.pending ||
-              feedback.status == GymFeedbackStatus.inReview,
-        )
-        .length;
 
     return Container(
       width: double.infinity,
@@ -132,14 +173,14 @@ class _GymFeedbackHistoryPageState extends State<GymFeedbackHistoryPage> {
               Expanded(
                 child: _FeedbackSummaryItem(
                   title: _strings.totalFeedbacks,
-                  value: feedbacks.length,
+                  value: totalCount,
                   color: theme.colorScheme.primary,
                 ),
               ),
               Expanded(
                 child: _FeedbackSummaryItem(
                   title: _strings.feedbackResolved,
-                  value: resolvedCount,
+                  value: _resolvedCount,
                   color: theme.brightness == Brightness.dark
                       ? Colors.lightGreen
                       : Colors.green.shade800,
@@ -148,7 +189,7 @@ class _GymFeedbackHistoryPageState extends State<GymFeedbackHistoryPage> {
               Expanded(
                 child: _FeedbackSummaryItem(
                   title: _strings.openFeedbacks,
-                  value: openCount,
+                  value: _openCount,
                   color: theme.brightness == Brightness.dark
                       ? Colors.amber
                       : Colors.orange.shade900,
@@ -163,7 +204,7 @@ class _GymFeedbackHistoryPageState extends State<GymFeedbackHistoryPage> {
 
   // Durum filtreleri
 
-  Widget _buildFilters() {
+  Widget _buildFilters(GymFeedbackStatus? selectedStatus) {
     final theme = Theme.of(context);
 
     return SizedBox(
@@ -178,10 +219,10 @@ class _GymFeedbackHistoryPageState extends State<GymFeedbackHistoryPage> {
               ? null
               : GymFeedbackStatus.values[index - 1];
 
-          final bool isSelected = _selectedStatus == status;
+          final bool isSelected = selectedStatus == status;
 
           return ChoiceChip(
-            label: Text(status?.title ?? _strings.allTime),
+            label: Text(status?.title ?? _strings.filterAll),
             selected: isSelected,
             showCheckmark: false,
             selectedColor: theme.colorScheme.primary,
@@ -192,7 +233,7 @@ class _GymFeedbackHistoryPageState extends State<GymFeedbackHistoryPage> {
               fontWeight: FontWeight.w600,
             ),
             onSelected: (_) {
-              _selectStatus(status);
+              _selectedStatus.value = status;
             },
           );
         },
@@ -202,17 +243,20 @@ class _GymFeedbackHistoryPageState extends State<GymFeedbackHistoryPage> {
 
   // Bildirim listesi
 
-  Widget _buildFeedbackList(List<GymFeedback> feedbacks) {
+  Widget _buildFeedbackList(List<GymFeedback> feedbackEntries) {
     return SliverList(
       delegate: SliverChildBuilderDelegate((context, index) {
-        final GymFeedback feedback = feedbacks[index];
+        final GymFeedback feedback = feedbackEntries[index];
 
         return Padding(
           key: ValueKey(feedback.id),
           padding: const EdgeInsets.only(bottom: 12),
-          child: GymFeedbackItem(feedback: feedback, showDescription: true),
+          child: GymFeedbackItem(
+            feedback: feedback,
+            shouldShowDescription: true,
+          ),
         );
-      }, childCount: feedbacks.length),
+      }, childCount: feedbackEntries.length),
     );
   }
 
@@ -249,24 +293,6 @@ class _GymFeedbackHistoryPageState extends State<GymFeedbackHistoryPage> {
   }
 
   // Seçili duruma göre filtreleme
-
-  List<GymFeedback> _filterFeedbacks(List<GymFeedback> feedbacks) {
-    if (_selectedStatus == null) {
-      return feedbacks;
-    }
-
-    return feedbacks.where((feedback) {
-      return feedback.status == _selectedStatus;
-    }).toList();
-  }
-
-  void _selectStatus(GymFeedbackStatus? status) {
-    if (_selectedStatus == status) return;
-
-    setState(() {
-      _selectedStatus = status;
-    });
-  }
 }
 
 // Bildirim sayacı

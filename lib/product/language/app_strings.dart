@@ -1,7 +1,12 @@
 class AppStrings {
   const AppStrings();
-  //login_page
-  final String appName = 'GymTactX';
+
+  // Application and sign-in
+  final String brandName = 'GymTact';
+  final String brandAccent = 'X';
+  String get appName => '$brandName$brandAccent';
+
+  final String filterAll = 'Tümü';
   final String slogan = 'Gücünü keşfet.';
   final String username = 'Kullanıcı adı';
   final String password = 'Şifre';
@@ -12,7 +17,7 @@ class AppStrings {
   final String passwordRequired = 'Şifrenizi giriniz.';
   final String forgotPassword = 'Şifremi Unuttum?';
 
-  //member_register_page
+  // Registration
   final String registerTitle = 'Hesabını oluştur';
   final String personalInformation = 'Kişisel Bilgiler';
   final String gymInformation = 'Salon Bilgileri';
@@ -34,7 +39,7 @@ class AppStrings {
   final String emailRequired = 'E-posta adresinizi giriniz.';
   final String invalidEmail = 'Geçerli bir e-posta adresi giriniz.';
 
-  //şifre yenileme
+  // Password reset
   final String resetPasswordTitle = 'Şifre Yenileme';
   final String resetEmailTitle = 'Şifreni mi unuttun?';
   final String resetEmailDescription = 'Hesabına kayıtlı e-posta adresini gir.';
@@ -58,11 +63,13 @@ class AppStrings {
   final String passwordsDoNotMatch = 'Şifreler birbiriyle eşleşmiyor.';
   final String backToLogin = 'Giriş ekranına dön';
 
-  final String demoCodeMessage = 'Test doğrulama kodu: 123456';
+  String demoCodeMessage(String code) => 'Test doğrulama kodu: $code';
   final String demoResetSuccess =
       'Test başarılı. Henüz gerçek şifre değişikliği yapılmadı.';
 
-  //ölcüm
+  String resendCountdownLabel(String time) => '$resendCodeCountdown $time';
+
+  // Measurements
   final String progressTitle = 'Değişimim';
   final String height = 'Boy';
   final String weight = 'Kilo';
@@ -104,22 +111,7 @@ class AppStrings {
   final String insufficientMeasurements =
       'Grafiğin oluşması için en az iki ölçüm ekleyiniz.';
 
-  final List<String> monthNames = const [
-    'Ocak',
-    'Şubat',
-    'Mart',
-    'Nisan',
-    'Mayıs',
-    'Haziran',
-    'Temmuz',
-    'Ağustos',
-    'Eylül',
-    'Ekim',
-    'Kasım',
-    'Aralık',
-  ];
-
-  //mygym
+  // Gym and membership
 
   final String myGym = 'Salonum';
   final String address = 'Adres';
@@ -148,7 +140,11 @@ class AppStrings {
   final String dailyMembership = 'günlük üyelik';
   final String currencySymbol = '₺';
 
-  //program
+  String membershipMonthsLabel(int count) => '$count $monthly $myMembership';
+  String formatPrice(int price) =>
+      '${formatNumber(price, groupThousands: true)} $currencySymbol';
+
+  // Training program
   final String myProgram = 'Programım';
   final String activeProgram = 'Aktif programım';
   final String trainer = 'Antrenör';
@@ -175,7 +171,7 @@ class AppStrings {
   final String exerciseVideo = 'Hareket videosu';
   final String videoPlaceholder = 'Video alanı';
 
-  //takvim
+  // Calendar
   final String myCalendar = 'Takvimim';
   final String today = 'Bugün';
 
@@ -191,27 +187,7 @@ class AppStrings {
   final String totalSets = 'Toplam set';
   final String dailyProgram = 'Günün Programı';
 
-  final List<String> shortDayNames = const [
-    'Pzt',
-    'Sal',
-    'Çar',
-    'Per',
-    'Cum',
-    'Cmt',
-    'Paz',
-  ];
-
-  final List<String> dayNames = const [
-    'Pazartesi',
-    'Salı',
-    'Çarşamba',
-    'Perşembe',
-    'Cuma',
-    'Cumartesi',
-    'Pazar',
-  ];
-
-  //basarılarım
+  // Achievements
 
   final String myAchievements = 'Başarılarım';
   final String achievementProgress = 'BAŞARI İLERLEMEN';
@@ -231,6 +207,8 @@ class AppStrings {
   final String earnedDate = 'Kazanılma tarihi';
   final String noAchievements = 'Henüz rozet kazanılmadı.';
   final String noMatchingAchievements = 'Bu kategoride rozet bulunmuyor.';
+
+  String earnedDateLabel(DateTime date) => '$earnedDate: ${longDate(date)}';
 
   // Rozet isimleri
 
@@ -293,7 +271,6 @@ class AppStrings {
 
   final String myNutrition = 'Beslenmem';
 
-  //ayarlar
   // Settings - Categories
 
   final String myAccount = 'Hesabım';
@@ -324,6 +301,9 @@ class AppStrings {
   final String english = 'English';
   final String metricUnits = 'kg / cm';
   final String imperialUnits = 'lb / in';
+
+  String activeThemeLabel(String name) => '$activeTheme: $name';
+  String versionLabel(String value) => '$version $value';
 
   // Settings - Appearance
 
@@ -357,7 +337,6 @@ class AppStrings {
 
   final String version = 'Sürüm';
 
-  //antreman
   // Workout
 
   final String workout = 'Antrenman';
@@ -365,6 +344,26 @@ class AppStrings {
   final String trainerPlanned = 'Antrenörün tarafından planlandı';
   final String startWorkout = 'Antrenmana Başla';
   final String resumeWorkout = 'Antrenmana Devam Et';
+  final String tomorrow = 'Yarın';
+
+  String exerciseCount(int count) => '$count $exercise';
+  String selectedExerciseTotal(int count) => '$count $selectedExerciseCount';
+  String selectedExercisesTitle(int count) => '$selectedExercises ($count)';
+  String exerciseProgress(int current, int total) =>
+      '$movementCount $current / $total';
+  String completedSetTotal(int count) => '$completedSets: $count';
+  String remainingSetTotal(int count) => '$remainingSets: $count';
+  String setCountLabel(int count) => '$setCount: $count';
+  String repetitionRange(int min, int max) => '$repetition ($min-$max)';
+  String setNumber(int number) => '$set $number';
+  String setProgress(int completed, int total) => '$completed/$total $set';
+  String completedSetProgress(int completed, int total) =>
+      '$completed/$total $completedSets';
+  String workoutSubtitle(String label, int minutes) =>
+      '$label · ${minutesLabel(minutes)}';
+  String workoutProgressLabel(num percent) =>
+      '$workoutProgress · ${formatPercentage(percent)}';
+  String restDuration(int seconds) => '$restTime: ${secondsLabel(seconds)}';
   final String workoutContent = 'Antrenman İçeriği';
   final String lastWorkout = 'Son Antrenmanın';
   final String workoutHistory = 'Antrenman Geçmişi';
@@ -378,7 +377,6 @@ class AppStrings {
   final String set = 'Set';
   final String repetition = 'Tekrar';
   final String duration = 'Süre';
-  final String weightUnit = 'KG';
 
   // Workout - Active
 
@@ -393,6 +391,20 @@ class AppStrings {
   final String skip = 'Atla';
   final String workoutNote = 'Antrenman Notu';
   final String restSettings = 'Dinlenme Ayarı';
+
+  String setsLabel(int count) => '$count $set';
+  String setsByMinutes(int sets, int minutes) =>
+      '$sets × ${minutesLabel(minutes)}';
+  String setsBySeconds(int sets, int seconds) =>
+      '$sets × ${secondsLabel(seconds)}';
+  String setsByDistance(int sets, num distance) =>
+      '$sets × ${measurementLabel(distance, kilometer)}';
+  String distanceAndDuration(num distance, int seconds) =>
+      '${measurementLabel(distance, kilometer)} · ${secondsLabel(seconds)}';
+  String weightAndDuration(num weight, int seconds) =>
+      '${formatWeight(weight)} · ${secondsLabel(seconds)}';
+  String weightAndRepetitions(num weight, int repetitions) =>
+      '${formatWeight(weight)} × $repetitions';
 
   // Workout - States
 
@@ -448,8 +460,6 @@ class AppStrings {
 
   final String remainingSets = 'Tamamlanmayan set';
 
-  final String continueWorkout = 'Antrenmana Devam Et';
-
   final String minimumCompletedSet =
       'Antrenmanı bitirmek için en az bir set tamamlamalısın.';
 
@@ -486,7 +496,7 @@ class AppStrings {
   final String workoutNameRequired = 'Antrenman adını giriniz.';
   final String noMatchingExercises = 'Aramana uygun hareket bulunamadı.';
   final String removeExercise = 'Hareketi kaldır';
-  //renk modları
+  // Theme selection
   final String carbonWhite = 'Carbon White';
   final String selectTheme = 'Uygulama temasını seç';
   final String darkTheme = 'Koyu tema';
@@ -494,7 +504,6 @@ class AppStrings {
   final String activeTheme = 'Aktif tema';
   final String themePreview = 'Tema ön izlemesi';
 
-  //istatistik
   // Statistics - General
 
   final String statistics = 'İstatistikler';
@@ -523,6 +532,15 @@ class AppStrings {
 
   final String times = 'kez';
   final String previousPeriod = 'Önceki dönem';
+
+  String previousPeriodChange(num percent) {
+    final percentage = formatPercentage(
+      percent,
+      decimalPlaces: 1,
+      showPositiveSign: true,
+    );
+    return '$previousPeriod: ${percent == 0 ? '+' : ''}$percentage';
+  }
 
   // Statistics - Performance
 
@@ -558,6 +576,12 @@ class AppStrings {
   final String allTimeBest = 'Tüm Zamanların En İyileri';
 
   final String previousRecord = 'Önceki rekor';
+  final String recordCelebrationTitle = 'YENİ REKOR!';
+  final String recordCelebrationDescription = 'Bir kez daha sınırlarını aştın.';
+  final String recordCelebrationNewWeight = 'Yeni rekor';
+
+  String recordImprovement(num weight, num percent) =>
+      '+${formatWeight(weight)} · ${formatPercentage(percent)} gelişim';
   final String currentRecord = 'Güncel rekor';
 
   final String noStatistics = 'Henüz yeterli antrenman verisi bulunmuyor.';
@@ -567,7 +591,6 @@ class AppStrings {
   final String muscleGroupDetails = 'Kas Grubu Detayları';
   final String noMuscleStatistics = 'Henüz kas grubu verisi bulunmuyor.';
 
-  //keşfet
   // Explore - General
 
   final String explore = 'Keşfet';
@@ -582,6 +605,17 @@ class AppStrings {
   final String addToFavorites = 'Favorilere ekle';
   final String removeFromFavorites = 'Favorilerden çıkar';
 
+  String matchingExercises(int count) => '$count $exercisesFound';
+  String matchingPrograms(int count) => '$count $programsFound';
+  String matchingArticles(int count) => '$count $articlesFound';
+  String matchingResults(int count) => '$count $resultsFound';
+  String readingDuration(int minutes) => '$minutes $minuteRead';
+  String programExerciseCount(int count) => '$count $exercises';
+  String programSchedule(int days, int weeks) =>
+      '$days $daysPerWeek · $weeks $week';
+  String articleMetadata(String category, int minutes) =>
+      '$category · ${readingDuration(minutes)}';
+
   // Explore - Gym announcements
 
   final String gymNews = 'Salonumdan Haberler';
@@ -595,8 +629,6 @@ class AppStrings {
   final String campaign = 'Kampanya';
   final String importantAnnouncement = 'Önemli duyuru';
 
-  // final String noGymMembership = 'Henüz bir salona bağlı değilsin.';
-
   final String noGymMembershipDescription =
       'Salon üyeliğini bağladığında güncel haberleri '
       'burada görebilirsin.';
@@ -604,10 +636,6 @@ class AppStrings {
   final String noGymAnnouncements = 'Henüz yayımlanmış bir duyuru bulunmuyor.';
 
   // Explore - Exercise library
-
-  // final String exercises = 'Hareketler';
-  //final String exerciseLibrary = 'Hareket Kütüphanesi';
-  final String exerciseSearchHint = 'Hareket ara...';
 
   final String muscleGroups = 'Kas Grupları';
   final String primaryMuscles = 'Birincil kaslar';
@@ -633,7 +661,6 @@ class AppStrings {
   final String readyPrograms = 'Hazır Antrenman Programları';
   final String popularPrograms = 'Popüler Programlar';
   final String programDescription = 'Program açıklaması';
-  //final String programDuration = 'Program süresi';
   final String programContent = 'Program içeriği';
   final String daysPerWeek = 'gün / hafta';
 
@@ -661,12 +688,12 @@ class AppStrings {
   final String macroCalculator = 'Makro besin';
   final String oneRepMaxCalculator = 'Tahmini 1RM';
 
-  // Explore - Empty states
+  // Explore - Empty states and exercise browsing
 
   final String noFavorites = 'Henüz kaydedilen içerik bulunmuyor.';
 
   final String noSearchResults = 'Aramana uygun içerik bulunamadı.';
-  // Exercise library
+  // Explore - Exercise filters and details
 
   final String exerciseLibraryTitle = 'Yeni hareketler keşfet.';
 
@@ -678,12 +705,11 @@ class AppStrings {
   final String difficultyLevel = 'Zorluk seviyesi';
   final String exercisesFound = 'hareket bulundu';
 
-  final String noExercisesFound = 'Aramana uygun hareket bulunamadı.';
   final String exerciseDetail = 'Hareket Detayı';
   final String workingMuscles = 'Çalışan Kaslar';
   final String exerciseDescription = 'Hareket açıklaması';
   final String exerciseMediaUnavailable = 'Hareket görseli henüz eklenmedi.';
-  // Workout templates
+  // Explore - Template filters and details
 
   final String workoutTemplatesTitle = 'Hedefine uygun programı bul.';
 
@@ -691,18 +717,15 @@ class AppStrings {
       'Seviyene uygun antrenman programlarını keşfet.';
 
   final String programSearchHint = 'Program ara...';
-  // final String viewProgram = 'Programı incele';
   final String programDetail = 'Program Detayı';
   final String programsFound = 'program bulundu';
   final String workoutDays = 'Antrenman Günleri';
   final String programGoal = 'Program hedefi';
-  // final String week = 'hafta';
   final String workoutDay = 'Gün';
   final String restTime = 'Dinlenme';
-  //final String second = 'sn';
 
   final String noProgramsFound = 'Aramana uygun program bulunamadı.';
-  // Fitness guide
+  // Explore - Article filters and details
 
   final String fitnessGuideTitle = 'Bilgiyle güçlen.';
   final String fitnessGuideSubtitle = 'Öğren, uygula ve geliş.';
@@ -716,7 +739,7 @@ class AppStrings {
   final String sources = 'Kaynaklar';
 
   final String noArticlesFound = 'Aramana uygun makale bulunamadı.';
-  // Fitness calculators
+  // Explore - Calculator inputs and results
 
   final String calculatorsTitle = 'Hedeflerini hesapla.';
   final String calculatorsDescription =
@@ -754,7 +777,6 @@ class AppStrings {
   final String gram = 'g';
   final String kcal = 'kcal';
   final String bmiUnit = 'kg/m²';
-  //final String centimeter = 'cm';
   final String male = 'Erkek';
   final String female = 'Kadın';
   final String age = 'Yaş';
@@ -805,8 +827,10 @@ class AppStrings {
 
   final String home = 'Ana Sayfa';
   final String greeting = 'Merhaba';
+  String greetingFor(String name) => '$greeting, $name! 👋';
+  String homeDate(DateTime date) =>
+      '${dayNames[date.weekday - 1]}, ${date.day} ${monthNames[date.month - 1]}';
   final String athlete = 'Sporcu';
-  //final String notifications = 'Bildirimler';
 
   final String homeMotivation = 'Bugün daha güçlü olmak için yeni bir fırsat.';
 
@@ -829,6 +853,17 @@ class AppStrings {
   final String quiet = 'Sakin';
   final String moderate = 'Orta';
   final String busy = 'Yoğun';
+
+  String lastUpdatedLabel(String time) => '$lastUpdated: $time';
+  String occupancyUpdate(String time, {required bool isEstimated}) =>
+      isEstimated
+      ? '$estimatedData · ${lastUpdatedLabel(time)}'
+      : lastUpdatedLabel(time);
+  String forecastTooltip(String time, num percent, int? people) =>
+      '$time\n${formatPercentage(percent)}'
+      '${people == null ? '' : '\n${peopleLabel(people)}'}';
+  String peopleLabel(int count) => '$count $person';
+  String availableEquipmentLabel(int count) => '$count $availableEquipment';
 
   // Occupancy forecast
 
@@ -860,6 +895,7 @@ class AppStrings {
   final String smartProgressAnalysis = 'Akıllı Gelişim Analizi';
 
   final String lastFourWeeks = 'Son 4 hafta';
+  String analysisPeriodLabel() => '$gymtactAi · $lastFourWeeks';
   final String positiveProgress = 'Olumlu gelişim';
 
   final String progressWarning = 'Dikkat edilmesi gerekenler';
@@ -896,7 +932,6 @@ class AppStrings {
   final String otherSuggestions = 'Diğer öneriler';
 
   final String reportIssue = 'Sorun bildir';
-  //final String sendFeedback = 'Bildirimi gönder';
 
   final String feedbackDescriptionHint = 'Yaşadığın sorunu açıkla...';
 
@@ -923,8 +958,8 @@ class AppStrings {
   final String forecastDemoData = 'Demo tahmin verileri';
   final String expectedPeople = 'Tahmini kişi sayısı';
   final String quietestHour = 'Tahmini en sakin saat';
-  final String forecastSuggestionSuffix =
-      'civarında salonun daha sakin olması bekleniyor.';
+  String forecastSuggestion(String day, String time) =>
+      '$day günü saat $time civarında salonun daha sakin olması bekleniyor.';
   final String liveUsageDemoData = 'Demo kullanım verileri';
 
   final String equipmentUnavailable = 'Kullanım dışı';
@@ -981,16 +1016,11 @@ class AppStrings {
   final String feedbackAccountRequired =
       'Bildirim oluşturmak için salon üyeliği '
       've kullanıcı hesabı gereklidir.';
-  //bottomnavigationbar
+  // Bottom navigation
 
-  //final String home = 'Ana Sayfa';
-  //final String statistics = 'İstatistikler';
-  //final String workout = 'Antrenman';
-  //final String explore = 'Keşfet';
   final String profile = 'Profilim';
 
-  //bildirimler
-  // Bildirimler
+  // Notifications
 
   final String notificationCenter = 'Bildirimlerin';
   final String unreadNotifications = 'Okunmamış bildirim';
@@ -1000,7 +1030,6 @@ class AppStrings {
   final String gymNotifications = 'Salon';
   final String personalNotifications = 'Kişisel';
 
-  final String notificationToday = 'Bugün';
   final String notificationYesterday = 'Dün';
   final String olderNotifications = 'Daha Önce';
 
@@ -1042,7 +1071,102 @@ class AppStrings {
       'Kampanyalardan ve özel fırsatlardan haberdar ol.';
 
   final String notificationJustNow = 'Şimdi';
+  String unreadNotificationTotal(int count) => '$count $unreadNotifications';
+  String minutesAgoLabel(int count) => '$count $minutesAgo';
+  String hoursAgoLabel(int count) => '$count $hoursAgo';
+  String daysAgoLabel(int count) => '$count $daysAgo';
   final String systemNotification = 'Sistem';
   // Splash Screen
   final String splashLoading = 'Hazırlanıyor...';
+
+  // Shared calendar vocabulary
+
+  final List<String> monthNames = const [
+    'Ocak',
+    'Şubat',
+    'Mart',
+    'Nisan',
+    'Mayıs',
+    'Haziran',
+    'Temmuz',
+    'Ağustos',
+    'Eylül',
+    'Ekim',
+    'Kasım',
+    'Aralık',
+  ];
+
+  final List<String> shortDayNames = const [
+    'Pzt',
+    'Sal',
+    'Çar',
+    'Per',
+    'Cum',
+    'Cmt',
+    'Paz',
+  ];
+
+  final List<String> dayNames = const [
+    'Pazartesi',
+    'Salı',
+    'Çarşamba',
+    'Perşembe',
+    'Cuma',
+    'Cumartesi',
+    'Pazar',
+  ];
+
+  // Shared display formatting
+  String minutesLabel(num count) => '$count $minute';
+  String hoursLabel(num count, {int? decimalPlaces}) =>
+      '${formatNumber(count, decimalPlaces: decimalPlaces)} $hour';
+  String secondsLabel(num count) => '$count $second';
+  String measurementLabel(num value, String unit, {int? decimalPlaces}) =>
+      '${formatNumber(value, decimalPlaces: decimalPlaces)} $unit';
+
+  String monthAndYear(DateTime date) =>
+      '${monthNames[date.month - 1]} ${date.year}';
+  String dayAndMonth(int day, int month) => '$day ${monthNames[month - 1]}';
+  String longDate(DateTime date) => '${date.day} ${monthAndYear(date)}';
+  String numericDate(DateTime date) =>
+      '${_twoDigits(date.day)}.${_twoDigits(date.month)}.${date.year}';
+  String numericShortDate(DateTime date) =>
+      '${_twoDigits(date.day)}.${_twoDigits(date.month)}';
+  String clockTime(DateTime date) =>
+      '${_twoDigits(date.hour)}:${_twoDigits(date.minute)}';
+
+  String _twoDigits(int value) => value.toString().padLeft(2, '0');
+
+  static final _thousandsPattern = RegExp(r'\B(?=(\d{3})+(?!\d))');
+
+  String formatNumber(
+    num value, {
+    int? decimalPlaces,
+    bool groupThousands = false,
+  }) {
+    final digits = decimalPlaces ?? (value == value.truncateToDouble() ? 0 : 1);
+    final parts = value.toStringAsFixed(digits).split('.');
+    final integer = groupThousands
+        ? parts.first.replaceAll(_thousandsPattern, '.')
+        : parts.first;
+    return parts.length == 1 ? integer : '$integer,${parts.last}';
+  }
+
+  String formatWeight(
+    num weight, {
+    int? decimalPlaces,
+    bool groupThousands = false,
+  }) =>
+      '${formatNumber(weight, decimalPlaces: decimalPlaces, groupThousands: groupThousands)} $kilogram';
+
+  String formatPercentage(
+    num percent, {
+    int? decimalPlaces,
+    bool showPositiveSign = false,
+  }) {
+    final sign = percent < 0
+        ? '-'
+        : (showPositiveSign && percent > 0 ? '+' : '');
+    return '$sign%${formatNumber(percent.abs(), decimalPlaces: decimalPlaces)}';
+  }
 }

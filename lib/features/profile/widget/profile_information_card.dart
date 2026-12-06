@@ -262,11 +262,11 @@ class _ProfileAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.65, end: 1.0),
-      duration: animationsDisabled
+      tween: Tween<double>(begin: areAnimationsDisabled ? 1.0 : 0.65, end: 1.0),
+      duration: areAnimationsDisabled
           ? Duration.zero
           : AppAnimationDuration.achievement,
       curve: AppAnimationCurve.softBounce,
@@ -345,13 +345,13 @@ class _ProfileStatistic extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Column(
       children: [
         TweenAnimationBuilder<int>(
-          tween: IntTween(begin: animationsDisabled ? value : 0, end: value),
-          duration: animationsDisabled
+          tween: IntTween(begin: areAnimationsDisabled ? value : 0, end: value),
+          duration: areAnimationsDisabled
               ? Duration.zero
               : AppAnimationDuration.progress,
           curve: AppAnimationCurve.entrance,

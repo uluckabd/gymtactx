@@ -51,7 +51,7 @@ class ExerciseDetailPage extends StatelessWidget {
               const SizedBox(height: 12),
               FadeSlideAnimation(
                 delay: AppAnimationDuration.staggerInterval * 2,
-                child: _buildExerciseTags(context),
+                child: _buildExerciseTags(),
               ),
               const SizedBox(height: 16),
               FadeSlideAnimation(
@@ -212,7 +212,7 @@ class ExerciseDetailPage extends StatelessWidget {
 
   // Hareket etiketleri
 
-  Widget _buildExerciseTags(BuildContext context) {
+  Widget _buildExerciseTags() {
     final MuscleGroup? muscleGroup = detail.exercise.muscleGroup;
 
     return Wrap(

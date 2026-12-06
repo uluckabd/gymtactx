@@ -7,17 +7,17 @@ import 'product/theme/theme_controller.dart';
 import 'product/theme/theme_scope.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const GymtactXApp());
 }
 
-class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+class GymtactXApp extends StatefulWidget {
+  const GymtactXApp({super.key});
 
   @override
-  State<MyApp> createState() => _MyAppState();
+  State<GymtactXApp> createState() => _GymtactXAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _GymtactXAppState extends State<GymtactXApp> {
   final _strings = const AppStrings();
 
   final ThemeController _themeController = ThemeController();
@@ -34,7 +34,7 @@ class _MyAppState extends State<MyApp> {
       controller: _themeController,
       child: ListenableBuilder(
         listenable: _themeController,
-        child: MainPage(),
+        child: const MainPage(),
         builder: (context, child) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,

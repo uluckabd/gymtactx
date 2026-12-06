@@ -90,7 +90,7 @@ class GymOccupancyCard extends StatelessWidget {
   Widget _buildOccupancyInformation(BuildContext context, GymOccupancy data) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
     final peopleStyle = theme.textTheme.displaySmall?.copyWith(
       color: theme.colorScheme.primary,
       fontWeight: FontWeight.bold,
@@ -118,10 +118,10 @@ class GymOccupancyCard extends StatelessWidget {
 
         TweenAnimationBuilder<double>(
           tween: Tween<double>(
-            begin: animationsDisabled ? data.currentPeople.toDouble() : 0,
+            begin: areAnimationsDisabled ? data.currentPeople.toDouble() : 0,
             end: data.currentPeople.toDouble(),
           ),
-          duration: animationsDisabled
+          duration: areAnimationsDisabled
               ? Duration.zero
               : AppAnimationDuration.progress,
           curve: AppAnimationCurve.entrance,
@@ -164,7 +164,7 @@ class GymOccupancyCard extends StatelessWidget {
   Widget _buildOccupancyIndicator(BuildContext context, GymOccupancy data) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
     final percentageStyle = theme.textTheme.headlineSmall?.copyWith(
       fontWeight: FontWeight.bold,
     );
@@ -177,10 +177,10 @@ class GymOccupancyCard extends StatelessWidget {
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(
-        begin: animationsDisabled ? data.occupancyPercentage.toDouble() : 0,
+        begin: areAnimationsDisabled ? data.occupancyPercentage.toDouble() : 0,
         end: data.occupancyPercentage.toDouble(),
       ),
-      duration: animationsDisabled
+      duration: areAnimationsDisabled
           ? Duration.zero
           : AppAnimationDuration.progress,
       curve: AppAnimationCurve.entrance,
@@ -213,7 +213,10 @@ class GymOccupancyCard extends StatelessWidget {
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('%${value.round()}', style: percentageStyle),
+                  Text(
+                    _strings.formatPercentage(value.round()),
+                    style: percentageStyle,
+                  ),
                   const SizedBox(height: 3),
                   child!,
                 ],
@@ -232,9 +235,10 @@ class GymOccupancyCard extends StatelessWidget {
 
     final String information = isDemo
         ? _strings.demoData
-        : '${data.isEstimated ? '${_strings.estimatedData} · ' : ''}'
-              '${_strings.lastUpdated}: '
-              '${_formatTime(data.updatedAt)}';
+        : _strings.occupancyUpdate(
+            _strings.clockTime(data.updatedAt),
+            isEstimated: data.isEstimated,
+          );
 
     return Row(
       children: [
@@ -296,14 +300,6 @@ class GymOccupancyCard extends StatelessWidget {
       case GymOccupancyLevel.high:
         return Theme.of(context).colorScheme.error;
     }
-  }
-
-  String _formatTime(DateTime date) {
-    final String hour = date.hour.toString().padLeft(2, '0');
-
-    final String minute = date.minute.toString().padLeft(2, '0');
-
-    return '$hour:$minute';
   }
 }
 

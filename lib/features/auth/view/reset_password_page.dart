@@ -183,8 +183,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   Widget _buildResendContent(BuildContext context, int seconds, Widget? child) {
     if (seconds > 0) {
       return Text(
-        '${_strings.resendCodeCountdown} '
-        '${_formatRemainingTime(seconds)}',
+        _strings.resendCountdownLabel(_formatRemainingTime(seconds)),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       );
@@ -382,7 +381,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
         return;
       }
 
-      _showMessage(_strings.demoCodeMessage);
+      _showMessage(_strings.demoCodeMessage(_demoCode));
     }
   }
 
@@ -482,9 +481,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   void _startResendTimer() {
     _stopResendTimer();
 
-    _resendDeadline = DateTime.now().add(
-      Duration(seconds: _resendDuration),
-    );
+    _resendDeadline = DateTime.now().add(Duration(seconds: _resendDuration));
     _secondsRemaining.value = _resendDuration;
 
     _resendTimer = Timer.periodic(
@@ -501,7 +498,10 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     }
 
     final milliseconds = deadline.difference(DateTime.now()).inMilliseconds;
-    final seconds = (milliseconds / 1000).ceil().clamp(0, _resendDuration).toInt();
+    final seconds = (milliseconds / 1000)
+        .ceil()
+        .clamp(0, _resendDuration)
+        .toInt();
     _secondsRemaining.value = seconds;
 
     if (seconds == 0) {
@@ -529,7 +529,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
     _startResendTimer();
 
-    _showMessage(_strings.demoCodeMessage);
+    _showMessage(_strings.demoCodeMessage(_demoCode));
   }
 
   void _showMessage(String message) {

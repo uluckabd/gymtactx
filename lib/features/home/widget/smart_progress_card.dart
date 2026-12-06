@@ -1,4 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
@@ -19,7 +20,6 @@ class SmartProgressCard extends StatelessWidget {
 
   final AppStrings _strings = const AppStrings();
 
-  final double _chartHeight = 190;
   final double _cardPadding = 16;
 
   bool get _hasAnalysisData {
@@ -87,8 +87,7 @@ class SmartProgressCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                '${_strings.gymtactAi} · '
-                '${_strings.lastFourWeeks}',
+                _strings.analysisPeriodLabel(),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -117,7 +116,10 @@ class SmartProgressCard extends StatelessWidget {
       children: [
         _buildMetricHeader(context, data),
         const SizedBox(height: 24),
-        _buildProgressChart(context, data),
+        _SmartProgressChart(
+          data: data,
+          lineColor: _getChangeColor(context, data),
+        ),
 
         if (data.insights.isNotEmpty) ...[
           const SizedBox(height: 16),
@@ -135,7 +137,7 @@ class SmartProgressCard extends StatelessWidget {
     final theme = Theme.of(context);
     final Color changeColor = _getChangeColor(context, data);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
     final percentageStyle = theme.textTheme.displaySmall?.copyWith(
       fontWeight: FontWeight.bold,
       color: changeColor,
@@ -160,10 +162,10 @@ class SmartProgressCard extends StatelessWidget {
             Expanded(
               child: TweenAnimationBuilder<double>(
                 tween: Tween<double>(
-                  begin: animationsDisabled ? data.changePercentage : 0,
+                  begin: areAnimationsDisabled ? data.changePercentage : 0,
                   end: data.changePercentage,
                 ),
-                duration: animationsDisabled
+                duration: areAnimationsDisabled
                     ? Duration.zero
                     : AppAnimationDuration.progress,
                 curve: AppAnimationCurve.entrance,
@@ -174,7 +176,7 @@ class SmartProgressCard extends StatelessWidget {
             ),
 
             AnimatedSwitcher(
-              duration: animationsDisabled
+              duration: areAnimationsDisabled
                   ? Duration.zero
                   : AppAnimationDuration.normal,
               child: Icon(
@@ -187,231 +189,6 @@ class SmartProgressCard extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-
-  // Performans grafiği
-
-  Widget _buildProgressChart(BuildContext context, SmartProgressAnalysis data) {
-    final theme = Theme.of(context);
-
-    final List<ProgressDataPoint> points = [...data.progressPoints]
-      ..sort((a, b) => a.date.compareTo(b.date));
-
-    final double minValue = points
-        .map((point) => point.value)
-        .reduce((a, b) => a < b ? a : b);
-
-    final double maxValue = points
-        .map((point) => point.value)
-        .reduce((a, b) => a > b ? a : b);
-
-    final double range = maxValue - minValue;
-
-    final double chartPadding = range == 0 ? 5 : range * 0.20;
-
-    final double minY = minValue - chartPadding;
-    final double maxY = maxValue + chartPadding;
-
-    final double interval = (maxY - minY) / 4;
-
-    final Color lineColor = _getChangeColor(context, data);
-
-    return SizedBox(
-      height: _chartHeight,
-      child: LineChart(
-        LineChartData(
-          minX: 0,
-          maxX: (points.length - 1).toDouble(),
-          minY: minY,
-          maxY: maxY,
-
-          // Kenarlıklar
-          borderData: FlBorderData(show: false),
-
-          // Arka plan çizgileri
-          gridData: FlGridData(
-            show: true,
-            drawVerticalLine: false,
-            horizontalInterval: interval,
-            getDrawingHorizontalLine: (value) {
-              return FlLine(
-                color: theme.colorScheme.outline.withValues(alpha: 0.45),
-                strokeWidth: 1,
-                dashArray: [4, 4],
-              );
-            },
-          ),
-
-          // Eksen başlıkları
-          titlesData: FlTitlesData(
-            topTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false),
-            ),
-            rightTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false),
-            ),
-            leftTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 42,
-                interval: interval,
-                getTitlesWidget: (value, meta) {
-                  return _buildLeftTitle(context, value);
-                },
-              ),
-            ),
-            bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 30,
-                interval: 1,
-                getTitlesWidget: (value, meta) {
-                  return _buildBottomTitle(context, value, points);
-                },
-              ),
-            ),
-          ),
-
-          // Grafik verileri
-          lineBarsData: [
-            LineChartBarData(
-              spots: List.generate(points.length, (index) {
-                return FlSpot(index.toDouble(), points[index].value);
-              }),
-              isCurved: false,
-              color: lineColor,
-              barWidth: 3,
-              isStrokeCapRound: true,
-
-              dotData: FlDotData(
-                show: true,
-                getDotPainter: (spot, percent, barData, index) {
-                  return FlDotCirclePainter(
-                    radius: 4,
-                    color: lineColor,
-                    strokeWidth: 2,
-                    strokeColor: theme.colorScheme.surface,
-                  );
-                },
-              ),
-
-              belowBarData: BarAreaData(
-                show: true,
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    lineColor.withValues(alpha: 0.22),
-                    lineColor.withValues(alpha: 0),
-                  ],
-                ),
-              ),
-            ),
-          ],
-
-          // Dokunma özelliği
-          lineTouchData: _buildTouchData(context, data, points),
-        ),
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : AppAnimationDuration.chart,
-        curve: AppAnimationCurve.entrance,
-      ),
-    );
-  }
-
-  // Sol eksen
-
-  Widget _buildLeftTitle(BuildContext context, double value) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.only(right: 6),
-      child: Text(
-        _formatNumber(value),
-        textAlign: TextAlign.right,
-        style: theme.textTheme.labelSmall?.copyWith(
-          fontSize: 10,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
-
-  // Alt eksen
-
-  Widget _buildBottomTitle(
-    BuildContext context,
-    double value,
-    List<ProgressDataPoint> points,
-  ) {
-    final int index = value.toInt();
-
-    if (value != index || index < 0 || index >= points.length) {
-      return const SizedBox.shrink();
-    }
-
-    // Veri sayısı arttığında başlıklar üst üste gelmesin.
-
-    final int step = (points.length / 4).ceil();
-
-    if (index % step != 0 && index != points.length - 1) {
-      return const SizedBox.shrink();
-    }
-
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Text(
-        _formatDate(points[index].date),
-        style: theme.textTheme.labelSmall?.copyWith(
-          fontSize: 9,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
-
-  // Grafik üzerindeki bilgi kutusu
-
-  LineTouchData _buildTouchData(
-    BuildContext context,
-    SmartProgressAnalysis data,
-    List<ProgressDataPoint> points,
-  ) {
-    final theme = Theme.of(context);
-
-    return LineTouchData(
-      enabled: true,
-      touchTooltipData: LineTouchTooltipData(
-        fitInsideHorizontally: true,
-        fitInsideVertically: true,
-        getTooltipColor: (_) => theme.colorScheme.inverseSurface,
-        getTooltipItems: (touchedSpots) {
-          return touchedSpots.map((spot) {
-            final int index = spot.x.toInt();
-
-            if (index < 0 || index >= points.length) {
-              return null;
-            }
-
-            final ProgressDataPoint point = points[index];
-
-            return LineTooltipItem(
-              '${_formatDate(point.date)}\n'
-              '${_formatNumber(point.value)} '
-              '${data.metricUnit}',
-              TextStyle(
-                color: theme.colorScheme.onInverseSurface,
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-              ),
-            );
-          }).toList();
-        },
-      ),
     );
   }
 
@@ -524,32 +301,277 @@ class SmartProgressCard extends StatelessWidget {
     return Icons.trending_flat_rounded;
   }
 
-  String _formatPercentage(double value) {
-    final String sign = value > 0
-        ? '+'
-        : value < 0
-        ? '-'
-        : '';
-
-    return '$sign%${_formatNumber(value.abs())}';
-  }
-
-  String _formatNumber(double value) {
-    return value
-        .toStringAsFixed(value == value.roundToDouble() ? 0 : 1)
-        .replaceAll('.', ',');
-  }
-
-  String _formatDate(DateTime date) {
-    final String day = date.day.toString().padLeft(2, '0');
-
-    final String month = date.month.toString().padLeft(2, '0');
-
-    return '$day.$month';
-  }
+  String _formatPercentage(double value) =>
+      _strings.formatPercentage(value, showPositiveSign: true);
 }
 
 // Yapay zekâ değerlendirme satırı
+
+class _SmartProgressChart extends StatefulWidget {
+  const _SmartProgressChart({required this.data, required this.lineColor});
+
+  final SmartProgressAnalysis data;
+  final Color lineColor;
+
+  @override
+  State<_SmartProgressChart> createState() => _SmartProgressChartState();
+}
+
+class _SmartProgressChartState extends State<_SmartProgressChart> {
+  static const double _chartHeight = 190;
+
+  List<ProgressDataPoint> _input = const [];
+  late List<ProgressDataPoint> _points;
+  late List<FlSpot> _spots;
+  late double _minY;
+  late double _maxY;
+
+  @override
+  void initState() {
+    super.initState();
+    _prepareSeries();
+  }
+
+  @override
+  void didUpdateWidget(covariant _SmartProgressChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _prepareSeries();
+  }
+
+  void _prepareSeries() {
+    final input = widget.data.progressPoints;
+    if (listEquals(_input, input)) return;
+
+    _input = List.of(input);
+    _points = [..._input]..sort((a, b) => a.date.compareTo(b.date));
+    final points = _points;
+    final double minValue = points
+        .map((point) => point.value)
+        .reduce((a, b) => a < b ? a : b);
+
+    final double maxValue = points
+        .map((point) => point.value)
+        .reduce((a, b) => a > b ? a : b);
+
+    final double range = maxValue - minValue;
+
+    final double chartPadding = range == 0 ? 5 : range * 0.20;
+
+    _minY = minValue - chartPadding;
+    _maxY = maxValue + chartPadding;
+    _spots = [
+      for (final (index, point) in points.indexed)
+        FlSpot(index.toDouble(), point.value),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final points = _points;
+    final lineColor = widget.lineColor;
+    final interval = (_maxY - _minY) / 4;
+
+    return SizedBox(
+      height: _chartHeight,
+      child: LineChart(
+        LineChartData(
+          minX: 0,
+          maxX: (points.length - 1).toDouble(),
+          minY: _minY,
+          maxY: _maxY,
+
+          // Kenarlıklar
+          borderData: FlBorderData(show: false),
+
+          // Arka plan çizgileri
+          gridData: FlGridData(
+            show: true,
+            drawVerticalLine: false,
+            horizontalInterval: interval,
+            getDrawingHorizontalLine: (value) {
+              return FlLine(
+                color: theme.colorScheme.outline.withValues(alpha: 0.45),
+                strokeWidth: 1,
+                dashArray: [4, 4],
+              );
+            },
+          ),
+
+          // Eksen başlıkları
+          titlesData: FlTitlesData(
+            topTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            rightTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            leftTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 42,
+                interval: interval,
+                getTitlesWidget: (value, meta) {
+                  return _buildLeftTitle(context, value);
+                },
+              ),
+            ),
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 30,
+                interval: 1,
+                getTitlesWidget: (value, meta) {
+                  return _buildBottomTitle(context, value, points);
+                },
+              ),
+            ),
+          ),
+
+          // Grafik verileri
+          lineBarsData: [
+            LineChartBarData(
+              spots: _spots,
+              isCurved: false,
+              color: lineColor,
+              barWidth: 3,
+              isStrokeCapRound: true,
+
+              dotData: FlDotData(
+                show: true,
+                getDotPainter: (spot, percent, barData, index) {
+                  return FlDotCirclePainter(
+                    radius: 4,
+                    color: lineColor,
+                    strokeWidth: 2,
+                    strokeColor: theme.colorScheme.surface,
+                  );
+                },
+              ),
+
+              belowBarData: BarAreaData(
+                show: true,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    lineColor.withValues(alpha: 0.22),
+                    lineColor.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+            ),
+          ],
+
+          // Dokunma özelliği
+          lineTouchData: _buildTouchData(context, widget.data, points),
+        ),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : AppAnimationDuration.chart,
+        curve: AppAnimationCurve.entrance,
+      ),
+    );
+  }
+
+  // Sol eksen
+
+  Widget _buildLeftTitle(BuildContext context, double value) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: Text(
+        _formatNumber(value),
+        textAlign: TextAlign.right,
+        style: theme.textTheme.labelSmall?.copyWith(
+          fontSize: 10,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+
+  // Alt eksen
+
+  Widget _buildBottomTitle(
+    BuildContext context,
+    double value,
+    List<ProgressDataPoint> points,
+  ) {
+    final int index = value.toInt();
+
+    if (value != index || index < 0 || index >= points.length) {
+      return const SizedBox.shrink();
+    }
+
+    // Veri sayısı arttığında başlıklar üst üste gelmesin.
+
+    final int step = (points.length / 4).ceil();
+
+    if (index % step != 0 && index != points.length - 1) {
+      return const SizedBox.shrink();
+    }
+
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(
+        _formatDate(points[index].date),
+        style: theme.textTheme.labelSmall?.copyWith(
+          fontSize: 9,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+
+  // Grafik üzerindeki bilgi kutusu
+
+  LineTouchData _buildTouchData(
+    BuildContext context,
+    SmartProgressAnalysis data,
+    List<ProgressDataPoint> points,
+  ) {
+    final theme = Theme.of(context);
+
+    return LineTouchData(
+      enabled: true,
+      touchTooltipData: LineTouchTooltipData(
+        fitInsideHorizontally: true,
+        fitInsideVertically: true,
+        getTooltipColor: (_) => theme.colorScheme.inverseSurface,
+        getTooltipItems: (touchedSpots) {
+          return touchedSpots.map((spot) {
+            final int index = spot.x.toInt();
+
+            if (index < 0 || index >= points.length) {
+              return null;
+            }
+
+            final ProgressDataPoint point = points[index];
+
+            return LineTooltipItem(
+              '${_formatDate(point.date)}\n'
+              '${_formatNumber(point.value)} '
+              '${data.metricUnit}',
+              TextStyle(
+                color: theme.colorScheme.onInverseSurface,
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+              ),
+            );
+          }).toList();
+        },
+      ),
+    );
+  }
+}
+
+String _formatNumber(double value) => const AppStrings().formatNumber(value);
+
+String _formatDate(DateTime date) => const AppStrings().numericShortDate(date);
 
 class _ProgressInsightItem extends StatelessWidget {
   const _ProgressInsightItem({required this.insight});

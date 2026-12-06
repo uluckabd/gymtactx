@@ -124,7 +124,7 @@ class WorkoutOverviewCard extends StatelessWidget {
   Widget _buildWorkoutVisual(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       width: 90,
@@ -134,8 +134,8 @@ class WorkoutOverviewCard extends StatelessWidget {
         color: colorScheme.primary.withValues(alpha: 0.07),
       ),
       child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.0, end: 1.0),
-        duration: animationsDisabled
+        tween: Tween<double>(begin: areAnimationsDisabled ? 1.0 : 0.0, end: 1.0),
+        duration: areAnimationsDisabled
             ? Duration.zero
             : AppAnimationDuration.achievement,
         curve: AppAnimationCurve.entrance,
@@ -243,7 +243,7 @@ class _WorkoutStatistic extends StatelessWidget {
       fontWeight: FontWeight.bold,
     );
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     if (number == null) {
       return Text('-', style: valueStyle);
@@ -251,10 +251,10 @@ class _WorkoutStatistic extends StatelessWidget {
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(
-        begin: animationsDisabled ? number.toDouble() : 0,
+        begin: areAnimationsDisabled ? number.toDouble() : 0,
         end: number.toDouble(),
       ),
-      duration: animationsDisabled
+      duration: areAnimationsDisabled
           ? Duration.zero
           : AppAnimationDuration.progress,
       curve: AppAnimationCurve.entrance,

@@ -24,7 +24,9 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
   final double _spacing = 16;
   final double _chartSize = 146;
 
-  final ValueNotifier<bool> _showAll = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> _shouldShowAllMuscleGroups = ValueNotifier<bool>(
+    false,
+  );
 
   MuscleGroup? _selectedMuscleGroup;
 
@@ -42,10 +44,11 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
   }
 
   void _prepareStatistics() {
-    _sortedStatistics = [...widget.statistics]..sort(
-      (first, second) =>
-          second.completedSetCount.compareTo(first.completedSetCount),
-    );
+    _sortedStatistics = [...widget.statistics]
+      ..sort(
+        (first, second) =>
+            second.completedSetCount.compareTo(first.completedSetCount),
+      );
 
     _totalSets = 0;
     _chartStatistics = [];
@@ -79,7 +82,7 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
 
   @override
   void dispose() {
-    _showAll.dispose();
+    _shouldShowAllMuscleGroups.dispose();
     super.dispose();
   }
 
@@ -101,13 +104,13 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
             const Divider(),
             SizedBox(height: _spacing),
             ValueListenableBuilder<bool>(
-              valueListenable: _showAll,
-              builder: (context, showAll, child) {
+              valueListenable: _shouldShowAllMuscleGroups,
+              builder: (context, shouldShowAllMuscleGroups, child) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _buildMuscleDetails(showAll),
-                    _buildShowAllButton(showAll),
+                    _buildMuscleDetails(shouldShowAllMuscleGroups),
+                    _buildShowAllButton(shouldShowAllMuscleGroups),
                   ],
                 );
               },
@@ -221,7 +224,7 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
 
     final int total = selected?.completedSetCount ?? _totalSets;
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return SizedBox(
       width: 80,
@@ -230,10 +233,10 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
         children: [
           TweenAnimationBuilder<double>(
             tween: Tween<double>(
-              begin: animationsDisabled ? total.toDouble() : 0,
+              begin: areAnimationsDisabled ? total.toDouble() : 0,
               end: total.toDouble(),
             ),
-            duration: animationsDisabled
+            duration: areAnimationsDisabled
                 ? Duration.zero
                 : AppAnimationDuration.progress,
             curve: AppAnimationCurve.entrance,
@@ -251,7 +254,7 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
             },
           ),
           AnimatedSwitcher(
-            duration: animationsDisabled
+            duration: areAnimationsDisabled
                 ? Duration.zero
                 : AppAnimationDuration.normal,
             child: Text(
@@ -345,7 +348,7 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
             ),
           ),
           Text(
-            '%${item.getPercentage(_totalSets).round()}',
+            _strings.formatPercentage(item.getPercentage(_totalSets).round()),
             style: theme.textTheme.bodySmall,
           ),
         ],
@@ -355,8 +358,8 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
 
   // Kas grubu detayları
 
-  Widget _buildMuscleDetails(bool showAll) {
-    final statistics = showAll
+  Widget _buildMuscleDetails(bool shouldShowAllMuscleGroups) {
+    final statistics = shouldShowAllMuscleGroups
         ? _sortedStatistics
         : _topStatistics;
 
@@ -387,9 +390,9 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
         ? (item.completedSetCount / maximumSets).clamp(0.0, 1.0).toDouble()
         : 0.0;
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
-    final Duration duration = animationsDisabled
+    final Duration duration = areAnimationsDisabled
         ? Duration.zero
         : AppAnimationDuration.chart;
 
@@ -409,7 +412,7 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
             ),
             TweenAnimationBuilder<double>(
               tween: Tween<double>(
-                begin: animationsDisabled
+                begin: areAnimationsDisabled
                     ? item.completedSetCount.toDouble()
                     : 0,
                 end: item.completedSetCount.toDouble(),
@@ -430,7 +433,7 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
 
         TweenAnimationBuilder<double>(
           tween: Tween<double>(
-            begin: animationsDisabled ? progress : 0,
+            begin: areAnimationsDisabled ? progress : 0,
             end: progress,
           ),
           duration: duration,
@@ -453,7 +456,7 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
 
   // Tüm kas gruplarını göster
 
-  Widget _buildShowAllButton(bool showAll) {
+  Widget _buildShowAllButton(bool shouldShowAllMuscleGroups) {
     if (widget.statistics.length <= 3) {
       return const SizedBox.shrink();
     }
@@ -461,19 +464,21 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
     return ScaleTapAnimation(
       child: TextButton(
         onPressed: () {
-          _showAll.value = !showAll;
+          _shouldShowAllMuscleGroups.value = !shouldShowAllMuscleGroups;
         },
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Flexible(
               child: Text(
-                showAll ? _strings.showLess : _strings.showAllMuscleGroups,
+                shouldShowAllMuscleGroups
+                    ? _strings.showLess
+                    : _strings.showAllMuscleGroups,
               ),
             ),
             const SizedBox(width: 4),
             AnimatedRotation(
-              turns: showAll ? 0.5 : 0,
+              turns: shouldShowAllMuscleGroups ? 0.5 : 0,
               duration: MediaQuery.disableAnimationsOf(context)
                   ? Duration.zero
                   : AppAnimationDuration.normal,

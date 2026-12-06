@@ -397,20 +397,13 @@ class _ExercisePerformanceViewState extends State<ExercisePerformanceView>
 
   // Formatlama işlemleri
 
-  String _formatWeight(double weight) {
-    final value = weight == weight.roundToDouble()
-        ? weight.toStringAsFixed(0)
-        : weight.toStringAsFixed(1);
+  String _formatWeight(double weight) => _strings.formatWeight(weight);
 
-    return '${value.replaceAll('.', ',')} '
-        '${_strings.kilogram}';
-  }
-
-  String _formatPercentage(double percentage) {
-    final sign = percentage > 0 ? '+' : '';
-
-    return '$sign${percentage.toStringAsFixed(1).replaceAll('.', ',')}%';
-  }
+  String _formatPercentage(double percentage) => _strings.formatPercentage(
+    percentage,
+    decimalPlaces: 1,
+    showPositiveSign: true,
+  );
 }
 
 class _ExercisePerformanceData {

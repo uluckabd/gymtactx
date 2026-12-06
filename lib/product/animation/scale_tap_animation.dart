@@ -8,12 +8,12 @@ class ScaleTapAnimation extends StatefulWidget {
     super.key,
     required this.child,
     this.pressedScale = 0.95,
-    this.enabled = true,
+    this.isEnabled = true,
   }) : assert(pressedScale > 0 && pressedScale <= 1);
 
   final Widget child;
   final double pressedScale;
-  final bool enabled;
+  final bool isEnabled;
 
   @override
   State<ScaleTapAnimation> createState() => _ScaleTapAnimationState();
@@ -43,7 +43,7 @@ class _ScaleTapAnimationState extends State<ScaleTapAnimation> {
   void didUpdateWidget(covariant ScaleTapAnimation oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (!widget.enabled) {
+    if (!widget.isEnabled) {
       _resetPressedState();
     }
   }
@@ -66,22 +66,22 @@ class _ScaleTapAnimationState extends State<ScaleTapAnimation> {
 
   @override
   Widget build(BuildContext context) {
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
-    final bool animationEnabled = widget.enabled && !animationsDisabled;
+    final bool isAnimationEnabled = widget.isEnabled && !areAnimationsDisabled;
 
     return Listener(
       behavior: HitTestBehavior.translucent,
-      onPointerDown: animationEnabled ? _handlePointerDown : null,
-      onPointerUp: animationEnabled ? _handlePointerEnd : null,
-      onPointerCancel: animationEnabled ? _handlePointerEnd : null,
+      onPointerDown: isAnimationEnabled ? _handlePointerDown : null,
+      onPointerUp: isAnimationEnabled ? _handlePointerEnd : null,
+      onPointerCancel: isAnimationEnabled ? _handlePointerEnd : null,
       child: ValueListenableBuilder<bool>(
         valueListenable: _isPressed,
         child: widget.child,
         builder: (context, isPressed, child) {
           return AnimatedScale(
-            scale: animationEnabled && isPressed ? widget.pressedScale : 1.0,
-            duration: animationEnabled
+            scale: isAnimationEnabled && isPressed ? widget.pressedScale : 1.0,
+            duration: isAnimationEnabled
                 ? AppAnimationDuration.buttonPress
                 : Duration.zero,
             curve: AppAnimationCurve.entrance,

@@ -55,10 +55,14 @@ class _ExplorePageState extends State<ExplorePage> {
   Timer? _searchDebounce;
   String _searchQuery = '';
 
-  // null: normal Keşfet içeriği; pending: arama bekleniyor.
-  final ValueNotifier<({bool pending, List<ExploreSearchResult> results})?>
+  // null: normal Keşfet içeriği; isSearchPending: arama bekleniyor.
+  final ValueNotifier<
+    ({bool isSearchPending, List<ExploreSearchResult> results})?
+  >
   _searchState =
-      ValueNotifier<({bool pending, List<ExploreSearchResult> results})?>(null);
+      ValueNotifier<
+        ({bool isSearchPending, List<ExploreSearchResult> results})?
+      >(null);
 
   late final _popularPrograms = _mockData.getPopularPrograms();
   late final _fitnessArticles = _mockData.getFitnessArticles();
@@ -101,43 +105,11 @@ class _ExplorePageState extends State<ExplorePage> {
                 ),
               ),
             ),
-            ValueListenableBuilder<
-              ({bool pending, List<ExploreSearchResult> results})?
-            >(
-              valueListenable: _searchState,
-              child: _buildExploreContent(),
-              builder: (context, state, child) {
-                return SliverPadding(
-                  padding: EdgeInsets.symmetric(horizontal: _pagePadding),
-                  sliver: state == null
-                      ? child!
-                      : SliverMainAxisGroup(
-                          slivers: [
-                            SliverToBoxAdapter(
-                              child: state.pending
-                                  ? const Padding(
-                                      padding: EdgeInsets.all(24),
-                                      child: Center(
-                                        child: CircularProgressIndicator(),
-                                      ),
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
-                            SliverOffstage(
-                              offstage: state.pending,
-                              sliver: TickerMode(
-                                enabled: !state.pending,
-                                child: ExploreSearchResults(
-                                  key: const ValueKey('search_results'),
-                                  results: state.results,
-                                  onResultSelected: _openSearchResult,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                );
-              },
+            _ExploreSearchSliver(
+              searchState: _searchState,
+              horizontalPadding: _pagePadding,
+              browseContent: _buildExploreContent(),
+              onResultSelected: _openSearchResult,
             ),
             SliverToBoxAdapter(child: SizedBox(height: _pagePadding + 50)),
           ],
@@ -254,7 +226,7 @@ class _ExplorePageState extends State<ExplorePage> {
   Widget _buildExploreSection(int index) {
     switch (index) {
       case 0:
-        return _buildGymNewsSection();
+        return _buildGymAnnouncementsSection();
       case 1:
         return ExploreCategories(
           onExercisesTap: _openExerciseLibrary,
@@ -284,9 +256,9 @@ class _ExplorePageState extends State<ExplorePage> {
     }
   }
 
-  // Salon haberleri
+  // Salon duyurular?
 
-  Widget _buildGymNewsSection() {
+  Widget _buildGymAnnouncementsSection() {
     return GymAnnouncementsCard(
       announcements: _mockData.getGymAnnouncements(widget.gymId),
       gymName: ExploreMockData.demoGymName,
@@ -312,9 +284,9 @@ class _ExplorePageState extends State<ExplorePage> {
       return;
     }
 
-    if (_searchState.value?.pending != true) {
+    if (_searchState.value?.isSearchPending != true) {
       _searchState.value = (
-        pending: true,
+        isSearchPending: true,
         results: _searchState.value?.results ?? const <ExploreSearchResult>[],
       );
     }
@@ -329,7 +301,7 @@ class _ExplorePageState extends State<ExplorePage> {
     if (!mounted || query != _searchQuery || query.isEmpty) return;
 
     _searchState.value = (
-      pending: false,
+      isSearchPending: false,
       results: _searchService.search(query),
     );
   }
@@ -337,7 +309,7 @@ class _ExplorePageState extends State<ExplorePage> {
   void _submitSearch(String value) {
     _onSearchChanged(value);
     _cancelSearchDebounce();
-    if (_searchState.value?.pending == true) {
+    if (_searchState.value?.isSearchPending == true) {
       _performSearch(_searchQuery);
     }
   }
@@ -417,5 +389,60 @@ class _ExplorePageState extends State<ExplorePage> {
     FocusScope.of(context).unfocus();
 
     Navigator.of(context).push<void>(AppPageTransition<void>(page: page));
+  }
+}
+
+class _ExploreSearchSliver extends StatelessWidget {
+  const _ExploreSearchSliver({
+    required this.searchState,
+    required this.horizontalPadding,
+    required this.browseContent,
+    required this.onResultSelected,
+  });
+
+  final ValueNotifier<
+    ({bool isSearchPending, List<ExploreSearchResult> results})?
+  >
+  searchState;
+  final double horizontalPadding;
+  final Widget browseContent;
+  final ValueChanged<ExploreSearchResult> onResultSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+      valueListenable: searchState,
+      child: browseContent,
+      builder: (context, state, child) {
+        return SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+          sliver: state == null
+              ? child!
+              : SliverMainAxisGroup(
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: state.isSearchPending
+                          ? const Padding(
+                              padding: EdgeInsets.all(24),
+                              child: Center(child: CircularProgressIndicator()),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                    SliverOffstage(
+                      offstage: state.isSearchPending,
+                      sliver: TickerMode(
+                        enabled: !state.isSearchPending,
+                        child: ExploreSearchResults(
+                          key: const ValueKey('search_results'),
+                          results: state.results,
+                          onResultSelected: onResultSelected,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+        );
+      },
+    );
   }
 }

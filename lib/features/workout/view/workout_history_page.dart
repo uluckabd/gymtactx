@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../../../product/animation/app_animation_duration.dart';
@@ -30,6 +31,25 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
     WorkoutHistoryFilter.all,
   );
 
+  List<(WorkoutSession, DateTime?)> _workoutInput = const [];
+  final _rowsByFilter =
+      <
+        WorkoutHistoryFilter,
+        List<({WorkoutSession workout, bool showMonth})>
+      >{};
+
+  @override
+  void initState() {
+    super.initState();
+    _updateWorkoutInput();
+  }
+
+  @override
+  void didUpdateWidget(covariant WorkoutHistoryPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _updateWorkoutInput();
+  }
+
   @override
   void dispose() {
     _filter.dispose();
@@ -39,11 +59,10 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(appBar: _buildAppBar(), body: _buildBody());
-  }
-
-  AppBar _buildAppBar() {
-    return AppBar(title: Text(_strings.workoutHistory));
+    return Scaffold(
+      appBar: AppBar(title: Text(_strings.workoutHistory)),
+      body: _buildBody(),
+    );
   }
 
   Widget _buildBody() {
@@ -53,7 +72,9 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            FadeSlideAnimation(child: _buildStatistics()),
+            FadeSlideAnimation(
+              child: _HistoryStatisticsCard(workouts: widget.workouts),
+            ),
             SizedBox(height: _spacing),
             FadeSlideAnimation(
               delay: AppAnimationDuration.staggerInterval,
@@ -67,10 +88,6 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
     );
   }
 
-  Widget _buildStatistics() {
-    return _HistoryStatisticsCard(workouts: widget.workouts);
-  }
-
   Widget _buildFilters() {
     return ValueListenableBuilder<WorkoutHistoryFilter>(
       valueListenable: _filter,
@@ -79,7 +96,7 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
           children: [
             Expanded(
               child: _buildFilterChip(
-                title: _strings.allAchievements,
+                title: _strings.filterAll,
                 filter: WorkoutHistoryFilter.all,
                 selectedFilter: selectedFilter,
               ),
@@ -111,7 +128,7 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
     required WorkoutHistoryFilter filter,
     required WorkoutHistoryFilter selectedFilter,
   }) {
-    final selected = selectedFilter == filter;
+    final isSelected = selectedFilter == filter;
     final theme = Theme.of(context);
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
@@ -125,14 +142,14 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
             duration: duration,
             curve: AppAnimationCurve.entrance,
             style: (theme.textTheme.labelLarge ?? const TextStyle()).copyWith(
-              color: selected
+              color: isSelected
                   ? theme.colorScheme.onPrimary
                   : theme.colorScheme.onSurface,
             ),
             child: Text(title),
           ),
         ),
-        selected: selected,
+        selected: isSelected,
         showCheckmark: false,
         selectedColor: theme.colorScheme.primary,
         shape: const StadiumBorder(),
@@ -147,9 +164,12 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
     return ValueListenableBuilder<WorkoutHistoryFilter>(
       valueListenable: _filter,
       builder: (context, filter, child) {
-        final workouts = _getFilteredWorkouts(filter);
+        final rows = _rowsByFilter.putIfAbsent(
+          filter,
+          () => _prepareRows(filter),
+        );
 
-        if (workouts.isEmpty) {
+        if (rows.isEmpty) {
           return FadeSlideAnimation(
             key: ValueKey(filter),
             child: _buildEmptyState(),
@@ -158,9 +178,9 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
 
         return ListView.builder(
           key: ValueKey(filter),
-          itemCount: workouts.length,
+          itemCount: rows.length,
           itemBuilder: (context, index) {
-            final workout = workouts[index];
+            final (:workout, :showMonth) = rows[index];
 
             final delayIndex = index > 4 ? 4 : index;
 
@@ -170,8 +190,7 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (_shouldShowMonth(workouts, index))
-                    _buildMonthHeader(workout),
+                  if (showMonth) _buildMonthHeader(workout),
                   ScaleTapAnimation(
                     pressedScale: 0.97,
                     child: WorkoutHistoryCard(
@@ -199,8 +218,7 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 12),
       child: Text(
-        '${_strings.monthNames[date.month - 1]} '
-        '${date.year}',
+        _strings.monthAndYear(date),
         style: Theme.of(context).textTheme.titleSmall,
       ),
     );
@@ -235,8 +253,19 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
     );
   }
 
-  List<WorkoutSession> _getFilteredWorkouts(WorkoutHistoryFilter filter) {
-    final workouts = widget.workouts.where((workout) {
+  void _updateWorkoutInput() {
+    final input = [
+      for (final workout in widget.workouts) (workout, workout.finishedAt),
+    ];
+    if (listEquals(_workoutInput, input)) return;
+    _workoutInput = input;
+    _rowsByFilter.clear();
+  }
+
+  List<({WorkoutSession workout, bool showMonth})> _prepareRows(
+    WorkoutHistoryFilter filter,
+  ) {
+    final workouts = _workoutInput.map((entry) => entry.$1).where((workout) {
       switch (filter) {
         case WorkoutHistoryFilter.all:
           return true;
@@ -257,18 +286,20 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
       return secondDate.compareTo(firstDate);
     });
 
-    return workouts;
-  }
-
-  bool _shouldShowMonth(List<WorkoutSession> workouts, int index) {
-    if (index == 0) {
-      return true;
+    final rows = <({WorkoutSession workout, bool showMonth})>[];
+    DateTime? previous;
+    for (final workout in workouts) {
+      final current = workout.finishedAt;
+      rows.add((
+        workout: workout,
+        showMonth:
+            rows.isEmpty ||
+            current?.month != previous?.month ||
+            current?.year != previous?.year,
+      ));
+      previous = current;
     }
-
-    final current = workouts[index].finishedAt;
-    final previous = workouts[index - 1].finishedAt;
-
-    return current?.month != previous?.month || current?.year != previous?.year;
+    return rows;
   }
 
   void _handleWorkoutDetail(WorkoutSession workout) {
@@ -360,11 +391,10 @@ class _HistoryStatisticsCard extends StatelessWidget {
     final minutes = value.round();
 
     if (minutes < 60) {
-      return '$minutes ${_strings.minute}';
+      return _strings.minutesLabel(minutes);
     }
 
-    return '${(minutes / 60).toStringAsFixed(1)} '
-        '${_strings.hour}';
+    return _strings.hoursLabel(minutes / 60, decimalPlaces: 1);
   }
 }
 

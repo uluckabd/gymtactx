@@ -39,8 +39,10 @@ class _GymAnnouncementsCardState extends State<GymAnnouncementsCard> {
       _currentIndex = 0;
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_pageController.hasClients ||
-            widget.announcements.isEmpty || !widget.hasGymMembership) {
+        if (!mounted ||
+            !_pageController.hasClients ||
+            widget.announcements.isEmpty ||
+            !widget.hasGymMembership) {
           return;
         }
         _pageController.jumpToPage(0);
@@ -134,7 +136,8 @@ class _GymAnnouncementsCardState extends State<GymAnnouncementsCard> {
             animation: _pageController,
             child: card,
             builder: (context, child) {
-              final page = _pageController.hasClients &&
+              final page =
+                  _pageController.hasClients &&
                       _pageController.position.hasContentDimensions
                   ? _pageController.page ?? _currentIndex.toDouble()
                   : _currentIndex.toDouble();
@@ -173,7 +176,10 @@ class _GymAnnouncementsCardState extends State<GymAnnouncementsCard> {
                 behavior: HitTestBehavior.opaque,
                 onTap: () => _animateToPage(index),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 12,
+                  ),
                   child: AnimatedContainer(
                     duration: duration,
                     curve: AppAnimationCurve.smooth,
@@ -244,7 +250,8 @@ class _GymAnnouncementsCardState extends State<GymAnnouncementsCard> {
 
   void _animateToPage(int index) {
     if (!_pageController.hasClients ||
-        index < 0 || index >= widget.announcements.length) {
+        index < 0 ||
+        index >= widget.announcements.length) {
       return;
     }
 
@@ -430,10 +437,5 @@ class _AnnouncementCard extends StatelessWidget {
     }
   }
 
-  String _formatDate(DateTime date) {
-    final String day = date.day.toString().padLeft(2, '0');
-    final String month = date.month.toString().padLeft(2, '0');
-
-    return '$day.$month.${date.year}';
-  }
+  String _formatDate(DateTime date) => const AppStrings().numericDate(date);
 }

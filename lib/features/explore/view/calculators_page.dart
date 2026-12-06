@@ -255,7 +255,7 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
           label: _strings.age,
           min: 18,
           max: 100,
-          integerOnly: true,
+          shouldAcceptOnlyIntegers: true,
           onChanged: _clearResults,
         ),
         const SizedBox(height: 16),
@@ -447,7 +447,7 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
           min: min,
           max: max,
           divisions: divisions,
-          label: '${value.round()}%',
+          label: _strings.formatPercentage(value.round()),
           onChanged: onChanged,
         ),
       ],
@@ -464,7 +464,7 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
       children: [
         Expanded(child: Text(title)),
         Text(
-          '${value.round()}%',
+          _strings.formatPercentage(value.round()),
           style: theme.textTheme.titleSmall?.copyWith(
             color: theme.colorScheme.primary,
             fontWeight: FontWeight.bold,
@@ -531,10 +531,10 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
         const SizedBox(height: 16),
         _CalculatorNumberField(
           controller: _repetitionController,
-          label: '${_strings.repetition} (1-10)',
+          label: _strings.repetitionRange(1, 10),
           min: 1,
           max: 10,
-          integerOnly: true,
+          shouldAcceptOnlyIntegers: true,
           onChanged: _clearResults,
         ),
         const SizedBox(height: 16),
@@ -885,8 +885,11 @@ class _CalculatorTypeCard extends StatelessWidget {
                 color: theme.colorScheme.surface,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: Color.lerp(theme.colorScheme.outline,
-                      theme.colorScheme.primary, selection)!,
+                  color: Color.lerp(
+                    theme.colorScheme.outline,
+                    theme.colorScheme.primary,
+                    selection,
+                  )!,
                   width: 1 + selection * 0.5,
                 ),
               ),
@@ -940,7 +943,7 @@ class _CalculatorNumberField extends StatelessWidget {
     required this.max,
     required this.onChanged,
     this.suffix,
-    this.integerOnly = false,
+    this.shouldAcceptOnlyIntegers = false,
   });
 
   final TextEditingController controller;
@@ -949,7 +952,7 @@ class _CalculatorNumberField extends StatelessWidget {
 
   final double min;
   final double max;
-  final bool integerOnly;
+  final bool shouldAcceptOnlyIntegers;
 
   final VoidCallback onChanged;
 
@@ -959,7 +962,9 @@ class _CalculatorNumberField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
-      keyboardType: TextInputType.numberWithOptions(decimal: !integerOnly),
+      keyboardType: TextInputType.numberWithOptions(
+        decimal: !shouldAcceptOnlyIntegers,
+      ),
       textInputAction: TextInputAction.next,
       decoration: InputDecoration(labelText: label, suffixText: suffix),
       validator: _validate,
@@ -976,7 +981,7 @@ class _CalculatorNumberField extends StatelessWidget {
       return _strings.invalidCalculatorInput;
     }
 
-    if (integerOnly && number != number.roundToDouble()) {
+    if (shouldAcceptOnlyIntegers && number != number.roundToDouble()) {
       return _strings.invalidCalculatorInput;
     }
 
@@ -1030,7 +1035,10 @@ class _CalculatorResultItem extends StatelessWidget {
                   curve: AppAnimationCurve.entrance,
                   builder: (context, animatedValue, child) {
                     return Text(
-                      animatedValue.toStringAsFixed(decimalPlaces),
+                      const AppStrings().formatNumber(
+                        animatedValue,
+                        decimalPlaces: decimalPlaces,
+                      ),
                       style: theme.textTheme.headlineMedium?.copyWith(
                         color: theme.colorScheme.primary,
                         fontWeight: FontWeight.bold,

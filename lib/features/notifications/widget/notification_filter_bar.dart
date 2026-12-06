@@ -46,13 +46,13 @@ class NotificationFilterBar extends StatelessWidget {
 
     final bool isSelected = selectedFilter == filter;
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return ScaleTapAnimation(
       pressedScale: 0.94,
       child: ChoiceChip(
         label: AnimatedDefaultTextStyle(
-          duration: animationsDisabled
+          duration: areAnimationsDisabled
               ? Duration.zero
               : AppAnimationDuration.normal,
           curve: AppAnimationCurve.smooth,
@@ -70,7 +70,7 @@ class NotificationFilterBar extends StatelessWidget {
         backgroundColor: theme.colorScheme.surface,
         chipAnimationStyle: ChipAnimationStyle(
           selectAnimation: AnimationStyle(
-            duration: animationsDisabled
+            duration: areAnimationsDisabled
                 ? Duration.zero
                 : AppAnimationDuration.navigation,
             curve: AppAnimationCurve.smooth,
@@ -94,7 +94,7 @@ class NotificationFilterBar extends StatelessWidget {
   String _getFilterTitle(NotificationFilter filter) {
     switch (filter) {
       case NotificationFilter.all:
-        return _strings.allTime;
+        return _strings.filterAll;
 
       case NotificationFilter.unread:
         return _strings.unread;

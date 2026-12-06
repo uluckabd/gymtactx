@@ -91,25 +91,19 @@ class WorkoutHistoryCard extends StatelessWidget {
         Expanded(
           child: _HistoryCardValue(
             icon: Icons.timer_outlined,
-            value:
-                '${session.elapsedDuration.inMinutes} '
-                '${_strings.minute}',
+            value: _strings.minutesLabel(session.elapsedDuration.inMinutes),
           ),
         ),
         Expanded(
           child: _HistoryCardValue(
             icon: Icons.layers_outlined,
-            value:
-                '${session.completedSetCount} '
-                '${_strings.set}',
+            value: _strings.setsLabel(session.completedSetCount),
           ),
         ),
         Expanded(
           child: _HistoryCardValue(
             icon: Icons.monitor_weight_outlined,
-            value:
-                '${session.totalVolume.toStringAsFixed(0)} '
-                '${_strings.kilogram}',
+            value: _strings.formatWeight(session.totalVolume, decimalPlaces: 0),
           ),
         ),
       ],
@@ -152,9 +146,7 @@ class WorkoutHistoryCard extends StatelessWidget {
       return _strings.noPreviousRecord;
     }
 
-    return '${date.day} '
-        '${_strings.monthNames[date.month - 1]} '
-        '${date.year}';
+    return _strings.longDate(date);
   }
 }
 

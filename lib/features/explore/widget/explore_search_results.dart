@@ -106,7 +106,7 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
       spacing: 8,
       runSpacing: 8,
       children: [
-        _buildFilterChip(title: _strings.allTime, type: null),
+        _buildFilterChip(title: _strings.filterAll, type: null),
         ...ExploreSearchType.values.map(
           (type) => _buildFilterChip(title: type.title, type: type),
         ),
@@ -182,7 +182,7 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
               : AppAnimationDuration.counter,
           transitionBuilder: _buildCountTransition,
           child: Text(
-            '$count ${_strings.resultsFound}',
+            _strings.matchingResults(count),
             key: ValueKey(count),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -235,7 +235,8 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
 
               return FadeSlideAnimation(
                 key: _resultKey(result),
-                delay: AppAnimationDuration.staggerInterval *
+                delay:
+                    AppAnimationDuration.staggerInterval *
                     (index > 3 ? 3 : index),
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -300,7 +301,7 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
   Widget _buildEmptyState() {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Center(
       child: Padding(
@@ -309,10 +310,10 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
           children: [
             TweenAnimationBuilder<double>(
               tween: Tween<double>(
-                begin: animationsDisabled ? 1.0 : 0.65,
+                begin: areAnimationsDisabled ? 1.0 : 0.65,
                 end: 1.0,
               ),
-              duration: animationsDisabled
+              duration: areAnimationsDisabled
                   ? Duration.zero
                   : AppAnimationDuration.slow,
               curve: AppAnimationCurve.softBounce,
@@ -474,9 +475,10 @@ class _SearchResultCard extends StatelessWidget {
       case ExploreSearchType.article:
         final article = result.article!;
 
-        return '${article.category.title} · '
-            '${article.readingTimeMinutes} '
-            '${_strings.minuteRead}';
+        return _strings.articleMetadata(
+          article.category.title,
+          article.readingTimeMinutes,
+        );
     }
   }
 }

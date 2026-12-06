@@ -201,26 +201,10 @@ class _ExercisePerformanceSummaryState
 
   // Formatlama işlemleri
 
-  String _formatWeight(double weight) {
-    final parts = weight
-        .toStringAsFixed(weight == weight.roundToDouble() ? 0 : 1)
-        .split('.');
+  String _formatWeight(double weight) =>
+      _strings.formatWeight(weight, groupThousands: true);
 
-    final integerPart = parts.first.replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (match) => '.',
-    );
-
-    final value = parts.length > 1 ? '$integerPart,${parts.last}' : integerPart;
-
-    return '$value ${_strings.kilogram}';
-  }
-
-  String _formatDate(DateTime date) {
-    final month = _strings.monthNames[date.month - 1];
-
-    return '${date.day} $month ${date.year}';
-  }
+  String _formatDate(DateTime date) => _strings.longDate(date);
 }
 
 class _SummaryItem extends StatelessWidget {
@@ -255,12 +239,12 @@ class _SummaryItem extends StatelessWidget {
   }
 
   Widget _buildAnimatedValue(BuildContext context) {
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     final number = numericValue;
     final formatter = valueFormatter;
 
-    if (animationsDisabled) {
+    if (areAnimationsDisabled) {
       return _buildValueText(context, value);
     }
 

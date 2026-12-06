@@ -44,7 +44,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   // Geçici program durumu; ileride gerçek veriden gelecek.
   final bool _hasProgram = true;
-  final bool _hasTodayWorkout = true;
+  final bool _hasWorkoutScheduledToday = true;
 
   WorkoutSession get _session => _controller.session;
 
@@ -57,7 +57,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
       return WorkoutDayStatus.noProgram;
     }
 
-    if (!_hasTodayWorkout) {
+    if (!_hasWorkoutScheduledToday) {
       return WorkoutDayStatus.restDay;
     }
 
@@ -192,7 +192,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
       FadeSlideAnimation(
         child: RestDayCard(
           nextWorkoutTitle: 'Göğüs & Triceps',
-          nextWorkoutDate: 'Yarın',
+          nextWorkoutDate: _strings.tomorrow,
           onFreeWorkoutPressed: _handleFreeWorkout,
         ),
       ),
@@ -265,7 +265,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
         ),
         const SizedBox(width: 8),
         Text(
-          '${_session.exerciseCount} ${_strings.exercise}',
+          _strings.exerciseCount(_session.exerciseCount),
           style: textTheme.bodySmall,
         ),
       ],
@@ -314,7 +314,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
     return _LastWorkoutCard(
       title: workout?.title ?? 'Göğüs & Triceps',
-      date: workout != null ? _strings.today : '28 Kasım',
+      date: workout != null ? _strings.today : _strings.dayAndMonth(28, 11),
       durationMinutes: workout?.elapsedDuration.inMinutes ?? 54,
       onTap: _handleHistory,
     );
@@ -585,7 +585,7 @@ class _LastWorkoutCard extends StatelessWidget {
               Text(title, style: theme.textTheme.titleSmall),
               const SizedBox(height: 6),
               Text(
-                '$date · $durationMinutes ${_strings.minute}',
+                _strings.workoutSubtitle(date, durationMinutes),
                 style: theme.textTheme.bodySmall,
               ),
             ],

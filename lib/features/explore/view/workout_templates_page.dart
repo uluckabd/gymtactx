@@ -232,7 +232,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
                 ),
               ),
               ScaleTapAnimation(
-                enabled: _hasActiveFilters,
+                isEnabled: _hasActiveFilters,
                 pressedScale: 0.94,
                 child: TextButton(
                   onPressed: _hasActiveFilters ? _clearFilters : null,
@@ -248,7 +248,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
               Expanded(
                 child: _ProgramFilter<ExerciseDifficulty>(
                   label: _strings.difficultyLevel,
-                  allLabel: _strings.allTime,
+                  allLabel: _strings.filterAll,
                   values: ExerciseDifficulty.values,
                   value: _selectedDifficulty,
                   titleBuilder: (difficulty) => difficulty.title,
@@ -266,7 +266,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
               Expanded(
                 child: _ProgramFilter<WorkoutGoal>(
                   label: _strings.programGoal,
-                  allLabel: _strings.allTime,
+                  allLabel: _strings.filterAll,
                   values: WorkoutGoal.values,
                   value: _selectedGoal,
                   titleBuilder: (goal) => goal.title,
@@ -305,7 +305,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
               ? Duration.zero
               : AppAnimationDuration.counter,
           child: Text(
-            '$count ${_strings.programsFound}',
+            _strings.matchingPrograms(count),
             key: ValueKey(count),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -355,7 +355,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
     if (_searchQuery == value) return;
 
     _searchDebounce?.cancel();
-    final visibilityChanged = _searchQuery.isEmpty != value.isEmpty;
+    final hasSearchVisibilityChanged = _searchQuery.isEmpty != value.isEmpty;
     _searchQuery = value;
 
     if (value.trim().isEmpty) {
@@ -363,7 +363,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
       return;
     }
 
-    if (visibilityChanged) setState(() {});
+    if (hasSearchVisibilityChanged) setState(() {});
 
     _searchDebounce = Timer(
       const Duration(milliseconds: 300),
@@ -559,8 +559,7 @@ class _WorkoutTemplateListItem extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '${program.daysPerWeek} ${_strings.daysPerWeek}'
-          ' · ${program.durationWeeks} ${_strings.week}',
+          _strings.programSchedule(program.daysPerWeek, program.durationWeeks),
           style: theme.textTheme.bodySmall,
         ),
         const SizedBox(height: 4),

@@ -32,8 +32,8 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
   final double _padding = 16;
   final double _spacing = 16;
 
-  bool _recordDialogOpen = false;
-  bool _recordCheckScheduled = false;
+  bool _isRecordDialogOpen = false;
+  bool _isRecordCheckScheduled = false;
   bool _isFinishingWorkout = false;
 
   @override
@@ -61,16 +61,16 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
 
   void _handlePersonalRecord() {
     if (!mounted ||
-        _recordDialogOpen ||
-        _recordCheckScheduled ||
+        _isRecordDialogOpen ||
+        _isRecordCheckScheduled ||
         controller.pendingPersonalRecord == null) {
       return;
     }
 
-    _recordCheckScheduled = true;
+    _isRecordCheckScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _recordCheckScheduled = false;
-      if (!mounted || _recordDialogOpen) return;
+      _isRecordCheckScheduled = false;
+      if (!mounted || _isRecordDialogOpen) return;
       _showPendingPersonalRecord();
     });
     WidgetsBinding.instance.ensureVisualUpdate();
@@ -78,7 +78,7 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
 
   Future<void> _showPendingPersonalRecord() async {
     if (!mounted ||
-        _recordDialogOpen ||
+        _isRecordDialogOpen ||
         !controller.session.isOngoing ||
         ModalRoute.of(context)?.isCurrent != true) {
       return;
@@ -87,7 +87,7 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
     final record = controller.consumePersonalRecord();
     if (record == null) return;
 
-    _recordDialogOpen = true;
+    _isRecordDialogOpen = true;
     try {
       await showDialog<void>(
         context: context,
@@ -95,7 +95,7 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
         builder: (_) => PersonalRecordCelebration(record: record),
       );
     } finally {
-      _recordDialogOpen = false;
+      _isRecordDialogOpen = false;
       if (mounted) _handlePersonalRecord();
     }
   }
@@ -320,8 +320,7 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
                   );
                 },
                 child: Text(
-                  '${_strings.movementCount} '
-                  '$currentIndex / $totalExercises',
+                  _strings.exerciseProgress(currentIndex, totalExercises),
                   key: ValueKey('$currentIndex/$totalExercises'),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -359,7 +358,7 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return ScaleTapAnimation(
-      enabled: onPressed != null,
+      isEnabled: onPressed != null,
       pressedScale: 0.92,
       child: IconButton(
         onPressed: onPressed,
@@ -445,13 +444,10 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
             children: [
               Text(_strings.finishWorkoutConfirmation),
               const SizedBox(height: 16),
-              Text(
-                '${_strings.completedSets}: '
-                '${session.completedSetCount}',
-              ),
+              Text(_strings.completedSetTotal(session.completedSetCount)),
               const SizedBox(height: 8),
               Text(
-                '${_strings.remainingSets}: $remaining',
+                _strings.remainingSetTotal(remaining),
                 style: Theme.of(dialogContext).textTheme.bodyMedium?.copyWith(
                   color: remaining > 0
                       ? Theme.of(dialogContext).colorScheme.error
@@ -465,7 +461,7 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
               onPressed: () {
                 Navigator.of(dialogContext).pop(false);
               },
-              child: Text(_strings.continueWorkout),
+              child: Text(_strings.resumeWorkout),
             ),
             ElevatedButton(
               onPressed: () {

@@ -195,7 +195,7 @@ class _FrequentExerciseItem extends StatelessWidget {
   Widget _buildWorkoutCount(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     final style = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.primary,
@@ -204,10 +204,10 @@ class _FrequentExerciseItem extends StatelessWidget {
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(
-        begin: animationsDisabled ? exercise.workoutCount.toDouble() : 0,
+        begin: areAnimationsDisabled ? exercise.workoutCount.toDouble() : 0,
         end: exercise.workoutCount.toDouble(),
       ),
-      duration: animationsDisabled
+      duration: areAnimationsDisabled
           ? Duration.zero
           : AppAnimationDuration.progress,
       curve: AppAnimationCurve.entrance,

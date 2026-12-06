@@ -102,7 +102,7 @@ class AppBottomNavigationBar extends StatelessWidget {
 
     final bool isSelected = selectedTab == NavigationTab.workout;
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Positioned(
       top: 0,
@@ -113,7 +113,7 @@ class AppBottomNavigationBar extends StatelessWidget {
         child: ScaleTapAnimation(
           pressedScale: 0.93,
           child: AnimatedContainer(
-            duration: animationsDisabled
+            duration: areAnimationsDisabled
                 ? Duration.zero
                 : AppAnimationDuration.navigation,
             curve: AppAnimationCurve.smooth,
@@ -143,7 +143,7 @@ class AppBottomNavigationBar extends StatelessWidget {
                 },
                 child: AnimatedScale(
                   scale: isSelected ? 1.10 : 1.0,
-                  duration: animationsDisabled
+                  duration: areAnimationsDisabled
                       ? Duration.zero
                       : AppAnimationDuration.navigation,
                   curve: AppAnimationCurve.smooth,

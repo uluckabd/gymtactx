@@ -92,7 +92,7 @@ class WorkoutSetTable extends StatelessWidget {
       return _strings.kilometer.toUpperCase();
     }
 
-    return _strings.weightUnit;
+    return _strings.kilogram.toUpperCase();
   }
 
   String get _secondValueTitle {
@@ -221,21 +221,15 @@ class _WorkoutSetRowState extends State<_WorkoutSetRow> {
         '×${previousSet.repetitions}';
   }
 
-  String _formatNumber(double value) {
-    if (value == value.truncateToDouble()) {
-      return value.toStringAsFixed(0);
-    }
-
-    return value.toStringAsFixed(1);
-  }
+  String _formatNumber(double value) => _strings.formatNumber(value);
 
   Widget _buildFirstInput() {
     return Expanded(
       flex: 3,
       child: _SetInput(
         controller: _firstController,
-        allowDecimal: true,
-        enabled: !_set.isCompleted && !widget.controller.isPaused,
+        canEnterDecimal: true,
+        isEnabled: !_set.isCompleted && !widget.controller.isPaused,
         onChanged: _handleFirstValue,
       ),
     );
@@ -246,7 +240,7 @@ class _WorkoutSetRowState extends State<_WorkoutSetRow> {
       flex: 3,
       child: _SetInput(
         controller: _secondController,
-        enabled: !_set.isCompleted && !widget.controller.isPaused,
+        isEnabled: !_set.isCompleted && !widget.controller.isPaused,
         onChanged: _handleSecondValue,
       ),
     );
@@ -280,7 +274,7 @@ class _WorkoutSetRowState extends State<_WorkoutSetRow> {
       child: Padding(
         padding: const EdgeInsets.only(left: 4),
         child: ScaleTapAnimation(
-          enabled: !isPaused,
+          isEnabled: !isPaused,
           pressedScale: 0.88,
           child: IconButton(
             onPressed: isPaused ? null : _handleCompletion,
@@ -413,15 +407,15 @@ class _SetInput extends StatelessWidget {
   const _SetInput({
     required this.controller,
     required this.onChanged,
-    required this.enabled,
-    this.allowDecimal = false,
+    required this.isEnabled,
+    this.canEnterDecimal = false,
   });
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
 
-  final bool enabled;
-  final bool allowDecimal;
+  final bool isEnabled;
+  final bool canEnterDecimal;
   static final RegExp _decimalPattern = RegExp(r'[0-9.,]');
   static final RegExp _integerPattern = RegExp(r'[0-9]');
 
@@ -435,13 +429,15 @@ class _SetInput extends StatelessWidget {
         height: 40,
         child: TextField(
           controller: controller,
-          enabled: enabled,
+          enabled: isEnabled,
           onChanged: onChanged,
           textAlign: TextAlign.center,
-          keyboardType: TextInputType.numberWithOptions(decimal: allowDecimal),
+          keyboardType: TextInputType.numberWithOptions(
+            decimal: canEnterDecimal,
+          ),
           inputFormatters: [
             FilteringTextInputFormatter.allow(
-              allowDecimal ? _decimalPattern : _integerPattern,
+              canEnterDecimal ? _decimalPattern : _integerPattern,
             ),
           ],
           style: Theme.of(

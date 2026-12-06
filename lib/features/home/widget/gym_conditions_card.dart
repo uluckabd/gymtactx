@@ -132,7 +132,7 @@ class GymConditionsCard extends StatelessWidget {
     return _GymConditionItemData(
       icon: Icons.water_drop_outlined,
       title: _strings.humidity,
-      value: humidity == null ? '—' : '%${_formatNumber(humidity)}',
+      value: humidity == null ? '—' : _strings.formatPercentage(humidity),
       description: humidity == null ? _strings.noConditionData : null,
       statusColor: Theme.of(context).colorScheme.onSurfaceVariant,
     );
@@ -229,17 +229,14 @@ class GymConditionsCard extends StatelessWidget {
 
   String _formatCleaningDuration(Duration duration) {
     if (duration.inDays >= 1) {
-      return '${duration.inDays} '
-          '${_strings.daysAgo}';
+      return _strings.daysAgoLabel(duration.inDays);
     }
 
     if (duration.inHours >= 1) {
-      return '${duration.inHours} '
-          '${_strings.hoursAgo}';
+      return _strings.hoursAgoLabel(duration.inHours);
     }
 
-    return '${duration.inMinutes} '
-        '${_strings.minutesAgo}';
+    return _strings.minutesAgoLabel(duration.inMinutes);
   }
 
   // Veri bulunamadığında
@@ -284,8 +281,7 @@ class GymConditionsCard extends StatelessWidget {
 
     final String information = isDemo
         ? _strings.gymConditionsDemoData
-        : '${_strings.lastUpdated}: '
-              '${_formatTime(data!.updatedAt)}';
+        : _strings.lastUpdatedLabel(_strings.clockTime(data!.updatedAt));
 
     return Row(
       children: [
@@ -319,19 +315,7 @@ class GymConditionsCard extends StatelessWidget {
         : Colors.orange.shade900;
   }
 
-  String _formatNumber(double value) {
-    return value
-        .toStringAsFixed(value == value.roundToDouble() ? 0 : 1)
-        .replaceAll('.', ',');
-  }
-
-  String _formatTime(DateTime date) {
-    final String hour = date.hour.toString().padLeft(2, '0');
-
-    final String minute = date.minute.toString().padLeft(2, '0');
-
-    return '$hour:$minute';
-  }
+  String _formatNumber(double value) => _strings.formatNumber(value);
 }
 
 // Kartların ortak veri modeli

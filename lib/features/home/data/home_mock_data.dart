@@ -293,7 +293,7 @@ class HomeMockData {
 
     final DateTime now = DateTime.now();
 
-    final List<GymFeedback> feedbacks = [
+    final List<GymFeedback> feedbackEntries = [
       GymFeedback(
         id: 'feedback_001',
         gymId: demoGymId,
@@ -338,8 +338,8 @@ class HomeMockData {
       ),
     ];
 
-    feedbacks.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    feedbackEntries.sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-    return feedbacks;
+    return feedbackEntries;
   }
 }

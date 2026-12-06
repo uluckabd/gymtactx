@@ -95,10 +95,10 @@ class _SplashPageState extends State<SplashPage>
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     if (_hasStarted) {
-      if (animationsDisabled && !_hasNavigated) {
+      if (areAnimationsDisabled && !_hasNavigated) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || _hasNavigated) return;
 
@@ -201,10 +201,10 @@ class _SplashPageState extends State<SplashPage>
           fit: BoxFit.scaleDown,
           child: Text.rich(
             TextSpan(
-              text: 'GymTact',
+              text: _strings.brandName,
               children: [
                 TextSpan(
-                  text: 'X',
+                  text: _strings.brandAccent,
                   style: TextStyle(color: theme.colorScheme.primary),
                 ),
               ],

@@ -80,7 +80,7 @@ class WorkoutTemplateCard extends StatelessWidget {
   Widget _buildPlaceholder(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       width: double.infinity,
@@ -96,8 +96,8 @@ class WorkoutTemplateCard extends StatelessWidget {
         ),
       ),
       child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.65, end: 1.0),
-        duration: animationsDisabled
+        tween: Tween<double>(begin: areAnimationsDisabled ? 1.0 : 0.65, end: 1.0),
+        duration: areAnimationsDisabled
             ? Duration.zero
             : AppAnimationDuration.slow,
         curve: AppAnimationCurve.softBounce,
@@ -204,7 +204,7 @@ class _ProgramInformationRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Row(
       children: [
@@ -212,8 +212,8 @@ class _ProgramInformationRow extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           child: TweenAnimationBuilder<int>(
-            tween: IntTween(begin: animationsDisabled ? value : 0, end: value),
-            duration: animationsDisabled
+            tween: IntTween(begin: areAnimationsDisabled ? value : 0, end: value),
+            duration: areAnimationsDisabled
                 ? Duration.zero
                 : AppAnimationDuration.achievement,
             curve: AppAnimationCurve.entrance,

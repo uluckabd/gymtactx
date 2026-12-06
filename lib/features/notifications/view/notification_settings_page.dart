@@ -94,10 +94,10 @@ class NotificationSettingsPage extends StatelessWidget {
         icon: Icons.campaign_outlined,
         title: _strings.gymAnnouncementNotifications,
         description: _strings.gymAnnouncementNotificationDescription,
-        value: preferences.gymAnnouncements,
+        isEnabled: preferences.areGymAnnouncementsEnabled,
         onChanged: (value) {
           _controller.updatePreferences(
-            _controller.preferences.copyWith(gymAnnouncements: value),
+            _controller.preferences.copyWith(areGymAnnouncementsEnabled: value),
           );
         },
       ),
@@ -105,10 +105,10 @@ class NotificationSettingsPage extends StatelessWidget {
         icon: Icons.fitness_center_rounded,
         title: _strings.workoutReminders,
         description: _strings.workoutNotificationDescription,
-        value: preferences.workoutReminders,
+        isEnabled: preferences.areWorkoutRemindersEnabled,
         onChanged: (value) {
           _controller.updatePreferences(
-            _controller.preferences.copyWith(workoutReminders: value),
+            _controller.preferences.copyWith(areWorkoutRemindersEnabled: value),
           );
         },
       ),
@@ -116,10 +116,10 @@ class NotificationSettingsPage extends StatelessWidget {
         icon: Icons.calendar_month_outlined,
         title: _strings.membershipReminders,
         description: _strings.membershipNotificationDescription,
-        value: preferences.membershipReminders,
+        isEnabled: preferences.areMembershipRemindersEnabled,
         onChanged: (value) {
           _controller.updatePreferences(
-            _controller.preferences.copyWith(membershipReminders: value),
+            _controller.preferences.copyWith(areMembershipRemindersEnabled: value),
           );
         },
       ),
@@ -127,10 +127,10 @@ class NotificationSettingsPage extends StatelessWidget {
         icon: Icons.emoji_events_outlined,
         title: _strings.personalRecordNotifications,
         description: _strings.personalRecordNotificationDescription,
-        value: preferences.personalRecords,
+        isEnabled: preferences.arePersonalRecordNotificationsEnabled,
         onChanged: (value) {
           _controller.updatePreferences(
-            _controller.preferences.copyWith(personalRecords: value),
+            _controller.preferences.copyWith(arePersonalRecordNotificationsEnabled: value),
           );
         },
       ),
@@ -138,10 +138,10 @@ class NotificationSettingsPage extends StatelessWidget {
         icon: Icons.auto_awesome_outlined,
         title: _strings.aiAnalysisNotifications,
         description: _strings.aiNotificationDescription,
-        value: preferences.aiAnalysis,
+        isEnabled: preferences.areAiAnalysisNotificationsEnabled,
         onChanged: (value) {
           _controller.updatePreferences(
-            _controller.preferences.copyWith(aiAnalysis: value),
+            _controller.preferences.copyWith(areAiAnalysisNotificationsEnabled: value),
           );
         },
       ),
@@ -149,10 +149,10 @@ class NotificationSettingsPage extends StatelessWidget {
         icon: Icons.build_outlined,
         title: _strings.gymFeedbackNotifications,
         description: _strings.feedbackNotificationDescription,
-        value: preferences.gymFeedback,
+        isEnabled: preferences.areGymFeedbackNotificationsEnabled,
         onChanged: (value) {
           _controller.updatePreferences(
-            _controller.preferences.copyWith(gymFeedback: value),
+            _controller.preferences.copyWith(areGymFeedbackNotificationsEnabled: value),
           );
         },
       ),
@@ -160,10 +160,10 @@ class NotificationSettingsPage extends StatelessWidget {
         icon: Icons.local_offer_outlined,
         title: _strings.campaignNotifications,
         description: _strings.campaignNotificationDescription,
-        value: preferences.campaigns,
+        isEnabled: preferences.areCampaignNotificationsEnabled,
         onChanged: (value) {
           _controller.updatePreferences(
-            _controller.preferences.copyWith(campaigns: value),
+            _controller.preferences.copyWith(areCampaignNotificationsEnabled: value),
           );
         },
       ),
@@ -185,7 +185,7 @@ class NotificationSettingsPage extends StatelessWidget {
               icon: setting.icon,
               title: setting.title,
               description: setting.description,
-              value: setting.value,
+              isEnabled: setting.isEnabled,
               onChanged: setting.onChanged,
             ),
           ),
@@ -201,15 +201,15 @@ class NotificationSettingsPage extends StatelessWidget {
     required IconData icon,
     required String title,
     required String description,
-    required bool value,
+    required bool isEnabled,
     required ValueChanged<bool> onChanged,
   }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
-    final duration = animationsDisabled
+    final duration = areAnimationsDisabled
         ? Duration.zero
         : AppAnimationDuration.notification;
 
@@ -220,14 +220,14 @@ class NotificationSettingsPage extends StatelessWidget {
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: value
+          color: isEnabled
               ? colorScheme.primary.withValues(alpha: 0.30)
               : colorScheme.outline,
         ),
       ),
       child: SwitchListTile(
         contentPadding: const EdgeInsets.all(14),
-        value: value,
+        value: isEnabled,
         onChanged: onChanged,
         secondary: AnimatedContainer(
           duration: duration,
@@ -235,19 +235,19 @@ class NotificationSettingsPage extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: value
+            color: isEnabled
                 ? colorScheme.primary.withValues(alpha: 0.12)
                 : colorScheme.onSurface.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(12),
           ),
           child: AnimatedScale(
-            scale: value ? 1.0 : 0.85,
+            scale: isEnabled ? 1.0 : 0.85,
             duration: duration,
             curve: AppAnimationCurve.smooth,
             child: Icon(
               icon,
               size: 23,
-              color: value ? colorScheme.primary : colorScheme.onSurfaceVariant,
+              color: isEnabled ? colorScheme.primary : colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -277,13 +277,13 @@ class _NotificationSettingData {
     required this.icon,
     required this.title,
     required this.description,
-    required this.value,
+    required this.isEnabled,
     required this.onChanged,
   });
 
   final IconData icon;
   final String title;
   final String description;
-  final bool value;
+  final bool isEnabled;
   final ValueChanged<bool> onChanged;
 }

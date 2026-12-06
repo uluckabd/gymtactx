@@ -194,15 +194,15 @@ class ProfileNavigationCard extends StatelessWidget {
   Widget _buildImage() {
     return Builder(
       builder: (context) {
-        final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+        final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
         return ClipRect(
           child: TweenAnimationBuilder<double>(
             tween: Tween<double>(
-              begin: animationsDisabled ? 1.0 : 1.08,
+              begin: areAnimationsDisabled ? 1.0 : 1.08,
               end: 1.0,
             ),
-            duration: animationsDisabled
+            duration: areAnimationsDisabled
                 ? Duration.zero
                 : AppAnimationDuration.achievement,
             curve: AppAnimationCurve.smooth,
@@ -221,11 +221,11 @@ class ProfileNavigationCard extends StatelessWidget {
   Widget _buildAnimatedIcon(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.65, end: 1.0),
-      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.slow,
+      tween: Tween<double>(begin: areAnimationsDisabled ? 1.0 : 0.65, end: 1.0),
+      duration: areAnimationsDisabled ? Duration.zero : AppAnimationDuration.slow,
       curve: AppAnimationCurve.softBounce,
       builder: (context, scale, child) {
         return Transform.scale(scale: scale, child: child);
@@ -237,11 +237,11 @@ class ProfileNavigationCard extends StatelessWidget {
   Widget _buildAnimatedArrow(BuildContext context, {required double size}) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: animationsDisabled ? 0.0 : -5.0, end: 0.0),
-      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.slow,
+      tween: Tween<double>(begin: areAnimationsDisabled ? 0.0 : -5.0, end: 0.0),
+      duration: areAnimationsDisabled ? Duration.zero : AppAnimationDuration.slow,
       curve: AppAnimationCurve.smooth,
       builder: (context, offset, child) {
         return Transform.translate(

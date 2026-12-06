@@ -22,10 +22,10 @@ class NotificationItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return AnimatedContainer(
-      duration: animationsDisabled
+      duration: areAnimationsDisabled
           ? Duration.zero
           : AppAnimationDuration.notification,
       curve: AppAnimationCurve.smooth,
@@ -77,7 +77,7 @@ class NotificationItem extends StatelessWidget {
   Widget _buildIcon(BuildContext context) {
     final Color color = _getNotificationColor(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       width: 44,
@@ -87,8 +87,11 @@ class NotificationItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.70, end: 1.0),
-        duration: animationsDisabled
+        tween: Tween<double>(
+          begin: areAnimationsDisabled ? 1.0 : 0.70,
+          end: 1.0,
+        ),
+        duration: areAnimationsDisabled
             ? Duration.zero
             : AppAnimationDuration.slow,
         curve: AppAnimationCurve.softBounce,
@@ -139,9 +142,9 @@ class NotificationItem extends StatelessWidget {
   // Okunmamış bildirim göstergesi
 
   Widget _buildUnreadIndicator(BuildContext context) {
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
-    final duration = animationsDisabled
+    final duration = areAnimationsDisabled
         ? Duration.zero
         : AppAnimationDuration.notification;
 
@@ -244,17 +247,15 @@ class NotificationItem extends StatelessWidget {
     }
 
     if (difference.inHours < 1) {
-      return '${difference.inMinutes} ${_strings.minutesAgo}';
+      return _strings.minutesAgoLabel(difference.inMinutes);
     }
 
     if (difference.inDays < 1) {
-      return '${difference.inHours} ${_strings.hoursAgo}';
+      return _strings.hoursAgoLabel(difference.inHours);
     }
 
     final DateTime date = notification.createdAt;
 
-    return '${date.day} '
-        '${_strings.monthNames[date.month - 1]} '
-        '${date.year}';
+    return _strings.longDate(date);
   }
 }

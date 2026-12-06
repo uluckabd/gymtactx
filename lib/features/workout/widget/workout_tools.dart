@@ -105,7 +105,7 @@ class _WorkoutToolsState extends State<WorkoutTools> {
         return;
       }
 
-      controller.updateRestSeconds(seconds);
+      controller.updateCurrentExerciseRestDuration(seconds);
     } finally {
       _isSheetOpen = false;
     }
@@ -276,7 +276,7 @@ class _RestSettingsSheetState extends State<_RestSettingsSheet> {
             Text(
               _seconds == 0
                   ? _strings.restTimeDisabled
-                  : '$_seconds ${_strings.second}',
+                  : _strings.secondsLabel(_seconds),
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineLarge,
             ),

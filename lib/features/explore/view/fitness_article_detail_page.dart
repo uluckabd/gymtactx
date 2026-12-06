@@ -52,7 +52,7 @@ class FitnessArticleDetailPage extends StatelessWidget {
 
             FadeSlideAnimation(
               delay: AppAnimationDuration.staggerInterval * 3,
-              child: _buildArticleInformation(context),
+              child: _buildArticleInformation(),
             ),
             const SizedBox(height: 16),
             const Divider(),
@@ -119,7 +119,7 @@ class FitnessArticleDetailPage extends StatelessWidget {
   Widget _buildPlaceholder(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       width: double.infinity,
@@ -137,8 +137,11 @@ class FitnessArticleDetailPage extends StatelessWidget {
         border: Border.all(color: theme.colorScheme.outline),
       ),
       child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.65, end: 1.0),
-        duration: animationsDisabled
+        tween: Tween<double>(
+          begin: areAnimationsDisabled ? 1.0 : 0.65,
+          end: 1.0,
+        ),
+        duration: areAnimationsDisabled
             ? Duration.zero
             : AppAnimationDuration.achievement,
         curve: AppAnimationCurve.softBounce,
@@ -188,16 +191,14 @@ class FitnessArticleDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _buildArticleInformation(BuildContext context) {
+  Widget _buildArticleInformation() {
     return Wrap(
       spacing: 16,
       runSpacing: 8,
       children: [
         _ArticleInformationItem(
           icon: Icons.schedule_rounded,
-          title:
-              '${article.readingTimeMinutes} '
-              '${_strings.minuteRead}',
+          title: _strings.readingDuration(article.readingTimeMinutes),
         ),
         _ArticleInformationItem(
           icon: Icons.calendar_today_outlined,
@@ -300,13 +301,7 @@ class FitnessArticleDetailPage extends StatelessWidget {
     );
   }
 
-  String _formatDate(DateTime date) {
-    final String day = date.day.toString().padLeft(2, '0');
-
-    final String month = date.month.toString().padLeft(2, '0');
-
-    return '$day.$month.${date.year}';
-  }
+  String _formatDate(DateTime date) => _strings.numericDate(date);
 }
 
 class _ArticleInformationItem extends StatelessWidget {

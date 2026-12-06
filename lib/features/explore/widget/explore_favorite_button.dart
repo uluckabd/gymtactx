@@ -86,10 +86,10 @@ class _ExploreFavoriteButtonState extends State<ExploreFavoriteButton> {
   Widget _buildAnimatedIcon(BuildContext context, bool isSaved) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return AnimatedSwitcher(
-      duration: animationsDisabled
+      duration: areAnimationsDisabled
           ? Duration.zero
           : AppAnimationDuration.normal,
       switchInCurve: AppAnimationCurve.entrance,
@@ -98,10 +98,10 @@ class _ExploreFavoriteButtonState extends State<ExploreFavoriteButton> {
       child: TweenAnimationBuilder<double>(
         key: ValueKey(isSaved),
         tween: Tween<double>(
-          begin: isSaved && !animationsDisabled ? 0.80 : 1.0,
+          begin: isSaved && !areAnimationsDisabled ? 0.80 : 1.0,
           end: 1.0,
         ),
-        duration: animationsDisabled
+        duration: areAnimationsDisabled
             ? Duration.zero
             : AppAnimationDuration.slow,
         curve: AppAnimationCurve.softBounce,

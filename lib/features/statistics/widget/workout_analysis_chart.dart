@@ -27,7 +27,6 @@ class WorkoutAnalysisChart extends StatefulWidget {
 
 class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
   final _strings = const AppStrings();
-  static final RegExp _numberPattern = RegExp(r'\B(?=(\d{3})+(?!\d))');
 
   final double _padding = 16;
   final double _spacing = 16;
@@ -190,17 +189,17 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
       fontWeight: FontWeight.bold,
     );
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     final totalValue = _totalValue;
 
     return TweenAnimationBuilder<double>(
       key: ValueKey(_selectedMetric),
       tween: Tween<double>(
-        begin: animationsDisabled ? totalValue : 0,
+        begin: areAnimationsDisabled ? totalValue : 0,
         end: totalValue,
       ),
-      duration: animationsDisabled
+      duration: areAnimationsDisabled
           ? Duration.zero
           : AppAnimationDuration.progress,
       curve: AppAnimationCurve.entrance,
@@ -242,16 +241,16 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
     }
 
     final theme = Theme.of(context);
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: TweenAnimationBuilder<double>(
         tween: Tween<double>(
-          begin: animationsDisabled ? percentage : 0,
+          begin: areAnimationsDisabled ? percentage : 0,
           end: percentage,
         ),
-        duration: animationsDisabled
+        duration: areAnimationsDisabled
             ? Duration.zero
             : AppAnimationDuration.progress,
         curve: AppAnimationCurve.entrance,
@@ -272,9 +271,7 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  '${_strings.previousPeriod}: '
-                  '${isPositive ? '+' : ''}'
-                  '${value.toStringAsFixed(1)}%',
+                  _strings.previousPeriodChange(value),
                   style: theme.textTheme.bodySmall?.copyWith(color: color),
                 ),
               ),
@@ -299,13 +296,13 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
       );
     }
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return SizedBox(
       height: _chartHeight,
       child: BarChart(
         _cachedChartData ??= _buildChartData(series),
-        duration: animationsDisabled
+        duration: areAnimationsDisabled
             ? Duration.zero
             : AppAnimationDuration.chart,
         curve: AppAnimationCurve.entrance,
@@ -463,12 +460,8 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
     );
   }
 
-  String _formatNumber(num value) {
-    return value.round().toString().replaceAllMapped(
-      _numberPattern,
-      (match) => '.',
-    );
-  }
+  String _formatNumber(num value) =>
+      _strings.formatNumber(value.round(), groupThousands: true);
 }
 
 class _ChartSeries {

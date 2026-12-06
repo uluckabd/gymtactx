@@ -2,45 +2,45 @@ import 'notification_type.dart';
 
 class NotificationPreferences {
   const NotificationPreferences({
-    this.gymAnnouncements = true,
-    this.workoutReminders = true,
-    this.membershipReminders = true,
-    this.personalRecords = true,
-    this.aiAnalysis = true,
-    this.gymFeedback = true,
-    this.campaigns = false,
+    this.areGymAnnouncementsEnabled = true,
+    this.areWorkoutRemindersEnabled = true,
+    this.areMembershipRemindersEnabled = true,
+    this.arePersonalRecordNotificationsEnabled = true,
+    this.areAiAnalysisNotificationsEnabled = true,
+    this.areGymFeedbackNotificationsEnabled = true,
+    this.areCampaignNotificationsEnabled = false,
   });
 
-  final bool gymAnnouncements;
-  final bool workoutReminders;
-  final bool membershipReminders;
-  final bool personalRecords;
-  final bool aiAnalysis;
-  final bool gymFeedback;
-  final bool campaigns;
+  final bool areGymAnnouncementsEnabled;
+  final bool areWorkoutRemindersEnabled;
+  final bool areMembershipRemindersEnabled;
+  final bool arePersonalRecordNotificationsEnabled;
+  final bool areAiAnalysisNotificationsEnabled;
+  final bool areGymFeedbackNotificationsEnabled;
+  final bool areCampaignNotificationsEnabled;
 
   bool isEnabled(NotificationType type) {
     switch (type) {
       case NotificationType.gymAnnouncement:
-        return gymAnnouncements;
+        return areGymAnnouncementsEnabled;
 
       case NotificationType.workout:
-        return workoutReminders;
+        return areWorkoutRemindersEnabled;
 
       case NotificationType.membership:
-        return membershipReminders;
+        return areMembershipRemindersEnabled;
 
       case NotificationType.personalRecord:
-        return personalRecords;
+        return arePersonalRecordNotificationsEnabled;
 
       case NotificationType.aiAnalysis:
-        return aiAnalysis;
+        return areAiAnalysisNotificationsEnabled;
 
       case NotificationType.gymFeedback:
-        return gymFeedback;
+        return areGymFeedbackNotificationsEnabled;
 
       case NotificationType.campaign:
-        return campaigns;
+        return areCampaignNotificationsEnabled;
 
       case NotificationType.system:
         return true;
@@ -48,22 +48,22 @@ class NotificationPreferences {
   }
 
   NotificationPreferences copyWith({
-    bool? gymAnnouncements,
-    bool? workoutReminders,
-    bool? membershipReminders,
-    bool? personalRecords,
-    bool? aiAnalysis,
-    bool? gymFeedback,
-    bool? campaigns,
+    bool? areGymAnnouncementsEnabled,
+    bool? areWorkoutRemindersEnabled,
+    bool? areMembershipRemindersEnabled,
+    bool? arePersonalRecordNotificationsEnabled,
+    bool? areAiAnalysisNotificationsEnabled,
+    bool? areGymFeedbackNotificationsEnabled,
+    bool? areCampaignNotificationsEnabled,
   }) {
     return NotificationPreferences(
-      gymAnnouncements: gymAnnouncements ?? this.gymAnnouncements,
-      workoutReminders: workoutReminders ?? this.workoutReminders,
-      membershipReminders: membershipReminders ?? this.membershipReminders,
-      personalRecords: personalRecords ?? this.personalRecords,
-      aiAnalysis: aiAnalysis ?? this.aiAnalysis,
-      gymFeedback: gymFeedback ?? this.gymFeedback,
-      campaigns: campaigns ?? this.campaigns,
+      areGymAnnouncementsEnabled: areGymAnnouncementsEnabled ?? this.areGymAnnouncementsEnabled,
+      areWorkoutRemindersEnabled: areWorkoutRemindersEnabled ?? this.areWorkoutRemindersEnabled,
+      areMembershipRemindersEnabled: areMembershipRemindersEnabled ?? this.areMembershipRemindersEnabled,
+      arePersonalRecordNotificationsEnabled: arePersonalRecordNotificationsEnabled ?? this.arePersonalRecordNotificationsEnabled,
+      areAiAnalysisNotificationsEnabled: areAiAnalysisNotificationsEnabled ?? this.areAiAnalysisNotificationsEnabled,
+      areGymFeedbackNotificationsEnabled: areGymFeedbackNotificationsEnabled ?? this.areGymFeedbackNotificationsEnabled,
+      areCampaignNotificationsEnabled: areCampaignNotificationsEnabled ?? this.areCampaignNotificationsEnabled,
     );
   }
 }

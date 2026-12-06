@@ -533,7 +533,7 @@ class _AchievementProgressRing extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '%${(value * 100).round()}',
+                    const AppStrings().formatPercentage((value * 100).round()),
                     style: Theme.of(context).textTheme.labelLarge,
                   ),
                 ],
@@ -637,7 +637,7 @@ class _LatestAchievementCard extends StatelessWidget {
       return '';
     }
 
-    return _formatAchievementDate(date);
+    return const AppStrings().longDate(date);
   }
 }
 
@@ -962,7 +962,7 @@ class _AchievementDetailSheet extends StatelessWidget {
         _AchievementProgressBar(progress: achievement.progress),
         const SizedBox(height: 8),
         Text(
-          '%${achievement.progressPercentage}',
+          _strings.formatPercentage(achievement.progressPercentage),
           style: Theme.of(context).textTheme.titleSmall,
         ),
       ],
@@ -995,8 +995,7 @@ class _AchievementDetailSheet extends StatelessWidget {
         if (achievement.isEarned && achievement.earnedDate != null) ...[
           const SizedBox(height: 8),
           Text(
-            '${_strings.earnedDate}: '
-            '${_formatAchievementDate(achievement.earnedDate!)}',
+            _strings.earnedDateLabel(achievement.earnedDate!),
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
@@ -1046,7 +1045,7 @@ class _AchievementCard extends StatelessWidget {
     );
 
     return ScaleTapAnimation(
-      enabled: onTap != null,
+      isEnabled: onTap != null,
       pressedScale: 0.97,
       child: card,
     );
@@ -1054,14 +1053,6 @@ class _AchievementCard extends StatelessWidget {
 }
 
 // Sayfaya özel tarih formatlama
-
-String _formatAchievementDate(DateTime date) {
-  const strings = AppStrings();
-
-  return '${date.day} '
-      '${strings.monthNames[date.month - 1]} '
-      '${date.year}';
-}
 
 // Başarı sayaçları için ortak bileşen.
 class _AnimatedAchievementCount extends StatelessWidget {

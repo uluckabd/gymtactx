@@ -159,7 +159,7 @@ class _ExploreCategoryCard extends StatelessWidget {
   Widget _buildIconRow(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Row(
       children: [
@@ -172,10 +172,10 @@ class _ExploreCategoryCard extends StatelessWidget {
           ),
           child: TweenAnimationBuilder<double>(
             tween: Tween<double>(
-              begin: animationsDisabled ? 1.0 : 0.70,
+              begin: areAnimationsDisabled ? 1.0 : 0.70,
               end: 1.0,
             ),
-            duration: animationsDisabled
+            duration: areAnimationsDisabled
                 ? Duration.zero
                 : AppAnimationDuration.slow,
             curve: AppAnimationCurve.softBounce,

@@ -71,7 +71,7 @@ class WorkoutProgressCard extends StatelessWidget {
                 icon: Icons.timer_outlined,
                 value: duration,
                 title: _strings.duration,
-                animateDigits: true,
+                shouldAnimateDigits: true,
               );
             },
           ),
@@ -87,7 +87,7 @@ class WorkoutProgressCard extends StatelessWidget {
                 icon: Icons.layers_outlined,
                 value: sets,
                 title: _strings.set,
-                animateDigits: true,
+                shouldAnimateDigits: true,
               );
             },
           ),
@@ -99,14 +99,10 @@ class WorkoutProgressCard extends StatelessWidget {
             builder: (context, volume) {
               return _ProgressStatistic(
                 icon: Icons.monitor_weight_outlined,
-                value:
-                    '${_formatVolume(volume)} '
-                    '${_strings.kilogram}',
+                value: _strings.formatWeight(volume),
                 title: _strings.workoutVolume,
                 numericValue: volume,
-                valueFormatter: (value) =>
-                    '${_formatVolume(value)} '
-                    '${_strings.kilogram}',
+                valueFormatter: (value) => _strings.formatWeight(value),
               );
             },
           ),
@@ -117,14 +113,16 @@ class WorkoutProgressCard extends StatelessWidget {
 
   Widget _buildProgress(BuildContext context, double progress) {
     final theme = Theme.of(context);
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(
-        begin: animationsDisabled ? progress : 0,
+        begin: areAnimationsDisabled ? progress : 0,
         end: progress,
       ),
-      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.slow,
+      duration: areAnimationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.slow,
       curve: AppAnimationCurve.entrance,
       builder: (context, value, child) {
         return Column(
@@ -143,8 +141,7 @@ class WorkoutProgressCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              '${_strings.workoutProgress} · '
-              '%${(value * 100).round()}',
+              _strings.workoutProgressLabel((value * 100).round()),
               style: theme.textTheme.bodySmall,
             ),
           ],
@@ -170,14 +167,6 @@ class WorkoutProgressCard extends StatelessWidget {
 
     return '$minuteText:$secondText';
   }
-
-  String _formatVolume(double value) {
-    if (value == value.truncateToDouble()) {
-      return value.toStringAsFixed(0);
-    }
-
-    return value.toStringAsFixed(1);
-  }
 }
 
 class _ProgressStatistic extends StatelessWidget {
@@ -185,7 +174,7 @@ class _ProgressStatistic extends StatelessWidget {
     required this.icon,
     required this.value,
     required this.title,
-    this.animateDigits = false,
+    this.shouldAnimateDigits = false,
     this.numericValue,
     this.valueFormatter,
   });
@@ -194,7 +183,7 @@ class _ProgressStatistic extends StatelessWidget {
   final String value;
   final String title;
 
-  final bool animateDigits;
+  final bool shouldAnimateDigits;
   final double? numericValue;
   final String Function(double)? valueFormatter;
 
@@ -243,12 +232,12 @@ class _ProgressStatistic extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     final number = numericValue;
     final formatter = valueFormatter;
 
-    if (animationsDisabled) {
+    if (areAnimationsDisabled) {
       return Text(value, style: style);
     }
 
@@ -263,7 +252,7 @@ class _ProgressStatistic extends StatelessWidget {
       );
     }
 
-    if (animateDigits) {
+    if (shouldAnimateDigits) {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: List.generate(value.length, (index) {

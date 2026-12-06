@@ -59,9 +59,10 @@ class OngoingWorkoutCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                '${session.title} · '
-                '${session.elapsedDuration.inMinutes} '
-                '${_strings.minute}',
+                _strings.workoutSubtitle(
+                  session.title,
+                  session.elapsedDuration.inMinutes,
+                ),
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -80,12 +81,14 @@ class OngoingWorkoutCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '${session.completedSetCount}/'
-              '${session.totalSetCount} ${_strings.completedSets}',
+              _strings.completedSetProgress(
+                session.completedSetCount,
+                session.totalSetCount,
+              ),
               style: theme.textTheme.bodySmall,
             ),
             Text(
-              '%${session.progressPercentage}',
+              _strings.formatPercentage(session.progressPercentage),
               style: theme.textTheme.titleSmall?.copyWith(
                 color: theme.colorScheme.primary,
               ),

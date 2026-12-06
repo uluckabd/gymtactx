@@ -96,7 +96,7 @@ class _SettingsTile extends StatelessWidget {
   Widget _buildLeading(BuildContext context) {
     final Color color = _getItemColor(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       width: _iconContainerSize,
@@ -106,8 +106,8 @@ class _SettingsTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(_iconRadius),
       ),
       child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.75, end: 1.0),
-        duration: animationsDisabled
+        tween: Tween<double>(begin: areAnimationsDisabled ? 1.0 : 0.75, end: 1.0),
+        duration: areAnimationsDisabled
             ? Duration.zero
             : AppAnimationDuration.slow,
         curve: AppAnimationCurve.softBounce,

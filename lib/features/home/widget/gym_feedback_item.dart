@@ -7,11 +7,11 @@ class GymFeedbackItem extends StatelessWidget {
   const GymFeedbackItem({
     super.key,
     required this.feedback,
-    this.showDescription = false,
+    this.shouldShowDescription = false,
   });
 
   final GymFeedback feedback;
-  final bool showDescription;
+  final bool shouldShowDescription;
 
   final AppStrings _strings = const AppStrings();
 
@@ -32,7 +32,7 @@ class GymFeedbackItem extends StatelessWidget {
         children: [
           _buildHeader(context),
 
-          if (showDescription) ...[
+          if (shouldShowDescription) ...[
             const SizedBox(height: 12),
             Text(
               feedback.description,
@@ -180,11 +180,5 @@ class GymFeedbackItem extends StatelessWidget {
     }
   }
 
-  String _formatDate(DateTime date) {
-    final String day = date.day.toString().padLeft(2, '0');
-
-    final String month = date.month.toString().padLeft(2, '0');
-
-    return '$day.$month.${date.year}';
-  }
+  String _formatDate(DateTime date) => _strings.numericDate(date);
 }

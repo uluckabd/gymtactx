@@ -69,7 +69,7 @@ class MyGymPage extends StatelessWidget {
             SizedBox(height: _sectionSpacing),
             FadeSlideAnimation(
               delay: AppAnimationDuration.staggerInterval * 2,
-              child: _buildGymStatistics(context),
+              child: _buildGymStatistics(),
             ),
             SizedBox(height: _sectionSpacing),
             FadeSlideAnimation(
@@ -192,8 +192,7 @@ class MyGymPage extends StatelessWidget {
               ),
               SizedBox(height: _itemSpacing),
               Text(
-                '$_membershipMonths ${_strings.monthly} '
-                '${_strings.myMembership}',
+                _strings.membershipMonthsLabel(_membershipMonths),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const Divider(height: 32),
@@ -237,7 +236,7 @@ class MyGymPage extends StatelessWidget {
 
   // Salon istatistikleri
 
-  Widget _buildGymStatistics(BuildContext context) {
+  Widget _buildGymStatistics() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -284,7 +283,9 @@ class MyGymPage extends StatelessWidget {
             final package = _packages[index];
             return FadeSlideAnimation(
               key: ValueKey(package.months),
-              delay: AppAnimationDuration.staggerInterval * (index > 3 ? 3 : index),
+              delay:
+                  AppAnimationDuration.staggerInterval *
+                  (index > 3 ? 3 : index),
               child: Padding(
                 padding: EdgeInsets.only(bottom: _itemSpacing),
                 child: _MembershipPackageCard(package: package),
@@ -626,17 +627,17 @@ class _MembershipProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
-    final daysStyle = Theme.of(context).textTheme.headlineLarge?.copyWith(
-      fontSize: 44,
-    );
+    final daysStyle = Theme.of(
+      context,
+    ).textTheme.headlineLarge?.copyWith(fontSize: 44);
 
     // Tek animasyon ile halka ve gün sayısını eş zamanlı güncelle.
     return TweenAnimationBuilder<double>(
-      key: ValueKey((remainingDays, progress, animationsDisabled)),
-      tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.0, end: 1.0),
-      duration: animationsDisabled
+      key: ValueKey((remainingDays, progress, areAnimationsDisabled)),
+      tween: Tween<double>(begin: areAnimationsDisabled ? 1.0 : 0.0, end: 1.0),
+      duration: areAnimationsDisabled
           ? Duration.zero
           : AppAnimationDuration.progress,
       curve: AppAnimationCurve.entrance,
@@ -707,13 +708,7 @@ class _MembershipDate extends StatelessWidget {
     );
   }
 
-  String get _formattedDate {
-    final String day = date.day.toString().padLeft(2, '0');
-
-    final String month = date.month.toString().padLeft(2, '0');
-
-    return '$day.$month.${date.year}';
-  }
+  String get _formattedDate => const AppStrings().numericDate(date);
 }
 
 // Salon istatistik kartları
@@ -813,7 +808,7 @@ class _MembershipPackageCard extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(child: _buildPackageDetails(context)),
         Text(
-          '$_formattedPrice ${_strings.currencySymbol}',
+          _strings.formatPrice(package.price),
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.primary,
           ),
@@ -838,17 +833,6 @@ class _MembershipPackageCard extends StatelessWidget {
       ],
     );
   }
-
-  static final RegExp _pricePattern = RegExp(r'\B(?=(\d{3})+(?!\d))');
-
-  String get _formattedPrice {
-    final String price = package.price.toString();
-
-    return price.replaceAllMapped(
-      _pricePattern,
-      (match) => '.',
-    );
-  }
 }
 
 // Salon ekranına özel ikon animasyonu.
@@ -865,10 +849,12 @@ class _GymAnimatedIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.7, end: 1.0),
-      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.slow,
+      tween: Tween<double>(begin: areAnimationsDisabled ? 1.0 : 0.7, end: 1.0),
+      duration: areAnimationsDisabled
+          ? Duration.zero
+          : AppAnimationDuration.slow,
       curve: AppAnimationCurve.softBounce,
       builder: (context, scale, child) =>
           Transform.scale(scale: scale, child: child),

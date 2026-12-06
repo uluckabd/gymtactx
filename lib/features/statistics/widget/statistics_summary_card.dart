@@ -74,9 +74,9 @@ class StatisticsSummaryCard extends StatelessWidget {
       return _buildValueText(context, value);
     }
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
-    if (animationsDisabled) {
+    if (areAnimationsDisabled) {
       return _buildValueText(context, formatter(number.toDouble()));
     }
 

@@ -37,6 +37,17 @@ class _LoginPageState extends State<LoginPage> {
   bool _isNavigating = false;
 
   @override
+  void dispose() {
+    _usernameController.dispose();
+    _passwordController.dispose();
+
+    _usernameFocusNode.dispose();
+    _passwordFocusNode.dispose();
+
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(body: _buildBody());
   }
@@ -154,7 +165,7 @@ class _LoginPageState extends State<LoginPage> {
 
   Widget _buildLoginButton() {
     return ScaleTapAnimation(
-      enabled: !_isNavigating,
+      isEnabled: !_isNavigating,
       child: SizedBox(
         height: _buttonHeight,
         child: ElevatedButton(
@@ -170,7 +181,7 @@ class _LoginPageState extends State<LoginPage> {
   Widget _buildRegisterButton() {
     return Center(
       child: ScaleTapAnimation(
-        enabled: !_isNavigating,
+        isEnabled: !_isNavigating,
         child: TextButton(
           onPressed: _isNavigating ? null : _handleRegister,
           child: Text(_strings.register),
@@ -184,7 +195,7 @@ class _LoginPageState extends State<LoginPage> {
   Widget _buildForgotPasswordButton() {
     return Center(
       child: ScaleTapAnimation(
-        enabled: !_isNavigating,
+        isEnabled: !_isNavigating,
         child: TextButton(
           onPressed: _isNavigating ? null : _handleForgotPassword,
           child: Text(_strings.forgotPassword),
@@ -230,13 +241,11 @@ class _LoginPageState extends State<LoginPage> {
 
     FocusScope.of(context).unfocus();
 
-    setState(() {
-      if (!_isFormSubmitted) {
-        setState(() {
-          _isFormSubmitted = true;
-        });
-      }
-    });
+    if (!_isFormSubmitted) {
+      setState(() {
+        _isFormSubmitted = true;
+      });
+    }
 
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
@@ -320,16 +329,5 @@ class _LoginPageState extends State<LoginPage> {
     return _isFormSubmitted
         ? AutovalidateMode.onUserInteraction
         : AutovalidateMode.disabled;
-  }
-
-  @override
-  void dispose() {
-    _usernameController.dispose();
-    _passwordController.dispose();
-
-    _usernameFocusNode.dispose();
-    _passwordFocusNode.dispose();
-
-    super.dispose();
   }
 }

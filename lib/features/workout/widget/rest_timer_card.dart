@@ -30,7 +30,7 @@ class _RestTimerCardState extends State<RestTimerCard> {
 
   WorkoutController get _controller => widget.controller;
 
-  bool get _isWarning => _remainingSeconds <= _warningSeconds;
+  bool get _hasReachedRestWarningThreshold => _remainingSeconds <= _warningSeconds;
 
   double get _progress {
     if (_totalRestSeconds <= 0) {
@@ -103,16 +103,16 @@ class _RestTimerCardState extends State<RestTimerCard> {
 
   @override
   Widget build(BuildContext context) {
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return AnimatedSize(
-      duration: animationsDisabled
+      duration: areAnimationsDisabled
           ? Duration.zero
           : AppAnimationDuration.normal,
       curve: AppAnimationCurve.smooth,
       alignment: Alignment.topCenter,
       child: AnimatedSwitcher(
-        duration: animationsDisabled
+        duration: areAnimationsDisabled
             ? Duration.zero
             : AppAnimationDuration.normal,
         switchInCurve: AppAnimationCurve.entrance,
@@ -166,7 +166,7 @@ class _RestTimerCardState extends State<RestTimerCard> {
   }
 
   Color _getTimerColor(BuildContext context) {
-    return _isWarning ? Colors.orange : Theme.of(context).colorScheme.primary;
+    return _hasReachedRestWarningThreshold ? Colors.orange : Theme.of(context).colorScheme.primary;
   }
 
   Widget _buildHeader(BuildContext context) {
@@ -196,7 +196,7 @@ class _RestTimerCardState extends State<RestTimerCard> {
     final theme = Theme.of(context);
     final color = _getTimerColor(context);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
     final backgroundColor = theme.colorScheme.onSurface.withValues(alpha: 0.10);
 
     final progress = _progress;
@@ -210,7 +210,7 @@ class _RestTimerCardState extends State<RestTimerCard> {
           SizedBox.expand(
             child: TweenAnimationBuilder<double>(
               tween: Tween<double>(begin: progress, end: progress),
-              duration: animationsDisabled
+              duration: areAnimationsDisabled
                   ? Duration.zero
                   : AppAnimationDuration.slow,
               curve: AppAnimationCurve.linear,
@@ -259,7 +259,7 @@ class _RestTimerCardState extends State<RestTimerCard> {
       fontWeight: FontWeight.bold,
     );
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     final String time = _formattedRestTime;
 
@@ -269,12 +269,12 @@ class _RestTimerCardState extends State<RestTimerCard> {
         mainAxisSize: MainAxisSize.min,
         children: List.generate(time.length, (index) {
           final String character = time[index];
-          if (character == ':' || animationsDisabled) {
+          if (character == ':' || areAnimationsDisabled) {
             return Text(character, style: style);
           }
 
           return AnimatedSwitcher(
-            duration: animationsDisabled
+            duration: areAnimationsDisabled
                 ? Duration.zero
                 : AppAnimationDuration.counter,
             switchInCurve: AppAnimationCurve.entrance,

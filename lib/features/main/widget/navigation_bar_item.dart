@@ -28,7 +28,7 @@ class NavigationBarItem extends StatelessWidget {
         ? theme.colorScheme.primary
         : theme.colorScheme.onSurfaceVariant;
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Semantics(
       button: true,
@@ -41,9 +41,9 @@ class NavigationBarItem extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              _buildAnimatedIcon(itemColor, animationsDisabled),
+              _buildAnimatedIcon(itemColor, areAnimationsDisabled),
               const SizedBox(height: 3),
-              _buildAnimatedLabel(context, itemColor, animationsDisabled),
+              _buildAnimatedLabel(context, itemColor, areAnimationsDisabled),
               const SizedBox(height: 7),
             ],
           ),
@@ -54,18 +54,18 @@ class NavigationBarItem extends StatelessWidget {
 
   // Animasyonlu navigasyon ikonu
 
-  Widget _buildAnimatedIcon(Color itemColor, bool animationsDisabled) {
+  Widget _buildAnimatedIcon(Color itemColor, bool areAnimationsDisabled) {
     return ScaleTapAnimation(
       pressedScale: 0.93,
       child: AnimatedScale(
         scale: isSelected ? _selectedScale : 1.0,
-        duration: animationsDisabled
+        duration: areAnimationsDisabled
             ? Duration.zero
             : AppAnimationDuration.navigation,
         curve: AppAnimationCurve.smooth,
         child: TweenAnimationBuilder<Color?>(
           tween: ColorTween(end: itemColor),
-          duration: animationsDisabled
+          duration: areAnimationsDisabled
               ? Duration.zero
               : AppAnimationDuration.navigation,
           curve: AppAnimationCurve.standard,
@@ -86,12 +86,12 @@ class NavigationBarItem extends StatelessWidget {
   Widget _buildAnimatedLabel(
     BuildContext context,
     Color itemColor,
-    bool animationsDisabled,
+    bool areAnimationsDisabled,
   ) {
     final theme = Theme.of(context);
 
     return AnimatedDefaultTextStyle(
-      duration: animationsDisabled
+      duration: areAnimationsDisabled
           ? Duration.zero
           : AppAnimationDuration.navigation,
       curve: AppAnimationCurve.standard,

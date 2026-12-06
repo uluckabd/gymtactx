@@ -101,14 +101,14 @@ class _FavoritesPageState extends State<FavoritesPage>
     final previous = notifier.value;
     // Demo modellerinin içeriği sabittir; üyelik ve sıra ID ile karşılaştırılır.
     if (previous.count == count && previous.items.length == items.length) {
-      bool same = true;
+      bool hasSameItems = true;
       for (var index = 0; index < items.length; index++) {
         if (idOf(previous.items[index]) != idOf(items[index])) {
-          same = false;
+          hasSameItems = false;
           break;
         }
       }
-      if (same) return;
+      if (hasSameItems) return;
     }
     notifier.value = _FavoriteCategory(items, count);
   }
@@ -411,10 +411,10 @@ class _FavoritesPageState extends State<FavoritesPage>
             child: _FavoriteListItem(
               icon: Icons.menu_book_rounded,
               title: article.title,
-              subtitle:
-                  '${article.category.title} · '
-                  '${article.readingTimeMinutes} '
-                  '${_strings.minuteRead}',
+              subtitle: _strings.articleMetadata(
+                article.category.title,
+                article.readingTimeMinutes,
+              ),
               onTap: () => _openArticle(article),
               isFavorite: () => _controller.isArticleFavorite(article.id),
               onFavoriteTap: () => _controller.toggleArticle(article.id),

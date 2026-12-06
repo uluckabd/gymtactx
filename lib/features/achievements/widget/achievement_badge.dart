@@ -18,19 +18,19 @@ class AchievementBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return TweenAnimationBuilder<double>(
       key: ValueKey(achievement.id),
       tween: Tween<double>(
-        begin: animationsDisabled
+        begin: areAnimationsDisabled
             ? 1.0
             : achievement.isEarned
             ? 0.80
             : 0.95,
         end: 1.0,
       ),
-      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.slow,
+      duration: areAnimationsDisabled ? Duration.zero : AppAnimationDuration.slow,
       curve: achievement.isEarned
           ? AppAnimationCurve.softBounce
           : AppAnimationCurve.smooth,
@@ -73,11 +73,11 @@ class AchievementBadge extends StatelessWidget {
 
     return Builder(
       builder: (context) {
-        final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+        final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
         return TweenAnimationBuilder<double>(
-          tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.0, end: 1.0),
-          duration: animationsDisabled
+          tween: Tween<double>(begin: areAnimationsDisabled ? 1.0 : 0.0, end: 1.0),
+          duration: areAnimationsDisabled
               ? Duration.zero
               : AppAnimationDuration.achievement,
           curve: AppAnimationCurve.entrance,
@@ -100,14 +100,14 @@ class AchievementBadge extends StatelessWidget {
   }
 
   Widget _buildLock(BuildContext context) {
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Positioned(
       bottom: size * 0.10,
       right: size * 0.08,
       child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.0, end: 1.0),
-        duration: animationsDisabled
+        tween: Tween<double>(begin: areAnimationsDisabled ? 1.0 : 0.0, end: 1.0),
+        duration: areAnimationsDisabled
             ? Duration.zero
             : AppAnimationDuration.normal,
         curve: AppAnimationCurve.entrance,

@@ -10,7 +10,7 @@ class GymFeedbackController extends ChangeNotifier {
 
   final HomeMockData _mockData = const HomeMockData();
 
-  final List<GymFeedback> _feedbacks = [];
+  final List<GymFeedback> _feedbackEntries = [];
 
   final Set<({String gymId, String memberId})> _initializedAccounts = {};
 
@@ -30,7 +30,7 @@ class GymFeedbackController extends ChangeNotifier {
       return;
     }
 
-    _feedbacks.addAll(
+    _feedbackEntries.addAll(
       _mockData.getGymFeedbacks(gymId: gymId, memberId: memberId),
     );
 
@@ -40,7 +40,7 @@ class GymFeedbackController extends ChangeNotifier {
 
   // Kullanıcıya ait bildirimler
 
-  List<GymFeedback> getFeedbacks({
+  List<GymFeedback> getFeedbackEntries({
     required String? gymId,
     required String? memberId,
   }) {
@@ -51,13 +51,13 @@ class GymFeedbackController extends ChangeNotifier {
     final accountKey = (gymId: gymId, memberId: memberId);
 
     return _feedbackCache.putIfAbsent(accountKey, () {
-      final feedbacks = _feedbacks.where((feedback) {
+      final feedbackEntries = _feedbackEntries.where((feedback) {
         return feedback.gymId == gymId && feedback.memberId == memberId;
       }).toList();
 
-      feedbacks.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      feedbackEntries.sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-      return List<GymFeedback>.unmodifiable(feedbacks);
+      return List<GymFeedback>.unmodifiable(feedbackEntries);
     });
   }
 
@@ -67,9 +67,9 @@ class GymFeedbackController extends ChangeNotifier {
     required String? gymId,
     required String? memberId,
   }) {
-    final feedbacks = getFeedbacks(gymId: gymId, memberId: memberId);
+    final feedbackEntries = getFeedbackEntries(gymId: gymId, memberId: memberId);
 
-    return feedbacks.isEmpty ? null : feedbacks.first;
+    return feedbackEntries.isEmpty ? null : feedbackEntries.first;
   }
 
   // Kullanıcıya ait önbelleği temizleme
@@ -107,7 +107,7 @@ class GymFeedbackController extends ChangeNotifier {
       imagePaths: List<String>.unmodifiable(imagePaths),
     );
 
-    _feedbacks.add(feedback);
+    _feedbackEntries.add(feedback);
 
     _invalidateAccountCache(gymId: gymId, memberId: memberId);
 
@@ -123,15 +123,15 @@ class GymFeedbackController extends ChangeNotifier {
     required GymFeedbackStatus status,
     String? managementResponse,
   }) {
-    final index = _feedbacks.indexWhere(
+    final index = _feedbackEntries.indexWhere(
       (feedback) => feedback.id == feedbackId,
     );
 
     if (index == -1) return;
 
-    final current = _feedbacks[index];
+    final current = _feedbackEntries[index];
 
-    _feedbacks[index] = current.copyWith(
+    _feedbackEntries[index] = current.copyWith(
       status: status,
       managementResponse: managementResponse,
       updatedAt: DateTime.now(),
@@ -144,10 +144,10 @@ class GymFeedbackController extends ChangeNotifier {
 
   // Oturum kapatıldığında kullanılacak
 
-  void clearFeedbacks() {
-    final hadData = _feedbacks.isNotEmpty || _initializedAccounts.isNotEmpty;
+  void clearFeedbackEntries() {
+    final hadData = _feedbackEntries.isNotEmpty || _initializedAccounts.isNotEmpty;
 
-    _feedbacks.clear();
+    _feedbackEntries.clear();
     _initializedAccounts.clear();
     _feedbackCache.clear();
 

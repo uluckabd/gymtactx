@@ -36,10 +36,8 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
     _cachedChartData = null;
   }
 
-  _PerformanceChartData get _chartData => _metricCache.putIfAbsent(
-    _selectedMetric,
-    _prepareChartData,
-  );
+  _PerformanceChartData get _chartData =>
+      _metricCache.putIfAbsent(_selectedMetric, _prepareChartData);
 
   @override
   void didUpdateWidget(covariant ExercisePerformanceChart oldWidget) {
@@ -77,7 +75,9 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
       spots: List<FlSpot>.unmodifiable(spots),
       maxY: maximum > 0 && upperBound.isFinite
           ? upperBound
-          : maximum > 0 ? maximum : 1.0,
+          : maximum > 0
+          ? maximum
+          : 1.0,
       latestValue: latestValue,
       hasData: hasData,
     );
@@ -162,12 +162,13 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
               child: AnimatedDefaultTextStyle(
                 duration: duration,
                 curve: AppAnimationCurve.standard,
-                style: (theme.textTheme.bodySmall ?? const TextStyle()).copyWith(
-                  color: isSelected
-                      ? theme.colorScheme.onPrimary
-                      : theme.colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: (theme.textTheme.bodySmall ?? const TextStyle())
+                    .copyWith(
+                      color: isSelected
+                          ? theme.colorScheme.onPrimary
+                          : theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
                 child: Text(metric.title),
               ),
             ),
@@ -198,8 +199,8 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
 
     if (value == null) return Text('-', style: style);
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
-    if (animationsDisabled) {
+    final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
+    if (areAnimationsDisabled) {
       return Text(
         '${_formatNumber(value)} ${_selectedMetric.unit}',
         style: style,
@@ -419,19 +420,9 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
     return month.length > 3 ? month.substring(0, 3) : month;
   }
 
-  String _formatFullDate(DateTime date) {
-    return '${date.day} '
-        '${_strings.monthNames[date.month - 1]} '
-        '${date.year}';
-  }
+  String _formatFullDate(DateTime date) => _strings.longDate(date);
 
-  String _formatNumber(double value) {
-    final text = value == value.roundToDouble()
-        ? value.toStringAsFixed(0)
-        : value.toStringAsFixed(1);
-
-    return text.replaceAll('.', ',');
-  }
+  String _formatNumber(double value) => _strings.formatNumber(value);
 }
 
 class _PerformanceChartData {
