@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../product/animation/app_animation_duration.dart';
-import '../../product/animation/app_animation_curve.dart';
-import '../../product/animation/app_page_transition.dart';
-import '../../product/animation/fade_slide_animation.dart';
-import '../../product/animation/scale_tap_animation.dart';
-import '../../product/language/app_strings.dart';
-import 'model/workout_history_filter.dart';
-import 'model/workout_session.dart';
-import 'widget/workout_history_card.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_page_transition.dart';
+import '../../../product/animation/fade_slide_animation.dart';
+import '../../../product/animation/scale_tap_animation.dart';
+import '../../../product/language/app_strings.dart';
+import '../model/workout_history_filter.dart';
+import '../model/workout_session.dart';
+import '../widget/workout_history_card.dart';
 import 'workout_summary_page.dart';
 
 class WorkoutHistoryPage extends StatefulWidget {

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../product/language/app_strings.dart';
-import '../program/model/exercise.dart';
-import 'data/workout_exercise_library.dart';
-import 'model/workout_exercise.dart';
-import 'model/workout_session.dart';
-import 'model/workout_set.dart';
+import '../../../product/language/app_strings.dart';
+import '../../program/model/exercise.dart';
+import '../data/workout_exercise_library.dart';
+import '../model/workout_exercise.dart';
+import '../model/workout_session.dart';
+import '../model/workout_set.dart';
 
 class FreeWorkoutPage extends StatefulWidget {
   const FreeWorkoutPage({super.key});

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../product/animation/app_animation_curve.dart';
-import '../../product/animation/app_animation_duration.dart';
-import '../../product/animation/fade_slide_animation.dart';
-import '../../product/animation/scale_tap_animation.dart';
-import '../../product/language/app_strings.dart';
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/fade_slide_animation.dart';
+import '../../../product/animation/scale_tap_animation.dart';
+import '../../../product/language/app_strings.dart';
 
 class MyGymPage extends StatelessWidget {
   const MyGymPage({super.key});

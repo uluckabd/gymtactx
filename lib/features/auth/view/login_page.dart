@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/auth/reset_password_page_memory_optimized.dart';
+import 'package:gymtactx/features/auth/view/reset_password_page.dart';
 import 'package:gymtactx/features/notifications/controller/notification_controller.dart';
 
-import '../../product/animation/app_page_transition.dart';
-import '../../product/animation/fade_slide_animation.dart';
-import '../../product/animation/scale_tap_animation.dart';
-import '../../product/language/app_strings.dart';
-import '../../product/widgets/app_password_field.dart';
-import '../main/main_page.dart';
+import '../../../product/animation/app_page_transition.dart';
+import '../../../product/animation/fade_slide_animation.dart';
+import '../../../product/animation/scale_tap_animation.dart';
+import '../../../product/language/app_strings.dart';
+import '../../../product/widgets/app_password_field.dart';
+import '../../main/view/main_page.dart';
 import 'member_register_page.dart';
 
 class LoginPage extends StatefulWidget {

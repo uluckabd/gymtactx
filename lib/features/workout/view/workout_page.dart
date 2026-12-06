@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/workout/active_workout_page_optimized.dart';
-import 'package:gymtactx/features/workout/controller/workout_controller_optimized.dart';
+import 'package:gymtactx/features/workout/view/active_workout_page.dart';
+import 'package:gymtactx/features/workout/controller/workout_controller.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/app_page_transition.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
-import '../../product/language/app_strings.dart';
-import '../program/model/exercise.dart';
-import 'model/workout_day_status.dart';
-import 'model/workout_exercise.dart';
-import 'model/workout_session.dart';
-import 'model/workout_set.dart';
-import 'widget/no_program_card.dart';
-import 'widget/ongoing_workout_card.dart';
-import 'widget/rest_day_card.dart';
-import 'widget/workout_exercise_card.dart';
-import 'widget/workout_overview_card.dart';
+import '../../../product/language/app_strings.dart';
+import '../../program/model/exercise.dart';
+import '../model/workout_day_status.dart';
+import '../model/workout_exercise.dart';
+import '../model/workout_session.dart';
+import '../model/workout_set.dart';
+import '../widget/no_program_card.dart';
+import '../widget/ongoing_workout_card.dart';
+import '../widget/rest_day_card.dart';
+import '../widget/workout_exercise_card.dart';
+import '../widget/workout_overview_card.dart';
 
 import 'workout_history_page.dart';
 import 'free_workout_page.dart';

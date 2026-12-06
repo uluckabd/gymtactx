@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
-import '../../product/language/app_strings.dart';
-import '../../product/widgets/app_password_field.dart';
+import '../../../product/language/app_strings.dart';
+import '../../../product/widgets/app_password_field.dart';
 
 class MemberRegisterPage extends StatefulWidget {
   const MemberRegisterPage({super.key});

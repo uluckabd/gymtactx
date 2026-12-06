@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/workout/controller/workout_controller_optimized.dart';
+import 'package:gymtactx/features/workout/controller/workout_controller.dart';
 
 import '../../../product/animation/app_animation_duration.dart';
 import '../../../product/animation/app_animation_curve.dart';

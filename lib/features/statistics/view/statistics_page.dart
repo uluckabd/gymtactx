@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/statistics/widget/exercise_performance_view_optimized.dart';
-import 'package:gymtactx/features/statistics/widget/personal_records_view_optimized.dart';
+import 'package:gymtactx/features/statistics/widget/exercise_performance_view.dart';
+import 'package:gymtactx/features/statistics/widget/personal_records_view.dart';
 
-import '../../product/animation/app_animation_duration.dart';
-import '../../product/animation/app_animation_curve.dart';
-import '../../product/animation/fade_slide_animation.dart';
-import '../../product/language/app_strings.dart';
-import '../program/model/exercise.dart';
-import 'widget/statistics_overview.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/fade_slide_animation.dart';
+import '../../../product/language/app_strings.dart';
+import '../../program/model/exercise.dart';
+import '../widget/statistics_overview.dart';
 
 class StatisticsPage extends StatefulWidget {
   const StatisticsPage({super.key});

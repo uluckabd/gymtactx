@@ -4,11 +4,11 @@ import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
-import '../../product/language/app_strings.dart';
-import '../../product/theme/app_theme.dart';
-import '../../product/theme/app_theme_palette.dart';
-import '../../product/theme/app_theme_type.dart';
-import '../../product/theme/theme_scope.dart';
+import '../../../product/language/app_strings.dart';
+import '../../../product/theme/app_theme.dart';
+import '../../../product/theme/app_theme_palette.dart';
+import '../../../product/theme/app_theme_type.dart';
+import '../../../product/theme/theme_scope.dart';
 
 class AppearancePage extends StatelessWidget {
   const AppearancePage({super.key});

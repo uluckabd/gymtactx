@@ -9,13 +9,13 @@ import 'package:gymtactx/features/home/widget/gym_occupancy_forecast_card.dart';
 import 'package:gymtactx/features/home/widget/live_usage_card.dart';
 import 'package:gymtactx/features/home/widget/smart_progress_card.dart';
 import 'package:gymtactx/features/notifications/widget/notification_bell.dart';
-import '../../product/animation/fade_slide_animation.dart';
-import '../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/fade_slide_animation.dart';
+import '../../../product/animation/app_animation_duration.dart';
 
-import '../../product/language/app_strings.dart';
-import 'data/home_mock_data.dart';
-import 'widget/home_header.dart';
-import 'widget/gym_occupancy_card.dart';
+import '../../../product/language/app_strings.dart';
+import '../data/home_mock_data.dart';
+import '../widget/home_header.dart';
+import '../widget/gym_occupancy_card.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({

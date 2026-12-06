@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../product/animation/app_animation_curve.dart';
-import '../../product/animation/app_animation_duration.dart';
-import '../../product/animation/app_page_transition.dart';
-import '../../product/language/app_strings.dart';
-import 'widget/animated_splash_logo.dart';
-import 'widget/splash_loading_indicator.dart';
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/app_page_transition.dart';
+import '../../../product/language/app_strings.dart';
+import '../widget/animated_splash_logo.dart';
+import '../widget/splash_loading_indicator.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key, required this.nextPage});

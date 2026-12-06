@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/workout/controller/workout_controller_optimized.dart';
-import 'package:gymtactx/features/workout/widget/active_exercise_card_optimized.dart';
-import 'package:gymtactx/features/workout/widget/personal_record_celebration_optimized.dart';
+import 'package:gymtactx/features/workout/controller/workout_controller.dart';
+import 'package:gymtactx/features/workout/widget/active_exercise_card.dart';
+import 'package:gymtactx/features/workout/widget/personal_record_celebration.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/app_page_transition.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
-import '../../product/language/app_strings.dart';
-import 'widget/workout_progress_card.dart';
-import 'widget/rest_timer_card.dart';
-import 'widget/workout_exercise_list.dart';
-import 'widget/workout_tools.dart';
+import '../../../product/language/app_strings.dart';
+import '../widget/workout_progress_card.dart';
+import '../widget/rest_timer_card.dart';
+import '../widget/workout_exercise_list.dart';
+import '../widget/workout_tools.dart';
 import 'workout_summary_page.dart';
 
 class ActiveWorkoutPage extends StatefulWidget {

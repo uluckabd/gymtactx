@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/home/home_page_optimized.dart';
+import 'package:gymtactx/features/home/view/home_page.dart';
 import 'product/animation/app_animation_curve.dart';
 import 'product/animation/app_animation_duration.dart';
 import 'product/language/app_strings.dart';

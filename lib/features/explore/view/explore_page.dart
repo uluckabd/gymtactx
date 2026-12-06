@@ -1,33 +1,33 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/explore/view/favorites_page_memory_optimized.dart';
-import 'package:gymtactx/features/explore/view/fitness_guide_page_optimized.dart';
-import 'package:gymtactx/features/explore/widget/explore_search_results_optimized.dart';
+import 'package:gymtactx/features/explore/view/favorites_page.dart';
+import 'package:gymtactx/features/explore/view/fitness_guide_page.dart';
+import 'package:gymtactx/features/explore/widget/explore_search_results.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/app_page_transition.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
-import '../../product/language/app_strings.dart';
-import '../program/model/exercise.dart';
-import 'data/explore_mock_data.dart';
-import 'model/exercise_detail.dart';
-import 'model/explore_search_result.dart';
-import 'model/fitness_article.dart';
-import 'model/workout_template.dart';
-import 'service/explore_search_service.dart';
-import 'view/calculators_page_optimized.dart';
-import 'view/exercise_detail_page.dart';
-import 'view/exercise_library_page_optimized.dart';
-import 'view/fitness_article_detail_page.dart';
-import 'view/workout_template_detail_page.dart';
-import 'view/workout_templates_page_optimized.dart';
-import 'widget/explore_categories.dart';
-import 'widget/fitness_guide_card.dart';
-import 'widget/gym_announcements_card.dart';
-import 'widget/muscle_groups_card.dart';
-import 'widget/popular_programs_card.dart';
+import '../../../product/language/app_strings.dart';
+import '../../program/model/exercise.dart';
+import '../data/explore_mock_data.dart';
+import '../model/exercise_detail.dart';
+import '../model/explore_search_result.dart';
+import '../model/fitness_article.dart';
+import '../model/workout_template.dart';
+import '../service/explore_search_service.dart';
+import 'calculators_page.dart';
+import 'exercise_detail_page.dart';
+import 'exercise_library_page.dart';
+import 'fitness_article_detail_page.dart';
+import 'workout_template_detail_page.dart';
+import 'workout_templates_page.dart';
+import '../widget/explore_categories.dart';
+import '../widget/fitness_guide_card.dart';
+import '../widget/gym_announcements_card.dart';
+import '../widget/muscle_groups_card.dart';
+import '../widget/popular_programs_card.dart';
 
 class ExplorePage extends StatefulWidget {
   const ExplorePage({super.key, this.gymId = ExploreMockData.demoGymId});

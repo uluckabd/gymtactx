@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/statistics/widget/muscle_distribution_card_optimized.dart';
-import 'package:gymtactx/features/statistics/widget/workout_analysis_chart_optimized.dart';
+import 'package:gymtactx/features/statistics/widget/muscle_distribution_card.dart';
+import 'package:gymtactx/features/statistics/widget/workout_analysis_chart.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../product/language/app_strings.dart';
+import '../../../product/language/app_strings.dart';
 
 class NutritionPage extends StatelessWidget {
   const NutritionPage({super.key});

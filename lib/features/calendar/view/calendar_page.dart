@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../product/animation/app_animation_curve.dart';
-import '../../product/animation/app_animation_duration.dart';
-import '../../product/animation/fade_slide_animation.dart';
-import '../../product/animation/scale_tap_animation.dart';
-import '../../product/language/app_strings.dart';
-import '../program/model/exercise.dart';
-import 'model/scheduled_workout.dart';
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/fade_slide_animation.dart';
+import '../../../product/animation/scale_tap_animation.dart';
+import '../../../product/language/app_strings.dart';
+import '../../program/model/exercise.dart';
+import '../model/scheduled_workout.dart';
 
 class CalendarPage extends StatefulWidget {
   const CalendarPage({super.key});

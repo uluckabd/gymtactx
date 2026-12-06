@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/auth/login_page.dart';
+import 'package:gymtactx/features/auth/view/login_page.dart';
 import 'package:gymtactx/features/explore/controller/explore_favorites_controller.dart';
 import 'package:gymtactx/features/explore/service/explore_search_service.dart';
 import 'package:gymtactx/features/home/controller/gym_feedback_controller.dart';
 import 'package:gymtactx/features/notifications/controller/notification_controller.dart';
 import 'package:gymtactx/product/animation/app_page_transition.dart';
 
-import '../../product/animation/app_animation_curve.dart';
-import '../../product/animation/app_animation_duration.dart';
-import '../../product/animation/fade_slide_animation.dart';
-import '../../product/animation/scale_tap_animation.dart';
-import '../../product/language/app_strings.dart';
-import '../../product/theme/app_theme_type.dart';
-import '../../product/theme/theme_scope.dart';
-import '../profile/model/user_profile.dart';
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/fade_slide_animation.dart';
+import '../../../product/animation/scale_tap_animation.dart';
+import '../../../product/language/app_strings.dart';
+import '../../../product/theme/app_theme_type.dart';
+import '../../../product/theme/theme_scope.dart';
+import '../../profile/model/user_profile.dart';
 import 'appearance_page.dart';
-import 'model/settings_item.dart';
-import 'widget/settings_section.dart';
-import '../notifications/view/notification_settings_page.dart';
+import '../model/settings_item.dart';
+import '../widget/settings_section.dart';
+import '../../notifications/view/notification_settings_page.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key, required this.profile});

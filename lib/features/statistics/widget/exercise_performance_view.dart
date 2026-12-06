@@ -1,4 +1,4 @@
-import 'package:gymtactx/features/statistics/widget/exercise_performance_chart_optimized.dart';
+import 'package:gymtactx/features/statistics/widget/exercise_performance_chart.dart';
 
 import '../../../product/animation/app_animation_curve.dart';
 import 'package:flutter/material.dart';

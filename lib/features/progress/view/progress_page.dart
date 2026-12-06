@@ -3,13 +3,13 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
-import '../../product/animation/app_animation_curve.dart';
-import '../../product/animation/app_animation_duration.dart';
-import '../../product/animation/fade_slide_animation.dart';
-import '../../product/animation/scale_tap_animation.dart';
-import '../../product/language/app_strings.dart';
-import 'model/body_measurement.dart';
-import 'widget/measurement_bottom_sheet.dart';
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/fade_slide_animation.dart';
+import '../../../product/animation/scale_tap_animation.dart';
+import '../../../product/language/app_strings.dart';
+import '../model/body_measurement.dart';
+import '../widget/measurement_bottom_sheet.dart';
 
 enum _ChartPeriod { threeMonths, sixMonths, all }
 

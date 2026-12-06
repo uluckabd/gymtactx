@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/workout/controller/workout_controller_optimized.dart';
+import 'package:gymtactx/features/workout/controller/workout_controller.dart';
 
 import '../../../product/language/app_strings.dart';
 import '../model/workout_exercise.dart';

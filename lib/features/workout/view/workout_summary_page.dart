@@ -2,14 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../product/animation/app_animation_duration.dart';
-import '../../product/animation/app_animation_curve.dart';
-import '../../product/animation/fade_slide_animation.dart';
-import '../../product/animation/scale_tap_animation.dart';
-import '../../product/language/app_strings.dart';
-import 'model/workout_exercise.dart';
-import 'model/workout_session.dart';
-import 'model/workout_set.dart';
+import '../../../product/animation/app_animation_duration.dart';
+import '../../../product/animation/app_animation_curve.dart';
+import '../../../product/animation/fade_slide_animation.dart';
+import '../../../product/animation/scale_tap_animation.dart';
+import '../../../product/language/app_strings.dart';
+import '../model/workout_exercise.dart';
+import '../model/workout_session.dart';
+import '../model/workout_set.dart';
 
 class WorkoutSummaryPage extends StatelessWidget {
   const WorkoutSummaryPage({

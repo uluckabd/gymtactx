@@ -6,11 +6,11 @@ import 'package:gymtactx/product/animation/app_page_transition.dart';
 import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
-import '../../product/language/app_strings.dart';
-import 'controller/notification_controller.dart';
-import 'model/app_notification.dart';
-import 'widget/notification_filter.dart';
-import 'widget/notification_item.dart';
+import '../../../product/language/app_strings.dart';
+import '../controller/notification_controller.dart';
+import '../model/app_notification.dart';
+import '../widget/notification_filter.dart';
+import '../widget/notification_item.dart';
 
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key, this.onNotificationSelected});
