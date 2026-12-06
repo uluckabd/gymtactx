@@ -134,7 +134,7 @@ class _WorkoutTemplatesPageState extends State<WorkoutTemplatesPage> {
           return FadeSlideAnimation(
             key: ValueKey(program.id),
             delay:
-                AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+                AppAnimationDuration.staggerInterval * (index > 3 ? 3 : index),
             child: Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: ScaleTapAnimation(

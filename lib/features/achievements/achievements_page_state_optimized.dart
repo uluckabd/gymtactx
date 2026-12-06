@@ -187,7 +187,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
           return FadeSlideAnimation(
             key: ValueKey(achievement.id),
             delay:
-                AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+                AppAnimationDuration.staggerInterval * (index > 3 ? 3 : index),
             child: _AchievementGridItem(
               achievement: achievement,
               onTap: () => _handleAchievementTap(achievement),

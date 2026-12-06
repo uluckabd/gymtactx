@@ -284,7 +284,7 @@ class MyGymPage extends StatelessWidget {
             final package = _packages[index];
             return FadeSlideAnimation(
               key: ValueKey(package.months),
-              delay: AppAnimationDuration.staggerInterval * index,
+              delay: AppAnimationDuration.staggerInterval * (index > 3 ? 3 : index),
               child: Padding(
                 padding: EdgeInsets.only(bottom: _itemSpacing),
                 child: _MembershipPackageCard(package: package),

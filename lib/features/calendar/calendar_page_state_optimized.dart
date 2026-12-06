@@ -889,7 +889,7 @@ class _DailyWorkoutCard extends StatelessWidget {
       },
       itemBuilder: (context, index) {
         return FadeSlideAnimation(
-          delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+          delay: AppAnimationDuration.staggerInterval * (index > 3 ? 3 : index),
           child: _CalendarExerciseRow(
             exercise: workout.exercises[index],
             index: index,

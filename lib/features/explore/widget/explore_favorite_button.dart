@@ -70,6 +70,19 @@ class _ExploreFavoriteButtonState extends State<ExploreFavoriteButton> {
     );
   }
 
+  static Widget _buildFavoriteTransition(
+    Widget child,
+    Animation<double> animation,
+  ) {
+    return FadeTransition(
+      opacity: animation,
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.65, end: 1.0).animate(animation),
+        child: child,
+      ),
+    );
+  }
+
   Widget _buildAnimatedIcon(BuildContext context, bool isSaved) {
     final theme = Theme.of(context);
 
@@ -81,15 +94,7 @@ class _ExploreFavoriteButtonState extends State<ExploreFavoriteButton> {
           : AppAnimationDuration.normal,
       switchInCurve: AppAnimationCurve.entrance,
       switchOutCurve: AppAnimationCurve.exit,
-      transitionBuilder: (child, animation) {
-        return FadeTransition(
-          opacity: animation,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.65, end: 1.0).animate(animation),
-            child: child,
-          ),
-        );
-      },
+      transitionBuilder: _buildFavoriteTransition,
       child: TweenAnimationBuilder<double>(
         key: ValueKey(isSaved),
         tween: Tween<double>(

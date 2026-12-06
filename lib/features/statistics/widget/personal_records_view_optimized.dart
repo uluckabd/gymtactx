@@ -312,7 +312,7 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
       delegate: SliverChildBuilderDelegate(
         (context, index) {
           final record = records[index];
-          final int delayIndex = index > 4 ? 4 : index;
+          final int delayIndex = index > 3 ? 3 : index;
 
           return Padding(
             key: ObjectKey(record),

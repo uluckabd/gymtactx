@@ -290,7 +290,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 key: ValueKey(notification.id),
                 delay:
                     AppAnimationDuration.staggerInterval *
-                    (index > 4 ? 4 : index),
+                    (index > 3 ? 3 : index),
                 child: Padding(
                   padding: EdgeInsets.only(
                     bottom: index == notifications.length - 1

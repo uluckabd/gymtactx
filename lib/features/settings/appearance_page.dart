@@ -331,19 +331,24 @@ class _ThemeOptionCard extends StatelessWidget {
       duration: animationsDisabled
           ? Duration.zero
           : AppAnimationDuration.normal,
-      transitionBuilder: (child, animation) {
-        return FadeTransition(
-          opacity: animation,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.65, end: 1.0).animate(animation),
-            child: child,
-          ),
-        );
-      },
+      transitionBuilder: _buildSelectionTransition,
       child: Icon(
         isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
         key: ValueKey(isSelected),
         color: isSelected ? colorScheme.primary : colorScheme.outline,
+      ),
+    );
+  }
+
+  static Widget _buildSelectionTransition(
+    Widget child,
+    Animation<double> animation,
+  ) {
+    return FadeTransition(
+      opacity: animation,
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.65, end: 1.0).animate(animation),
+        child: child,
       ),
     );
   }

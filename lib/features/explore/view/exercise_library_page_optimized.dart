@@ -377,7 +377,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
           return FadeSlideAnimation(
             key: ValueKey(detail.id),
             delay:
-                AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+                AppAnimationDuration.staggerInterval * (index > 3 ? 3 : index),
             child: Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: ScaleTapAnimation(

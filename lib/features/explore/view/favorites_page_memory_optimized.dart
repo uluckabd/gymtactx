@@ -323,7 +323,7 @@ class _FavoritesPageState extends State<FavoritesPage>
 
         return FadeSlideAnimation(
           key: ValueKey(detail.id),
-          delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+          delay: AppAnimationDuration.staggerInterval * (index > 3 ? 3 : index),
           child: ScaleTapAnimation(
             pressedScale: 0.97,
             child: _FavoriteListItem(
@@ -363,7 +363,7 @@ class _FavoritesPageState extends State<FavoritesPage>
 
         return FadeSlideAnimation(
           key: ValueKey(program.id),
-          delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+          delay: AppAnimationDuration.staggerInterval * (index > 3 ? 3 : index),
           child: ScaleTapAnimation(
             pressedScale: 0.97,
             child: _FavoriteListItem(
@@ -405,7 +405,7 @@ class _FavoritesPageState extends State<FavoritesPage>
 
         return FadeSlideAnimation(
           key: ValueKey(article.id),
-          delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+          delay: AppAnimationDuration.staggerInterval * (index > 3 ? 3 : index),
           child: ScaleTapAnimation(
             pressedScale: 0.97,
             child: _FavoriteListItem(

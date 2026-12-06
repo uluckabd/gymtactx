@@ -577,7 +577,7 @@ class _ExerciseCategoryView extends StatelessWidget {
         final muscleGroup = groups[index];
         return FadeSlideAnimation(
           key: ValueKey(muscleGroup),
-          delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+          delay: AppAnimationDuration.staggerInterval * (index > 3 ? 3 : index),
           child: Padding(
             padding: EdgeInsets.only(bottom: _itemSpacing),
             child: _MuscleGroupCard(
@@ -721,7 +721,7 @@ class _ExerciseListCard extends StatelessWidget {
                       key: ValueKey(index),
                       delay:
                           AppAnimationDuration.staggerInterval *
-                          (index > 4 ? 4 : index),
+                          (index > 3 ? 3 : index),
                       child: _ExerciseRow(
                         exercise: exercises[index],
                         icon: _categoryIcon,

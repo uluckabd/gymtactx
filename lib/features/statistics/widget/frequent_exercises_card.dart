@@ -88,7 +88,7 @@ class FrequentExercisesCard extends StatelessWidget {
       },
       itemBuilder: (context, index) {
         final exercise = exercises[index];
-        final int delayIndex = index > 4 ? 4 : index;
+        final int delayIndex = index > 3 ? 3 : index;
 
         return FadeSlideAnimation(
           key: ValueKey(exercise.exercise.name),
@@ -197,6 +197,11 @@ class _FrequentExerciseItem extends StatelessWidget {
 
     final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
+    final style = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.primary,
+      fontWeight: FontWeight.w600,
+    );
+
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(
         begin: animationsDisabled ? exercise.workoutCount.toDouble() : 0,
@@ -209,10 +214,7 @@ class _FrequentExerciseItem extends StatelessWidget {
       builder: (context, value, child) {
         return Text(
           '${value.round()} ${_strings.times}',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.primary,
-            fontWeight: FontWeight.w600,
-          ),
+          style: style,
         );
       },
     );

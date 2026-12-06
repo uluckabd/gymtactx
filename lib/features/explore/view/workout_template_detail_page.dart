@@ -234,7 +234,7 @@ class WorkoutTemplateDetailPage extends StatelessWidget {
               key: ValueKey(day.dayNumber),
               delay:
                   AppAnimationDuration.staggerInterval *
-                  (index > 4 ? 4 : index),
+                  (index > 3 ? 3 : index),
               child: _TemplateWorkoutDayCard(
                 day: day,
                 initiallyExpanded: index == 0,

@@ -36,6 +36,13 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
   WorkoutChartMetric _selectedMetric = WorkoutChartMetric.volume;
 
   final Map<WorkoutChartMetric, _ChartSeries> _seriesCache = {};
+  BarChartData? _cachedChartData;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _cachedChartData = null;
+  }
 
   @override
   void didUpdateWidget(covariant WorkoutAnalysisChart oldWidget) {
@@ -43,6 +50,7 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
 
     if (!identical(oldWidget.points, widget.points)) {
       _seriesCache.clear();
+      _cachedChartData = null;
     }
   }
 
@@ -169,6 +177,7 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
 
     setState(() {
       _selectedMetric = metric;
+      _cachedChartData = null;
     });
   }
 
@@ -176,6 +185,10 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
 
   Widget _buildTotalValue() {
     final theme = Theme.of(context);
+    final style = theme.textTheme.headlineSmall?.copyWith(
+      color: theme.colorScheme.primary,
+      fontWeight: FontWeight.bold,
+    );
 
     final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
@@ -195,10 +208,7 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
         return Text(
           '${_formatNumber(value)} '
           '${_selectedMetric.unit}',
-          style: theme.textTheme.headlineSmall?.copyWith(
-            color: theme.colorScheme.primary,
-            fontWeight: FontWeight.bold,
-          ),
+          style: style,
         );
       },
     );
@@ -232,7 +242,6 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
     }
 
     final theme = Theme.of(context);
-
     final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Padding(
@@ -295,21 +304,25 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
     return SizedBox(
       height: _chartHeight,
       child: BarChart(
-        BarChartData(
-          minY: 0,
-          maxY: series.maxY,
-          alignment: BarChartAlignment.spaceAround,
-          barGroups: _buildBarGroups(series.values),
-          titlesData: _buildTitles(),
-          gridData: _buildGrid(series.maxY),
-          borderData: FlBorderData(show: false),
-          barTouchData: _buildTouchData(),
-        ),
+        _cachedChartData ??= _buildChartData(series),
         duration: animationsDisabled
             ? Duration.zero
             : AppAnimationDuration.chart,
         curve: AppAnimationCurve.entrance,
       ),
+    );
+  }
+
+  BarChartData _buildChartData(_ChartSeries series) {
+    return BarChartData(
+      minY: 0,
+      maxY: series.maxY,
+      alignment: BarChartAlignment.spaceAround,
+      barGroups: _buildBarGroups(series.values),
+      titlesData: _buildTitles(),
+      gridData: _buildGrid(series.maxY),
+      borderData: FlBorderData(show: false),
+      barTouchData: _buildTouchData(),
     );
   }
 
@@ -399,17 +412,17 @@ class _WorkoutAnalysisChartState extends State<WorkoutAnalysisChart> {
   FlGridData _buildGrid(double maxY) {
     final colorScheme = Theme.of(context).colorScheme;
 
+    final gridLine = FlLine(
+      color: colorScheme.outline,
+      strokeWidth: 1,
+      dashArray: const [4, 4],
+    );
+
     return FlGridData(
       show: true,
       drawVerticalLine: false,
       horizontalInterval: maxY / 4,
-      getDrawingHorizontalLine: (value) {
-        return FlLine(
-          color: colorScheme.outline,
-          strokeWidth: 1,
-          dashArray: [4, 4],
-        );
-      },
+      getDrawingHorizontalLine: (_) => gridLine,
     );
   }
 

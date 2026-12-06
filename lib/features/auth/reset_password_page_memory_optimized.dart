@@ -342,6 +342,11 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     });
 
     try {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _pageController.jumpToPage(step.index);
+        return;
+      }
+
       await _pageController.animateToPage(
         step.index,
         duration: _animationDuration,
@@ -785,7 +790,9 @@ class _VerificationCodeField extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: _cellSpacing),
         child: AnimatedContainer(
-          duration: AppAnimationDuration.fast,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppAnimationDuration.fast,
           curve: AppAnimationCurve.standard,
           alignment: Alignment.center,
           decoration: BoxDecoration(
@@ -793,7 +800,9 @@ class _VerificationCodeField extends StatelessWidget {
             border: Border.all(color: _getBorderColor(context, index)),
           ),
           child: AnimatedSwitcher(
-            duration: AppAnimationDuration.counter,
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppAnimationDuration.counter,
             child: Text(
               _getDigit(index),
               key: ValueKey(_getDigit(index)),

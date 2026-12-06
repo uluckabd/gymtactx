@@ -169,7 +169,7 @@ class _ProfilePageState extends State<ProfilePage> {
     required Widget child,
   }) {
     return FadeSlideAnimation(
-      delay: AppAnimationDuration.staggerInterval * index,
+      delay: AppAnimationDuration.staggerInterval * (index > 3 ? 3 : index),
       child: ScaleTapAnimation(pressedScale: 0.97, child: child),
     );
   }

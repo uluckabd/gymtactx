@@ -243,7 +243,7 @@ class _ExplorePageState extends State<ExplorePage> {
         return Padding(
           padding: EdgeInsets.only(bottom: index == 4 ? 0 : _sectionSpacing),
           child: FadeSlideAnimation(
-            delay: AppAnimationDuration.staggerInterval * (index + 2),
+            delay: AppAnimationDuration.staggerInterval * (index == 0 ? 2 : 3),
             child: _buildExploreSection(index),
           ),
         );

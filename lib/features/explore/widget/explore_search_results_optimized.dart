@@ -180,18 +180,7 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
           duration: MediaQuery.disableAnimationsOf(context)
               ? Duration.zero
               : AppAnimationDuration.counter,
-          transitionBuilder: (child, animation) {
-            return FadeTransition(
-              opacity: animation,
-              child: SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, 0.3),
-                  end: Offset.zero,
-                ).animate(animation),
-                child: child,
-              ),
-            );
-          },
+          transitionBuilder: _buildCountTransition,
           child: Text(
             '$count ${_strings.resultsFound}',
             key: ValueKey(count),
@@ -201,6 +190,22 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
           ),
         ),
       ],
+    );
+  }
+
+  static Widget _buildCountTransition(
+    Widget child,
+    Animation<double> animation,
+  ) {
+    return FadeTransition(
+      opacity: animation,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.3),
+          end: Offset.zero,
+        ).animate(animation),
+        child: child,
+      ),
     );
   }
 
@@ -231,7 +236,7 @@ class _ExploreSearchResultsState extends State<ExploreSearchResults> {
               return FadeSlideAnimation(
                 key: _resultKey(result),
                 delay: AppAnimationDuration.staggerInterval *
-                    (index > 4 ? 4 : index),
+                    (index > 3 ? 3 : index),
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: ScaleTapAnimation(

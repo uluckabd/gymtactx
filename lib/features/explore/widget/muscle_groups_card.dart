@@ -88,7 +88,7 @@ class MuscleGroupsCard extends StatelessWidget {
 
         return FadeSlideAnimation(
           key: ValueKey(muscleGroup),
-          delay: AppAnimationDuration.staggerInterval * index,
+          delay: AppAnimationDuration.staggerInterval * (index > 3 ? 3 : index),
           child: ScaleTapAnimation(
             pressedScale: 0.95,
             child: _MuscleGroupItem(

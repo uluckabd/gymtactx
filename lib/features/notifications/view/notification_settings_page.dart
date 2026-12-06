@@ -175,7 +175,7 @@ class NotificationSettingsPage extends StatelessWidget {
 
         return FadeSlideAnimation(
           key: ValueKey(setting.title),
-          delay: AppAnimationDuration.staggerInterval * (index > 4 ? 4 : index),
+          delay: AppAnimationDuration.staggerInterval * (index > 3 ? 3 : index),
           child: Padding(
             padding: EdgeInsets.only(
               bottom: index == settings.length - 1 ? 0 : _itemSpacing,

@@ -28,6 +28,13 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
   ExerciseChartMetric _selectedMetric = ExerciseChartMetric.weight;
 
   final Map<ExerciseChartMetric, _PerformanceChartData> _metricCache = {};
+  LineChartData? _cachedChartData;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _cachedChartData = null;
+  }
 
   _PerformanceChartData get _chartData => _metricCache.putIfAbsent(
     _selectedMetric,
@@ -40,6 +47,7 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
 
     if (!identical(oldWidget.performances, widget.performances)) {
       _metricCache.clear();
+      _cachedChartData = null;
     }
   }
 
@@ -174,19 +182,28 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
 
     setState(() {
       _selectedMetric = metric;
+      _cachedChartData = null;
     });
   }
 
   // Son performans değeri
 
   Widget _buildCurrentValue() {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.headlineSmall?.copyWith(
+      color: theme.colorScheme.primary,
+      fontWeight: FontWeight.bold,
+    );
     final double? value = _chartData.latestValue;
 
-    if (value == null) return _buildValueText('-');
+    if (value == null) return Text('-', style: style);
 
     final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
     if (animationsDisabled) {
-      return _buildValueText('${_formatNumber(value)} ${_selectedMetric.unit}');
+      return Text(
+        '${_formatNumber(value)} ${_selectedMetric.unit}',
+        style: style,
+      );
     }
 
     return TweenAnimationBuilder<double>(
@@ -195,22 +212,11 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
       duration: AppAnimationDuration.progress,
       curve: AppAnimationCurve.entrance,
       builder: (context, animatedValue, child) {
-        return _buildValueText(
+        return Text(
           '${_formatNumber(animatedValue)} ${_selectedMetric.unit}',
+          style: style,
         );
       },
-    );
-  }
-
-  Widget _buildValueText(String value) {
-    final theme = Theme.of(context);
-
-    return Text(
-      value,
-      style: theme.textTheme.headlineSmall?.copyWith(
-        color: theme.colorScheme.primary,
-        fontWeight: FontWeight.bold,
-      ),
     );
   }
 
@@ -237,24 +243,28 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
     return SizedBox(
       height: _chartHeight,
       child: LineChart(
-        LineChartData(
-          minX: -0.25,
-          maxX: widget.performances.length == 1
-              ? 1
-              : widget.performances.length - 0.75,
-          minY: 0,
-          maxY: _maxY,
-          lineBarsData: [_buildLineBar()],
-          titlesData: _buildTitles(),
-          gridData: _buildGrid(),
-          borderData: FlBorderData(show: false),
-          lineTouchData: _buildTouchData(),
-        ),
+        _cachedChartData ??= _buildChartData(),
         // Farklı birimlerdeki değerleri birbirine karıştırma.
         key: ValueKey(_selectedMetric),
         duration: _motionDuration(AppAnimationDuration.chart),
         curve: AppAnimationCurve.entrance,
       ),
+    );
+  }
+
+  LineChartData _buildChartData() {
+    return LineChartData(
+      minX: -0.25,
+      maxX: widget.performances.length == 1
+          ? 1
+          : widget.performances.length - 0.75,
+      minY: 0,
+      maxY: _maxY,
+      lineBarsData: [_buildLineBar()],
+      titlesData: _buildTitles(),
+      gridData: _buildGrid(),
+      borderData: FlBorderData(show: false),
+      lineTouchData: _buildTouchData(),
     );
   }
 
@@ -341,17 +351,17 @@ class _ExercisePerformanceChartState extends State<ExercisePerformanceChart> {
   FlGridData _buildGrid() {
     final colorScheme = Theme.of(context).colorScheme;
 
+    final gridLine = FlLine(
+      color: colorScheme.outline,
+      strokeWidth: 1,
+      dashArray: const [4, 4],
+    );
+
     return FlGridData(
       show: true,
       drawVerticalLine: false,
       horizontalInterval: _maxY / 4,
-      getDrawingHorizontalLine: (value) {
-        return FlLine(
-          color: colorScheme.outline,
-          strokeWidth: 1,
-          dashArray: [4, 4],
-        );
-      },
+      getDrawingHorizontalLine: (_) => gridLine,
     );
   }
 

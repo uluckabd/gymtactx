@@ -622,7 +622,7 @@ class _MeasurementViewState extends State<_MeasurementView>
               key: _monthKey(item),
               delay:
                   AppAnimationDuration.staggerInterval *
-                  (index > 4 ? 4 : index),
+                  (index > 3 ? 3 : index),
               child: _buildMonthlyChangeItem(item),
             );
           },
@@ -702,7 +702,7 @@ class _MeasurementViewState extends State<_MeasurementView>
               key: ValueKey(DateUtils.dateOnly(measurement.date)),
               delay:
                   AppAnimationDuration.staggerInterval *
-                  (index > 4 ? 4 : index),
+                  (index > 3 ? 3 : index),
               child: _buildHistoryItem(measurement),
             );
           },
@@ -792,6 +792,8 @@ class _MeasurementChartState extends State<_MeasurementChart> {
   late double _minY;
   late double _maxY;
 
+  LineChartData? _cachedChartData;
+
   @override
   void initState() {
     super.initState();
@@ -799,10 +801,17 @@ class _MeasurementChartState extends State<_MeasurementChart> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _cachedChartData = null;
+  }
+
+  @override
   void didUpdateWidget(covariant _MeasurementChart oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.measurements, measurements)) {
       _prepareChartData();
+      _cachedChartData = null;
     }
   }
 
@@ -831,7 +840,7 @@ class _MeasurementChartState extends State<_MeasurementChart> {
     return SizedBox(
       height: _chartHeight,
       child: LineChart(
-        _buildChartData(context),
+        _cachedChartData ??= _buildChartData(context),
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
             : AppAnimationDuration.chart,
@@ -885,16 +894,16 @@ class _MeasurementChartState extends State<_MeasurementChart> {
   }
 
   FlGridData _buildGridData(BuildContext context) {
+    final gridLine = FlLine(
+      color: Theme.of(context).colorScheme.outlineVariant,
+      strokeWidth: 0.7,
+      dashArray: const [4, 4],
+    );
+
     return FlGridData(
       show: true,
       drawVerticalLine: false,
-      getDrawingHorizontalLine: (value) {
-        return FlLine(
-          color: Theme.of(context).colorScheme.outlineVariant,
-          strokeWidth: 0.7,
-          dashArray: [4, 4],
-        );
-      },
+      getDrawingHorizontalLine: (_) => gridLine,
     );
   }
 

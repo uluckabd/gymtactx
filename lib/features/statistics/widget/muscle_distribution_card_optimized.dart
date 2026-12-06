@@ -393,6 +393,8 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
         ? Duration.zero
         : AppAnimationDuration.chart;
 
+    final muscleColor = _getMuscleColor(item.muscleGroup);
+
     return Column(
       children: [
         Row(
@@ -435,11 +437,11 @@ class _MuscleDistributionCardState extends State<MuscleDistributionCard> {
           curve: AppAnimationCurve.entrance,
           builder: (context, value, child) {
             return ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: const BorderRadius.all(Radius.circular(8)),
               child: LinearProgressIndicator(
                 value: value,
                 minHeight: 6,
-                color: _getMuscleColor(item.muscleGroup),
+                color: muscleColor,
                 backgroundColor: theme.colorScheme.outline,
               ),
             );

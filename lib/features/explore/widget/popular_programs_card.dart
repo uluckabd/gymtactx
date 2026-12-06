@@ -82,7 +82,7 @@ class PopularProgramsCard extends StatelessWidget {
             child: FadeSlideAnimation(
               delay:
                   AppAnimationDuration.staggerInterval *
-                  (index > 4 ? 4 : index),
+                  (index > 3 ? 3 : index),
               beginOffset: const Offset(0.12, 0),
               child: ScaleTapAnimation(
                 pressedScale: 0.97,
