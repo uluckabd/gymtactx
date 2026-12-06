@@ -5,6 +5,8 @@ import '../../notifications/controller/notification_controller.dart';
 
 typedef SessionIdentity = ({String accountId, String gymId, String memberId});
 
+enum SessionKind { demo, verified }
+
 class AppSession {
   AppSession();
 
@@ -22,10 +24,24 @@ class AppSession {
   SessionIdentity? _identity = demoIdentity;
   SessionIdentity? get identity => _identity;
 
-  void start(SessionIdentity identity) {
+  SessionKind? _kind = SessionKind.demo;
+  SessionKind? get kind => _kind;
+
+  int _generation = 0;
+  int get generation => _generation;
+
+  bool isCurrent(int generation) => _generation == generation;
+
+  void start(SessionIdentity identity) => _start(identity, SessionKind.demo);
+
+  void startVerified(SessionIdentity identity) =>
+      _start(identity, SessionKind.verified);
+
+  void _start(SessionIdentity identity, SessionKind kind) {
     end();
     _identity = identity;
-    notifications.initializeDemoNotifications();
+    _kind = kind;
+    if (kind == SessionKind.demo) notifications.initializeDemoNotifications();
   }
 
   void startDemo(String accountId) => start((
@@ -35,13 +51,18 @@ class AppSession {
   ));
 
   void end() {
+    _generation++;
     _identity = null;
+    _kind = null;
     notifications.clearNotifications();
     favorites.clearFavorites();
     feedback.clearFeedbackEntries();
   }
 
   void dispose() {
+    _generation++;
+    _identity = null;
+    _kind = null;
     notifications.dispose();
     favorites.dispose();
     feedback.dispose();

@@ -1,3 +1,4 @@
+import '../session/app_session.dart';
 import 'package:gymtactx/features/auth/controller/password_reset_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/auth/widget/auth_action_button.dart';
@@ -55,6 +56,25 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   bool _isEmailSubmitted = false;
   bool _isPasswordSubmitted = false;
   bool _isChangingStep = false;
+  bool _isRequesting = false;
+  final _sessionGeneration = AppSession.shared.generation;
+
+  bool get _isCurrent =>
+      mounted && AppSession.shared.isCurrent(_sessionGeneration);
+
+  Future<void> _runAuthAction(Future<void> Function() action) async {
+    if (_isRequesting || !_isCurrent) return;
+    _isRequesting = true;
+    try {
+      await action();
+    } catch (_) {
+      if (_isCurrent) _showMessage(_strings.authRequestFailed);
+    } finally {
+      _isRequesting = false;
+    }
+  }
+
+  String get _email => _emailController.text.trim();
 
   @override
   Widget build(BuildContext context) {
@@ -249,10 +269,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   }
 
   Widget _buildTextButton(String title, VoidCallback onPressed) {
-    return AuthActionButton.text(
-      title: title,
-      onPressed: onPressed,
-    );
+    return AuthActionButton.text(title: title, onPressed: onPressed);
   }
 
   // Form doğrulama işlemleri
@@ -345,15 +362,14 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
       _codeController.clear();
       _codeError.value = null;
 
-      final demoCode = _resetController.sendCode();
-
-      await _goToStep(_ResetStep.verification);
-
-      if (!mounted) {
-        return;
-      }
-
-      _showMessage(_strings.demoCodeMessage(demoCode));
+      await _runAuthAction(() async {
+        final demoCode = await _resetController.requestCode(_email);
+        if (!_isCurrent) return;
+        await _goToStep(_ResetStep.verification);
+        if (_isCurrent && demoCode != null) {
+          _showMessage(_strings.demoCodeMessage(demoCode));
+        }
+      });
     }
   }
 
@@ -366,18 +382,22 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
     final String code = _codeController.text;
 
-    switch (_resetController.verify(code)) {
-      case ResetCodeResult.invalidLength:
-        _codeError.value = _strings.invalidVerificationCode;
-      case ResetCodeResult.incorrect:
-        _codeError.value = _strings.incorrectVerificationCode;
-      case ResetCodeResult.verified:
-        _codeError.value = null;
-        await _goToStep(_ResetStep.password);
-    }
+    await _runAuthAction(() async {
+      final result = await _resetController.verifyCode(_email, code);
+      if (!_isCurrent) return;
+      switch (result) {
+        case ResetCodeResult.invalidLength:
+          _codeError.value = _strings.invalidVerificationCode;
+        case ResetCodeResult.incorrect:
+          _codeError.value = _strings.incorrectVerificationCode;
+        case ResetCodeResult.verified:
+          _codeError.value = null;
+          await _goToStep(_ResetStep.password);
+      }
+    });
   }
 
-  void _handleResetPassword() {
+  Future<void> _handleResetPassword() async {
     if (_isChangingStep || _currentStep != _ResetStep.password) return;
 
     FocusScope.of(context).unfocus();
@@ -389,7 +409,15 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     }
 
     if (_passwordFormKey.currentState?.validate() ?? false) {
-      _showMessage(_strings.demoResetSuccess);
+      await _runAuthAction(() async {
+        await _resetController.changePassword(_email, _passwordController.text);
+        if (!_isCurrent) return;
+        _showMessage(
+          _resetController.usesDemoPasswordReset
+              ? _strings.demoResetSuccess
+              : _strings.passwordResetSuccess,
+        );
+      });
     }
   }
 
@@ -400,7 +428,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   // Geri dönüş işlemleri
 
   void _handleBack() {
-    if (_isChangingStep) return;
+    if (_isChangingStep || _isRequesting) return;
 
     switch (_currentStep) {
       case _ResetStep.email:
@@ -451,14 +479,19 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     return '$minutes:$remainingSeconds';
   }
 
-  void _handleResendCode() {
-    if (_isChangingStep || _currentStep != _ResetStep.verification) return;
-    final demoCode = _resetController.resendCode();
-    if (demoCode == null) return;
-
-    _codeController.clear();
-    _codeError.value = null;
-    _showMessage(_strings.demoCodeMessage(demoCode));
+  Future<void> _handleResendCode() async {
+    if (_isChangingStep ||
+        _currentStep != _ResetStep.verification ||
+        _resetController.secondsRemaining.value > 0) {
+      return;
+    }
+    await _runAuthAction(() async {
+      final demoCode = await _resetController.requestCode(_email);
+      if (!_isCurrent) return;
+      _codeController.clear();
+      _codeError.value = null;
+      if (demoCode != null) _showMessage(_strings.demoCodeMessage(demoCode));
+    });
   }
 
   void _showMessage(String message) {

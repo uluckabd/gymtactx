@@ -1,6 +1,7 @@
 import 'package:gymtactx/features/workout/data/workout_mock_data.dart';
 import 'package:gymtactx/features/workout/data/workout_history_store.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:gymtactx/features/workout/view/active_workout_page.dart';
 import 'package:gymtactx/features/workout/controller/workout_controller.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
@@ -325,6 +326,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
   Future<void> _handleStartWorkout() async {
     if (_isOpeningWorkout || !mounted) return;
 
+    final generation = AppSession.shared.generation;
     _isOpeningWorkout = true;
 
     try {
@@ -341,14 +343,25 @@ class _WorkoutPageState extends State<WorkoutPage> {
       final controller = _controller;
 
       final route = AppPageTransition<bool>(
-        page: ActiveWorkoutPage(controller: controller),
+        page: ActiveWorkoutPage(
+          controller: controller,
+          onSave: (session) => _workoutHistory.saveCompletedAsync(
+            session,
+            isCurrent: () =>
+                mounted &&
+                identical(controller, _controller) &&
+                AppSession.shared.isCurrent(generation),
+          ),
+        ),
       );
 
       final saved = await Navigator.of(context).push<bool>(route);
 
       await route.completed;
 
-      if (!mounted || !identical(controller, _controller)) {
+      if (!mounted ||
+          !identical(controller, _controller) ||
+          !AppSession.shared.isCurrent(generation)) {
         return;
       }
 
@@ -378,7 +391,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
   }
 
   void _handleWorkoutSaved() {
-    _lastCompletedSession = _workoutHistory.saveCompleted(_controller.session);
+    _lastCompletedSession = _workoutHistory.sessions.first;
 
     _replaceController(createSampleWorkout());
 
@@ -392,6 +405,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
       return;
     }
 
+    final generation = AppSession.shared.generation;
     _isOpeningFreeWorkout = true;
 
     try {
@@ -403,7 +417,10 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
       await route.completed;
 
-      if (!mounted || session == null || _session.isOngoing) {
+      if (!mounted ||
+          session == null ||
+          _session.isOngoing ||
+          !AppSession.shared.isCurrent(generation)) {
         return;
       }
 

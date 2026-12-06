@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
+
 import 'package:gymtactx/features/exercise_catalog/model/exercise_ids.dart';
 import '../model/exercise.dart';
 import '../model/exercise_detail.dart';
 
-class ExerciseCatalog {
+class ExerciseCatalog extends ChangeNotifier {
   ExerciseCatalog(Iterable<ExerciseDetail> details) {
     replaceDetails(details);
   }
@@ -23,6 +25,7 @@ class ExerciseCatalog {
       }
     }
     _details = next;
+    notifyListeners();
   }
 
   static const Exercise benchPress = Exercise(

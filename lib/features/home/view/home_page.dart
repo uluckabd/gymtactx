@@ -45,8 +45,7 @@ class _HomePageState extends State<HomePage> {
   final AppStrings _strings = const AppStrings();
   late HomeGymDemoData _gymData;
   late HomeMemberDemoData _memberData;
-  final GymFeedbackController _feedbackController =
-      AppSession.shared.feedback;
+  final GymFeedbackController _feedbackController = AppSession.shared.feedback;
 
   final double _pagePadding = 16;
   final double _sectionSpacing = 20;
@@ -61,10 +60,7 @@ class _HomePageState extends State<HomePage> {
     _gymData = HomeGymDemoData(widget.gymId);
     _memberData = HomeMemberDemoData(widget.memberId);
 
-    _feedbackController.initialize(
-      gymId: widget.gymId,
-      memberId: widget.memberId,
-    );
+    _initializeDemoFeedback();
   }
 
   @override
@@ -80,11 +76,16 @@ class _HomePageState extends State<HomePage> {
 
     if (oldWidget.gymId != widget.gymId ||
         oldWidget.memberId != widget.memberId) {
-      _feedbackController.initialize(
-        gymId: widget.gymId,
-        memberId: widget.memberId,
-      );
+      _initializeDemoFeedback();
     }
+  }
+
+  void _initializeDemoFeedback() {
+    if (AppSession.shared.kind != SessionKind.demo) return;
+    _feedbackController.initialize(
+      gymId: widget.gymId,
+      memberId: widget.memberId,
+    );
   }
 
   @override
@@ -191,6 +192,7 @@ class _HomePageState extends State<HomePage> {
 
     final occupancy = _gymData.occupancy;
 
+    final generation = AppSession.shared.generation;
     final bool? isCreated = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (context) {
@@ -204,7 +206,11 @@ class _HomePageState extends State<HomePage> {
       ),
     );
 
-    if (!mounted || isCreated != true) return;
+    if (!mounted ||
+        isCreated != true ||
+        !AppSession.shared.isCurrent(generation)) {
+      return;
+    }
 
     ScaffoldMessenger.of(
       context,

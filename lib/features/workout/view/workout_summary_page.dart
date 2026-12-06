@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:gymtactx/product/state/save_operation.dart';
+
 import 'package:flutter/material.dart';
 import 'package:gymtactx/product/formatting/duration_format.dart';
 
@@ -12,15 +14,26 @@ import '../model/workout_exercise.dart';
 import '../model/workout_session.dart';
 import '../model/workout_set.dart';
 
-class WorkoutSummaryPage extends StatelessWidget {
+class WorkoutSummaryPage extends StatefulWidget {
   const WorkoutSummaryPage({
     super.key,
     required this.session,
     this.isHistoryView = false,
+    this.onSave,
   });
 
   final WorkoutSession session;
   final bool isHistoryView;
+  final Future<SaveResult> Function(WorkoutSession)? onSave;
+
+  @override
+  State<WorkoutSummaryPage> createState() => _WorkoutSummaryPageState();
+}
+
+class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
+  WorkoutSession get session => widget.session;
+  bool get isHistoryView => widget.isHistoryView;
+  bool _isSaving = false;
 
   final _strings = const AppStrings();
 
@@ -283,7 +296,7 @@ class WorkoutSummaryPage extends StatelessWidget {
           child: SizedBox(
             height: 48,
             child: ElevatedButton(
-              onPressed: () => _handleSave(context),
+              onPressed: _isSaving ? null : _handleSave,
               child: Text(_strings.saveWorkout),
             ),
           ),
@@ -292,12 +305,28 @@ class WorkoutSummaryPage extends StatelessWidget {
     );
   }
 
-  void _handleSave(BuildContext context) {
-    Navigator.of(context).pop(true);
+  Future<void> _handleSave() async {
+    if (_isSaving) return;
+    final save = widget.onSave;
+    if (save != null) {
+      setState(() => _isSaving = true);
+      final result = await save(session);
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      if (result == SaveResult.failed) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_strings.saveFailed)));
+      }
+      if (result != SaveResult.saved) return;
+    }
+    if (ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.of(context).pop(true);
+    }
   }
 
-  String get _formattedDuration => formatElapsedDuration(session.elapsedDuration);
-
+  String get _formattedDuration =>
+      formatElapsedDuration(session.elapsedDuration);
 }
 
 // İstatistik kartı

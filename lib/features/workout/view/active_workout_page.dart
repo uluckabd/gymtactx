@@ -1,3 +1,4 @@
+import 'package:gymtactx/product/state/save_operation.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/product/widgets/selection_builder.dart';
 import 'package:gymtactx/product/theme/app_semantic_colors.dart';
@@ -11,6 +12,7 @@ import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
 
 import '../../../product/language/app_strings.dart';
+import '../model/workout_session.dart';
 import '../widget/workout_progress_card.dart';
 import '../widget/rest_timer_card.dart';
 import '../widget/workout_exercise_list.dart';
@@ -18,7 +20,9 @@ import '../widget/workout_tools.dart';
 import 'workout_summary_page.dart';
 
 class ActiveWorkoutPage extends StatefulWidget {
-  const ActiveWorkoutPage({super.key, required this.controller});
+  const ActiveWorkoutPage({super.key, required this.controller, this.onSave});
+
+  final Future<SaveResult> Function(WorkoutSession)? onSave;
 
   final WorkoutController controller;
 
@@ -416,7 +420,7 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
       if (!success) return;
 
       final route = AppPageTransition<bool>(
-        page: WorkoutSummaryPage(session: session),
+        page: WorkoutSummaryPage(session: session, onSave: widget.onSave),
       );
 
       final saved = await Navigator.of(context).push<bool>(route);

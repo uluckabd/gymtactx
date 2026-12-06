@@ -90,6 +90,9 @@ class AppStrings {
   final String measurementDate = 'Ölçüm tarihi';
 
   final String measurementRequired = 'Ölçüm değerinizi giriniz.';
+  final String authRequestFailed = 'İşlem tamamlanamadı. Tekrar deneyin.';
+  final String passwordResetSuccess = 'Şifreniz güncellendi.';
+  final String saveFailed = 'Kaydedilemedi. Tekrar deneyin.';
   final String invalidMeasurement = 'Geçerli bir ölçüm değeri giriniz.';
 
   final String currentMeasurement = 'Güncel ölçüm';

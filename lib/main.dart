@@ -1,17 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'features/auth/session/startup_policy.dart';
+import 'features/auth/view/login_page.dart';
 import 'package:gymtactx/features/main/view/main_page.dart';
 import 'product/animation/app_animation_curve.dart';
 import 'product/animation/app_animation_duration.dart';
 import 'product/language/app_strings.dart';
+import 'product/preferences/theme_preferences.dart';
+import 'product/theme/app_theme_type.dart';
 import 'product/theme/theme_controller.dart';
 import 'product/theme/theme_scope.dart';
 
-void main() {
-  runApp(const GymtactXApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  ThemePreferences? preferences;
+  var initialTheme = AppThemeType.neonLime;
+  try {
+    preferences = ThemePreferences(await SharedPreferences.getInstance());
+    initialTheme = preferences.read();
+  } catch (_) {
+    debugPrint('Theme preference could not be loaded.');
+  }
+  runApp(
+    GymtactXApp(initialTheme: initialTheme, themePreferences: preferences),
+  );
 }
 
 class GymtactXApp extends StatefulWidget {
-  const GymtactXApp({super.key});
+  const GymtactXApp({
+    super.key,
+    this.startup = const StartupPolicy.demo(),
+    this.initialTheme = AppThemeType.neonLime,
+    this.themePreferences,
+  });
+
+  final StartupPolicy startup;
+  final AppThemeType initialTheme;
+  final ThemePreferences? themePreferences;
 
   @override
   State<GymtactXApp> createState() => _GymtactXAppState();
@@ -20,7 +45,10 @@ class GymtactXApp extends StatefulWidget {
 class _GymtactXAppState extends State<GymtactXApp> {
   final _strings = const AppStrings();
 
-  final ThemeController _themeController = ThemeController();
+  late final ThemeController _themeController = ThemeController(
+    initialTheme: widget.initialTheme,
+    persist: widget.themePreferences?.write,
+  );
 
   @override
   void dispose() {
@@ -34,7 +62,10 @@ class _GymtactXAppState extends State<GymtactXApp> {
       controller: _themeController,
       child: ListenableBuilder(
         listenable: _themeController,
-        child: const MainPage(),
+        child: switch (widget.startup.destination) {
+          StartupDestination.main => const MainPage(),
+          StartupDestination.login => const LoginPage(),
+        },
         builder: (context, child) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,

@@ -1,3 +1,4 @@
+import '../../exercise_catalog/data/exercise_catalog.dart';
 import 'package:flutter/foundation.dart';
 
 import '../data/explore_mock_data.dart';
@@ -6,7 +7,23 @@ import '../model/fitness_article.dart';
 import '../model/workout_template.dart';
 
 class ExploreFavoritesController extends ChangeNotifier {
-  ExploreFavoritesController();
+  ExploreFavoritesController({ExerciseCatalog? catalog})
+    : _catalog = catalog ?? ExerciseCatalog.shared {
+    _catalog.addListener(_catalogChanged);
+  }
+
+  final ExerciseCatalog _catalog;
+
+  void _catalogChanged() {
+    _exerciseCache = null;
+    if (_exerciseIds.isNotEmpty) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _catalog.removeListener(_catalogChanged);
+    super.dispose();
+  }
 
   static final ExploreFavoritesController instance =
       ExploreFavoritesController();
@@ -29,7 +46,7 @@ class ExploreFavoritesController extends ChangeNotifier {
     return _exerciseCache ??= _exerciseIds.isEmpty
         ? const <ExerciseDetail>[]
         : List<ExerciseDetail>.unmodifiable(
-            _mockData.getExerciseDetails().where(
+            _catalog.details.where(
               (exercise) => _exerciseIds.contains(exercise.id),
             ),
           );
@@ -61,7 +78,7 @@ class ExploreFavoritesController extends ChangeNotifier {
 
   // Favori sayıları
 
-  int get exerciseCount => _exerciseIds.length;
+  int get exerciseCount => favoriteExercises.length;
 
   int get programCount => _programIds.length;
 

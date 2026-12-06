@@ -320,6 +320,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _handleLogout(BuildContext context) async {
     if (!mounted || _isLoggingOut || _isConfirmationOpen) return;
 
+    final generation = AppSession.shared.generation;
     _isLoggingOut = true;
 
     try {
@@ -329,7 +330,12 @@ class _SettingsPageState extends State<SettingsPage> {
         description: _strings.logoutConfirmation,
       );
 
-      if (isConfirmed != true || !mounted || !context.mounted) return;
+      if (isConfirmed != true ||
+          !mounted ||
+          !context.mounted ||
+          !AppSession.shared.isCurrent(generation)) {
+        return;
+      }
 
       if (ModalRoute.of(context)?.isCurrent != true) return;
 
@@ -518,5 +524,4 @@ class _SettingsProfileCard extends StatelessWidget {
       ],
     );
   }
-
 }

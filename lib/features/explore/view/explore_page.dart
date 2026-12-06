@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/exercise_catalog/data/exercise_catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/product/widgets/app_search_field.dart';
 import 'package:gymtactx/features/explore/core/search_debounce.dart';
@@ -66,7 +67,20 @@ class _ExplorePageState extends State<ExplorePage> {
   late final _fitnessArticles = _mockData.getFitnessArticles();
 
   @override
+  void initState() {
+    super.initState();
+    ExerciseCatalog.shared.addListener(_catalogChanged);
+  }
+
+  void _catalogChanged() {
+    if (_searchState.value?.isSearchPending != true) {
+      _performSearch(_searchQuery);
+    }
+  }
+
+  @override
   void dispose() {
+    ExerciseCatalog.shared.removeListener(_catalogChanged);
     _searchDebounce.cancel();
     _searchState.dispose();
     _searchController.dispose();

@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/exercise_catalog/data/exercise_catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/explore/widget/explore_filter_dropdown.dart';
 import 'package:gymtactx/product/widgets/app_search_field.dart';
@@ -66,13 +67,17 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   @override
   void initState() {
     super.initState();
+    ExerciseCatalog.shared.addListener(_catalogChanged);
 
     _selectedMuscleGroup = widget.initialMuscleGroup;
     _refreshExercises();
   }
 
+  void _catalogChanged() => setState(_refreshExercises);
+
   @override
   void dispose() {
+    ExerciseCatalog.shared.removeListener(_catalogChanged);
     _searchDebounce.cancel();
     _searchController.dispose();
     super.dispose();
@@ -436,7 +441,6 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
     }
 
     _searchDebounce.schedule(() {
-
       if (!mounted) return;
 
       _applySearchImmediately();

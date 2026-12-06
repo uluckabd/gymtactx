@@ -1,3 +1,4 @@
+import 'package:gymtactx/product/state/save_operation.dart';
 import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/home/widget/gym_feedback_category_icon.dart';
@@ -29,8 +30,7 @@ class GymFeedbackPage extends StatefulWidget {
 class _GymFeedbackPageState extends State<GymFeedbackPage> {
   final AppStrings _strings = const AppStrings();
 
-  final GymFeedbackController _feedbackController =
-      AppSession.shared.feedback;
+  final GymFeedbackController _feedbackController = AppSession.shared.feedback;
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
@@ -38,6 +38,8 @@ class _GymFeedbackPageState extends State<GymFeedbackPage> {
 
   final TextEditingController _descriptionController = TextEditingController();
 
+  final _sessionGeneration = AppSession.shared.generation;
+  GymFeedback? _retryDraft;
   bool _isSubmitting = false;
 
   @override
@@ -224,7 +226,7 @@ class _GymFeedbackPageState extends State<GymFeedbackPage> {
 
   // Bildirim oluşturma
 
-  void _submitFeedback() {
+  Future<void> _submitFeedback() async {
     if (_isSubmitting) return;
 
     final bool isValid = _formKey.currentState?.validate() ?? false;
@@ -237,17 +239,38 @@ class _GymFeedbackPageState extends State<GymFeedbackPage> {
       _isSubmitting = true;
     });
 
-    _feedbackController.createFeedback(
-      gymId: widget.gymId,
-      memberId: widget.memberId,
-      title: _titleController.text,
-      description: _descriptionController.text,
-      category: widget.category,
-    );
+    final previous = _retryDraft;
+    final draft =
+        previous != null &&
+            previous.title == _titleController.text.trim() &&
+            previous.description == _descriptionController.text.trim()
+        ? previous
+        : _feedbackController.draftFeedback(
+            gymId: widget.gymId,
+            memberId: widget.memberId,
+            title: _titleController.text,
+            description: _descriptionController.text,
+            category: widget.category,
+          );
 
-    Navigator.of(context).pop(true);
+    _retryDraft = draft;
+    final result = await _feedbackController.saveFeedback(
+      draft,
+      isCurrent: () =>
+          mounted && AppSession.shared.isCurrent(_sessionGeneration),
+    );
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+    if (result == SaveResult.failed) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_strings.saveFailed)));
+    }
+    if (result == SaveResult.saved &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.of(context).pop(true);
+    }
   }
 
   // Kategori ikonları
-
 }

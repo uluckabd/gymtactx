@@ -1,3 +1,4 @@
+import 'package:gymtactx/product/state/save_operation.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/product/formatting/decimal_input.dart';
 import 'package:gymtactx/product/validation/form_validators.dart';
@@ -10,7 +11,13 @@ import '../../../product/language/app_strings.dart';
 import '../model/body_measurement.dart';
 
 class MeasurementBottomSheet extends StatefulWidget {
-  const MeasurementBottomSheet({super.key, required this.initialType});
+  const MeasurementBottomSheet({
+    super.key,
+    required this.initialType,
+    this.onSave,
+  });
+
+  final Future<SaveResult> Function(BodyMeasurement)? onSave;
 
   final MeasurementType initialType;
 
@@ -39,6 +46,7 @@ class _MeasurementBottomSheetState extends State<MeasurementBottomSheet> {
   DateTime _selectedDate = DateUtils.dateOnly(DateTime.now());
 
   bool _isFormSubmitted = false;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -265,7 +273,7 @@ class _MeasurementBottomSheetState extends State<MeasurementBottomSheet> {
       child: SizedBox(
         height: _buttonHeight,
         child: ElevatedButton(
-          onPressed: _handleSave,
+          onPressed: _isSaving ? null : _handleSave,
           child: Text(_strings.save),
         ),
       ),
@@ -340,7 +348,8 @@ class _MeasurementBottomSheetState extends State<MeasurementBottomSheet> {
     FocusScope.of(context).unfocus();
   }
 
-  void _handleSave() {
+  Future<void> _handleSave() async {
+    if (_isSaving) return;
     FocusScope.of(context).unfocus();
 
     setState(() {
@@ -363,7 +372,22 @@ class _MeasurementBottomSheetState extends State<MeasurementBottomSheet> {
       date: _selectedDate,
     );
 
-    Navigator.of(context).pop(measurement);
+    final save = widget.onSave;
+    if (save != null) {
+      setState(() => _isSaving = true);
+      final result = await save(measurement);
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      if (result == SaveResult.failed) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_strings.saveFailed)));
+      }
+      if (result != SaveResult.saved) return;
+    }
+    if (ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.of(context).pop(measurement);
+    }
   }
 
   void _handleClose() {

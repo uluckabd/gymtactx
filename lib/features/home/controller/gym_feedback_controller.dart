@@ -1,10 +1,18 @@
+import 'dart:async';
+
+import 'package:gymtactx/product/state/save_operation.dart';
 import 'package:flutter/foundation.dart';
 
 import '../data/home_mock_data.dart';
 import '../model/gym_feedback.dart';
 
 class GymFeedbackController extends ChangeNotifier {
-  GymFeedbackController();
+  GymFeedbackController({FutureOr<void> Function(GymFeedback)? persist})
+    : _persist = persist;
+
+  final FutureOr<void> Function(GymFeedback)? _persist;
+  var _save = SaveOperation<GymFeedback>();
+  int _generation = 0;
 
   static final GymFeedbackController instance = GymFeedbackController();
 
@@ -67,7 +75,10 @@ class GymFeedbackController extends ChangeNotifier {
     required String? gymId,
     required String? memberId,
   }) {
-    final feedbackEntries = getFeedbackEntries(gymId: gymId, memberId: memberId);
+    final feedbackEntries = getFeedbackEntries(
+      gymId: gymId,
+      memberId: memberId,
+    );
 
     return feedbackEntries.isEmpty ? null : feedbackEntries.first;
   }
@@ -92,9 +103,31 @@ class GymFeedbackController extends ChangeNotifier {
     String? equipmentId,
     List<String> imagePaths = const [],
   }) {
+    final feedback = draftFeedback(
+      gymId: gymId,
+      memberId: memberId,
+      title: title,
+      description: description,
+      category: category,
+      equipmentId: equipmentId,
+      imagePaths: imagePaths,
+    );
+    _add(feedback);
+    return feedback;
+  }
+
+  GymFeedback draftFeedback({
+    required String gymId,
+    required String memberId,
+    required String title,
+    required String description,
+    required GymFeedbackCategory category,
+    String? equipmentId,
+    List<String> imagePaths = const [],
+  }) {
     final DateTime now = DateTime.now();
 
-    final GymFeedback feedback = GymFeedback(
+    return GymFeedback(
       id: 'feedback_${now.microsecondsSinceEpoch}_${_idCounter++}',
       gymId: gymId,
       memberId: memberId,
@@ -106,14 +139,26 @@ class GymFeedbackController extends ChangeNotifier {
       equipmentId: equipmentId,
       imagePaths: List<String>.unmodifiable(imagePaths),
     );
+  }
 
+  Future<SaveResult> saveFeedback(
+    GymFeedback feedback, {
+    required bool Function() isCurrent,
+  }) {
+    final generation = _generation;
+    return _save.run(
+      feedback,
+      persist: _persist,
+      isCurrent: () => generation == _generation && isCurrent(),
+      commit: _add,
+    );
+  }
+
+  void _add(GymFeedback feedback) {
     _feedbackEntries.add(feedback);
 
-    _invalidateAccountCache(gymId: gymId, memberId: memberId);
-
+    _invalidateAccountCache(gymId: feedback.gymId, memberId: feedback.memberId);
     notifyListeners();
-
-    return feedback;
   }
 
   // Gelecekte salon yönetimi tarafından kullanılacak
@@ -145,7 +190,10 @@ class GymFeedbackController extends ChangeNotifier {
   // Oturum kapatıldığında kullanılacak
 
   void clearFeedbackEntries() {
-    final hadData = _feedbackEntries.isNotEmpty || _initializedAccounts.isNotEmpty;
+    _generation++;
+    _save = SaveOperation<GymFeedback>();
+    final hadData =
+        _feedbackEntries.isNotEmpty || _initializedAccounts.isNotEmpty;
 
     _feedbackEntries.clear();
     _initializedAccounts.clear();
@@ -156,5 +204,11 @@ class GymFeedbackController extends ChangeNotifier {
     if (hadData) {
       notifyListeners();
     }
+  }
+
+  @override
+  void dispose() {
+    _generation++;
+    super.dispose();
   }
 }

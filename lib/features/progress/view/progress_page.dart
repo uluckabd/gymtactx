@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/auth/session/app_session.dart';
 
 import '../../../product/animation/app_animation_curve.dart';
 import '../../../product/animation/app_animation_duration.dart';
@@ -115,6 +116,7 @@ class _ProgressPageState extends State<ProgressPage>
   Future<void> _handleAddMeasurement() async {
     if (!mounted || _isMeasurementSheetOpen) return;
 
+    final generation = AppSession.shared.generation;
     _isMeasurementSheetOpen = true;
 
     try {
@@ -128,13 +130,22 @@ class _ProgressPageState extends State<ProgressPage>
             showDragHandle: true,
             backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
             builder: (context) {
-              return MeasurementBottomSheet(initialType: currentType);
+              return MeasurementBottomSheet(
+                initialType: currentType,
+                onSave: (measurement) => _measurementStore.saveAsync(
+                  measurement,
+                  isCurrent: () =>
+                      mounted && AppSession.shared.isCurrent(generation),
+                ),
+              );
             },
           );
 
-      if (!mounted || measurement == null) return;
-
-      _measurementStore.save(measurement);
+      if (!mounted ||
+          measurement == null ||
+          !AppSession.shared.isCurrent(generation)) {
+        return;
+      }
 
       _tabController.animateTo(
         measurement.type.index,
