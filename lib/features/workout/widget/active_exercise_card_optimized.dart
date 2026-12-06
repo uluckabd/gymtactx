@@ -492,6 +492,19 @@ class _SetCountSheetState extends State<_SetCountSheet> {
     );
   }
 
+  static Widget _buildCountTransition(
+    Widget child,
+    Animation<double> animation,
+  ) {
+    return FadeTransition(
+      opacity: animation,
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.85, end: 1.0).animate(animation),
+        child: child,
+      ),
+    );
+  }
+
   Widget _buildCounter(BuildContext context) {
     final bool canDecrease = _count > widget.minimumCount;
 
@@ -516,15 +529,7 @@ class _SetCountSheetState extends State<_SetCountSheet> {
               : AppAnimationDuration.counter,
           switchInCurve: AppAnimationCurve.entrance,
           switchOutCurve: AppAnimationCurve.exit,
-          transitionBuilder: (child, animation) {
-            return FadeTransition(
-              opacity: animation,
-              child: ScaleTransition(
-                scale: Tween<double>(begin: 0.85, end: 1.0).animate(animation),
-                child: child,
-              ),
-            );
-          },
+          transitionBuilder: _buildCountTransition,
           child: Text(
             '$_count ${_strings.set}',
             key: ValueKey(_count),

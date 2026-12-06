@@ -125,7 +125,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
             ),
             sliver: SliverToBoxAdapter(
               child: FadeSlideAnimation(
-                delay: const Duration(milliseconds: 400),
+                delay: AppAnimationDuration.staggerInterval * 3,
                 child: ScaleTapAnimation(
                   pressedScale: 0.97,
                   child: _buildLastWorkout(),
@@ -179,7 +179,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
       SizedBox(height: _sectionSpacing),
 
       FadeSlideAnimation(
-        delay: const Duration(milliseconds: 100),
+        delay: AppAnimationDuration.staggerInterval,
         child: _buildSectionHeader(),
       ),
 
@@ -200,7 +200,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
       SizedBox(height: _sectionSpacing),
 
       FadeSlideAnimation(
-        delay: const Duration(milliseconds: 100),
+        delay: AppAnimationDuration.staggerInterval,
         child: _buildRestDayRecommendations(),
       ),
     ];
@@ -288,11 +288,10 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
           final exerciseIndex = index ~/ 2;
           final workoutExercise = exercises[exerciseIndex];
-          final delayIndex = exerciseIndex > 4 ? 4 : exerciseIndex;
-
+          final delayIndex = exerciseIndex > 2 ? 2 : exerciseIndex;
           return FadeSlideAnimation(
             key: ObjectKey(workoutExercise),
-            delay: AppAnimationDuration.staggerInterval * (delayIndex + 2),
+            delay: AppAnimationDuration.staggerInterval * (delayIndex + 1),
             child: ScaleTapAnimation(
               pressedScale: 0.97,
               child: WorkoutExerciseCard(

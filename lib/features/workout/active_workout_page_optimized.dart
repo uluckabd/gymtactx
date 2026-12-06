@@ -147,14 +147,14 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
             SizedBox(height: _spacing),
 
             FadeSlideAnimation(
-              delay: AppAnimationDuration.staggerInterval * 4,
+              delay: AppAnimationDuration.staggerInterval * 3,
               child: WorkoutExerciseList(controller: controller),
             ),
 
             SizedBox(height: _spacing),
 
             FadeSlideAnimation(
-              delay: AppAnimationDuration.staggerInterval * 5,
+              delay: AppAnimationDuration.staggerInterval * 3,
               child: WorkoutTools(controller: controller),
             ),
           ],
@@ -220,7 +220,10 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
               return Stack(
                 alignment: Alignment.centerLeft,
                 children: [
-                  ...previousChildren,
+                  ...previousChildren.map(
+                    (child) =>
+                        IgnorePointer(child: ExcludeSemantics(child: child)),
+                  ),
                   if (currentChild != null) currentChild,
                 ],
               );
@@ -307,7 +310,11 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
                   return Stack(
                     alignment: Alignment.centerLeft,
                     children: [
-                      ...previousChildren,
+                      ...previousChildren.map(
+                        (child) => IgnorePointer(
+                          child: ExcludeSemantics(child: child),
+                        ),
+                      ),
                       if (currentChild != null) currentChild,
                     ],
                   );

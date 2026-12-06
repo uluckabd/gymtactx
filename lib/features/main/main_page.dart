@@ -53,6 +53,16 @@ class _MainPageState extends State<MainPage>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (MediaQuery.disableAnimationsOf(context) &&
+        _tabAnimationController.value != 1.0) {
+      _tabAnimationController.value = 1.0;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(

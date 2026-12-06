@@ -73,7 +73,7 @@ class WorkoutSummaryPage extends StatelessWidget {
   Widget _buildEntrance(Widget child, int index) {
     if (isHistoryView) return child;
     return FadeSlideAnimation(
-      delay: AppAnimationDuration.staggerInterval * index,
+      delay: AppAnimationDuration.staggerInterval * math.min(index, 3),
       child: child,
     );
   }
@@ -164,9 +164,8 @@ class WorkoutSummaryPage extends StatelessWidget {
         value: _formattedDuration,
         title: _strings.workoutDuration,
         numericValue: session.elapsedDuration.inSeconds.toDouble(),
-        valueFormatter: (value) => _formatDuration(
-          Duration(seconds: value.round()),
-        ),
+        valueFormatter: (value) =>
+            _formatDuration(Duration(seconds: value.round())),
         animate: !isHistoryView,
       ),
       _SummaryStatisticCard(
@@ -182,7 +181,8 @@ class WorkoutSummaryPage extends StatelessWidget {
         value: '${_formatNumber(session.totalVolume)} ${_strings.kilogram}',
         title: _strings.totalVolume,
         numericValue: session.totalVolume,
-        valueFormatter: (value) => '${_formatNumber(value)} ${_strings.kilogram}',
+        valueFormatter: (value) =>
+            '${_formatNumber(value)} ${_strings.kilogram}',
         animate: !isHistoryView,
       ),
       _SummaryStatisticCard(
@@ -299,7 +299,6 @@ class WorkoutSummaryPage extends StatelessWidget {
   String get _formattedDuration => _formatDuration(session.elapsedDuration);
 
   String _formatDuration(Duration duration) {
-
     final hours = duration.inHours;
     final minutes = duration.inMinutes % 60;
     final seconds = duration.inSeconds % 60;
@@ -501,47 +500,68 @@ class _SummaryExerciseCard extends StatelessWidget {
 
 // Tek seferlik antrenman tamamlama kutlaması.
 class _WorkoutCelebrationPainter extends CustomPainter {
-  const _WorkoutCelebrationPainter({
-    required this.progress,
-    required this.color,
-  });
+  _WorkoutCelebrationPainter({required this.progress, required this.color});
 
   final double progress;
   final Color color;
+
+  static const int _particleCount = 22;
+
+  static final Paint _paint = Paint();
+
+  static final RRect _particleShape = RRect.fromRectAndRadius(
+    const Rect.fromLTWH(-2, -4, 4, 8),
+    const Radius.circular(1),
+  );
+
+  static final _particles = _createParticles();
+
+  static List<({double angle, double dx, double dy})> _createParticles() {
+    final random = math.Random(42);
+
+    return List.generate(_particleCount, (index) {
+      final angle = random.nextDouble() * 2 * math.pi;
+      final distance = 42 + random.nextDouble() * 46;
+
+      return (
+        angle: angle,
+        dx: math.cos(angle) * distance,
+        dy: math.sin(angle) * distance * 0.65,
+      );
+    }, growable: false);
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     if (progress <= 0 || progress >= 1) return;
 
-    final random = math.Random(42);
     final center = Offset(size.width / 2, size.height / 2);
-    final paint = Paint();
-    final travel = 1 - math.pow(1 - progress, 2).toDouble();
-    final opacity = (1 - progress).clamp(0.0, 1.0).toDouble();
+
+    final remaining = 1 - progress;
+    final travel = 1 - remaining * remaining;
+    final gravity = 12 * progress * progress;
+
+    final primaryColor = color.withValues(alpha: remaining);
+    final whiteColor = Colors.white.withValues(alpha: remaining);
 
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    for (var i = 0; i < 22; i++) {
-      final angle = random.nextDouble() * 2 * math.pi;
-      final distance = 42 + random.nextDouble() * 46;
-      final position = center + Offset(
-        math.cos(angle) * distance * travel,
-        math.sin(angle) * distance * travel * 0.65 + 12 * progress * progress,
-      );
-      paint.color = (i % 3 == 0 ? Colors.white : color)
-          .withValues(alpha: opacity);
+
+    for (var i = 0; i < _particleCount; i++) {
+      final particle = _particles[i];
+
+      final position =
+          center + Offset(particle.dx * travel, particle.dy * travel + gravity);
+
+      _paint.color = i % 3 == 0 ? whiteColor : primaryColor;
+
       canvas.save();
       canvas.translate(position.dx, position.dy);
-      canvas.rotate(angle + progress * 4);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(-2, -4, 4, 8),
-          const Radius.circular(1),
-        ),
-        paint,
-      );
+      canvas.rotate(particle.angle + progress * 4);
+      canvas.drawRRect(_particleShape, _paint);
       canvas.restore();
     }
+
     canvas.restore();
   }
 

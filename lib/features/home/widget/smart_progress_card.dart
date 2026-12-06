@@ -136,6 +136,12 @@ class SmartProgressCard extends StatelessWidget {
     final Color changeColor = _getChangeColor(context, data);
 
     final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final percentageStyle = theme.textTheme.displaySmall?.copyWith(
+      fontWeight: FontWeight.bold,
+      color: changeColor,
+    );
+
+    final trendIcon = _getTrendIcon(data);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,13 +168,7 @@ class SmartProgressCard extends StatelessWidget {
                     : AppAnimationDuration.progress,
                 curve: AppAnimationCurve.entrance,
                 builder: (context, value, child) {
-                  return Text(
-                    _formatPercentage(value),
-                    style: theme.textTheme.displaySmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: changeColor,
-                    ),
-                  );
+                  return Text(_formatPercentage(value), style: percentageStyle);
                 },
               ),
             ),
@@ -178,8 +178,8 @@ class SmartProgressCard extends StatelessWidget {
                   ? Duration.zero
                   : AppAnimationDuration.normal,
               child: Icon(
-                _getTrendIcon(data),
-                key: ValueKey(_getTrendIcon(data)),
+                trendIcon,
+                key: ValueKey(trendIcon),
                 color: changeColor,
                 size: 34,
               ),
@@ -429,8 +429,7 @@ class SmartProgressCard extends StatelessWidget {
         padding: EdgeInsets.zero,
         itemCount: insights.length,
         itemBuilder: (context, index) {
-          final int delayIndex = index > 4 ? 4 : index;
-
+          final int delayIndex = index > 2 ? 2 : index;
           return Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: FadeSlideAnimation(

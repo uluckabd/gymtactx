@@ -197,6 +197,9 @@ class _RestTimerCardState extends State<RestTimerCard> {
     final color = _getTimerColor(context);
 
     final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final backgroundColor = theme.colorScheme.onSurface.withValues(alpha: 0.10);
+
+    final progress = _progress;
 
     return SizedBox(
       width: _ringSize,
@@ -206,7 +209,7 @@ class _RestTimerCardState extends State<RestTimerCard> {
         children: [
           SizedBox.expand(
             child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: _progress, end: _progress),
+              tween: Tween<double>(begin: progress, end: progress),
               duration: animationsDisabled
                   ? Duration.zero
                   : AppAnimationDuration.slow,
@@ -216,9 +219,7 @@ class _RestTimerCardState extends State<RestTimerCard> {
                   value: progress,
                   strokeWidth: 7,
                   strokeCap: StrokeCap.round,
-                  backgroundColor: theme.colorScheme.onSurface.withValues(
-                    alpha: 0.10,
-                  ),
+                  backgroundColor: backgroundColor,
                   color: color,
                 );
               },
@@ -226,6 +227,24 @@ class _RestTimerCardState extends State<RestTimerCard> {
           ),
           _buildAnimatedTime(context),
         ],
+      ),
+    );
+  }
+
+  static Widget _buildDigitTransition(
+    Widget child,
+    Animation<double> animation,
+  ) {
+    return ClipRect(
+      child: FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.4),
+            end: Offset.zero,
+          ).animate(animation),
+          child: child,
+        ),
       ),
     );
   }
@@ -250,6 +269,9 @@ class _RestTimerCardState extends State<RestTimerCard> {
         mainAxisSize: MainAxisSize.min,
         children: List.generate(time.length, (index) {
           final String character = time[index];
+          if (character == ':' || animationsDisabled) {
+            return Text(character, style: style);
+          }
 
           return AnimatedSwitcher(
             duration: animationsDisabled
@@ -257,20 +279,7 @@ class _RestTimerCardState extends State<RestTimerCard> {
                 : AppAnimationDuration.counter,
             switchInCurve: AppAnimationCurve.entrance,
             switchOutCurve: AppAnimationCurve.exit,
-            transitionBuilder: (child, animation) {
-              return ClipRect(
-                child: FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(0, 0.4),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
-                  ),
-                ),
-              );
-            },
+            transitionBuilder: _buildDigitTransition,
             child: Text(character, key: ValueKey(character), style: style),
           );
         }),

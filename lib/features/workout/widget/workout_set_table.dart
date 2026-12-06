@@ -39,8 +39,7 @@ class WorkoutSetTable extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           itemCount: workoutExercise.setCount,
           itemBuilder: (context, index) {
-            final int delayIndex = index > 4 ? 4 : index;
-
+            final int delayIndex = index > 2 ? 2 : index;
             return FadeSlideAnimation(
               key: ObjectKey(workoutExercise.sets[index]),
               delay: AppAnimationDuration.staggerInterval * delayIndex,
@@ -253,6 +252,19 @@ class _WorkoutSetRowState extends State<_WorkoutSetRow> {
     );
   }
 
+  static Widget _buildCompletionTransition(
+    Widget child,
+    Animation<double> animation,
+  ) {
+    return FadeTransition(
+      opacity: animation,
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.60, end: 1.0).animate(animation),
+        child: child,
+      ),
+    );
+  }
+
   Widget _buildCompleteButton(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -291,18 +303,7 @@ class _WorkoutSetRowState extends State<_WorkoutSetRow> {
               duration: duration,
               switchInCurve: AppAnimationCurve.entrance,
               switchOutCurve: AppAnimationCurve.exit,
-              transitionBuilder: (child, animation) {
-                return FadeTransition(
-                  opacity: animation,
-                  child: ScaleTransition(
-                    scale: Tween<double>(
-                      begin: 0.60,
-                      end: 1.0,
-                    ).animate(animation),
-                    child: child,
-                  ),
-                );
-              },
+              transitionBuilder: _buildCompletionTransition,
               child: Icon(
                 isCompleted ? Icons.check_circle : Icons.check,
                 key: ValueKey(isCompleted),

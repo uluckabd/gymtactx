@@ -41,27 +41,27 @@ class GymFeedbackCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.colorScheme.outline),
       ),
-      child: ListenableBuilder(
-        listenable: controller,
-        builder: (context, child) {
-          final GymFeedback? latestFeedback = controller.getLatestFeedback(
-            gymId: gymId,
-            memberId: memberId,
-          );
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildHeader(context),
+          const SizedBox(height: 20),
+          _buildCategoryGrid(),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 8),
+          _buildHistoryHeader(context),
+          const SizedBox(height: 12),
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(context),
-              const SizedBox(height: 20),
-              _buildCategoryGrid(),
-              const SizedBox(height: 16),
-              const Divider(),
-              const SizedBox(height: 8),
-              _buildHistoryHeader(context),
-              const SizedBox(height: 12),
+          ListenableBuilder(
+            listenable: controller,
+            builder: (context, child) {
+              final GymFeedback? latestFeedback = controller.getLatestFeedback(
+                gymId: gymId,
+                memberId: memberId,
+              );
 
-              AnimatedSwitcher(
+              return AnimatedSwitcher(
                 duration: MediaQuery.disableAnimationsOf(context)
                     ? Duration.zero
                     : AppAnimationDuration.notification,
@@ -76,10 +76,10 @@ class GymFeedbackCard extends StatelessWidget {
                         key: const ValueKey('empty_feedback'),
                         child: _buildEmptyState(context),
                       ),
-              ),
-            ],
-          );
-        },
+              );
+            },
+          ),
+        ],
       ),
     );
   }
@@ -139,7 +139,7 @@ class GymFeedbackCard extends StatelessWidget {
 
         return FadeSlideAnimation(
           key: ValueKey(category),
-          delay: AppAnimationDuration.staggerInterval * index,
+          delay: AppAnimationDuration.staggerInterval * (index > 3 ? 3 : index),
           child: ScaleTapAnimation(
             pressedScale: 0.95,
             child: _FeedbackCategoryCard(

@@ -58,6 +58,15 @@ class _NotificationBellState extends State<NotificationBell>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _animationController.reset();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
@@ -123,7 +132,9 @@ class _NotificationBellState extends State<NotificationBell>
       _unreadCount = newCount;
     });
 
-    if (hasNewNotification && !MediaQuery.disableAnimationsOf(context)) {
+    if (hasNewNotification &&
+        TickerMode.of(context) &&
+        !MediaQuery.disableAnimationsOf(context)) {
       _animationController.forward(from: 0);
     }
   }

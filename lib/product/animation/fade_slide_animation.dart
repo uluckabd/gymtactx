@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'app_animation_curve.dart';
@@ -30,6 +32,8 @@ class _FadeSlideAnimationState extends State<FadeSlideAnimation>
   late final Animation<double> _fadeAnimation;
   late final Animation<Offset> _slideAnimation;
 
+  Timer? _delayTimer;
+
   bool _hasStarted = false;
 
   @override
@@ -38,9 +42,9 @@ class _FadeSlideAnimationState extends State<FadeSlideAnimation>
 
     _controller = AnimationController(vsync: this, duration: widget.duration);
 
-    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurveTween(curve: AppAnimationCurve.entrance).animate(_controller),
-    );
+    _fadeAnimation = CurveTween(
+      curve: AppAnimationCurve.entrance,
+    ).animate(_controller);
 
     _slideAnimation = Tween<Offset>(
       begin: widget.beginOffset,
@@ -53,6 +57,7 @@ class _FadeSlideAnimationState extends State<FadeSlideAnimation>
     super.didChangeDependencies();
 
     if (MediaQuery.disableAnimationsOf(context)) {
+      _cancelDelayTimer();
       _controller.value = 1;
       _hasStarted = true;
       return;
@@ -64,20 +69,31 @@ class _FadeSlideAnimationState extends State<FadeSlideAnimation>
     }
   }
 
-  Future<void> _startAnimation() async {
-    if (widget.delay > Duration.zero) {
-      await Future<void>.delayed(widget.delay);
-    }
+  void _cancelDelayTimer() {
+    _delayTimer?.cancel();
+    _delayTimer = null;
+  }
 
-    if (!mounted) {
+  void _startAnimation() {
+    _cancelDelayTimer();
+
+    if (widget.delay <= Duration.zero) {
+      _controller.forward();
       return;
     }
 
-    _controller.forward();
+    _delayTimer = Timer(widget.delay, () {
+      _delayTimer = null;
+
+      if (!mounted) return;
+
+      _controller.forward();
+    });
   }
 
   @override
   void dispose() {
+    _cancelDelayTimer();
     _controller.dispose();
     super.dispose();
   }

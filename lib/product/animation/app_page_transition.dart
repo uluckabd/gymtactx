@@ -23,6 +23,9 @@ class AppPageTransition<T> extends PageRouteBuilder<T> {
            final Animation<double> fadeAnimation = animation.drive(
              CurveTween(curve: AppAnimationCurve.entrance),
            );
+           if (beginOffset == Offset.zero) {
+             return FadeTransition(opacity: fadeAnimation, child: child);
+           }
 
            final Animation<Offset> slideAnimation = animation.drive(
              Tween<Offset>(

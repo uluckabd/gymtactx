@@ -91,6 +91,18 @@ class GymOccupancyCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final peopleStyle = theme.textTheme.displaySmall?.copyWith(
+      color: theme.colorScheme.primary,
+      fontWeight: FontWeight.bold,
+    );
+
+    final capacityStyle = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+
+    final capacityText = data.capacity > 0
+        ? ' / ${data.capacity} ${_strings.person}'
+        : ' ${_strings.person}';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,21 +129,8 @@ class GymOccupancyCard extends StatelessWidget {
             return Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(
-                    text: '${value.round()}',
-                    style: theme.textTheme.displaySmall?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  TextSpan(
-                    text: data.capacity > 0
-                        ? ' / ${data.capacity} ${_strings.person}'
-                        : ' ${_strings.person}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
+                  TextSpan(text: '${value.round()}', style: peopleStyle),
+                  TextSpan(text: capacityText, style: capacityStyle),
                 ],
               ),
             );
@@ -166,6 +165,15 @@ class GymOccupancyCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final percentageStyle = theme.textTheme.headlineSmall?.copyWith(
+      fontWeight: FontWeight.bold,
+    );
+
+    final backgroundColor = theme.colorScheme.outline.withValues(alpha: 0.30);
+
+    final progressColor = AlwaysStoppedAnimation<Color>(
+      theme.colorScheme.primary,
+    );
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(
@@ -176,6 +184,12 @@ class GymOccupancyCard extends StatelessWidget {
           ? Duration.zero
           : AppAnimationDuration.progress,
       curve: AppAnimationCurve.entrance,
+      child: Text(
+        _strings.occupancy,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
       builder: (context, value, child) {
         final double progress = (value / 100).clamp(0.0, 1.0).toDouble();
 
@@ -192,30 +206,16 @@ class GymOccupancyCard extends StatelessWidget {
                   value: progress,
                   strokeWidth: 8,
                   strokeCap: StrokeCap.round,
-                  backgroundColor: theme.colorScheme.outline.withValues(
-                    alpha: 0.30,
-                  ),
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    theme.colorScheme.primary,
-                  ),
+                  backgroundColor: backgroundColor,
+                  valueColor: progressColor,
                 ),
               ),
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    '%${value.round()}',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  Text('%${value.round()}', style: percentageStyle),
                   const SizedBox(height: 3),
-                  Text(
-                    _strings.occupancy,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
+                  child!,
                 ],
               ),
             ],

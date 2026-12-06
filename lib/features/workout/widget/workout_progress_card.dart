@@ -33,7 +33,7 @@ class WorkoutProgressCard extends StatelessWidget {
             controller: controller,
             selector: () =>
                 controller.session.progress.clamp(0.0, 1.0).toDouble(),
-            builder: (context, progress) => _buildProgress(context),
+            builder: (context, progress) => _buildProgress(context, progress),
           ),
         ],
       ),
@@ -115,13 +115,9 @@ class WorkoutProgressCard extends StatelessWidget {
     );
   }
 
-  Widget _buildProgress(BuildContext context) {
+  Widget _buildProgress(BuildContext context, double progress) {
     final theme = Theme.of(context);
-    final session = controller.session;
-
     final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
-
-    final double progress = session.progress.clamp(0.0, 1.0).toDouble();
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(
@@ -221,6 +217,24 @@ class _ProgressStatistic extends StatelessWidget {
     );
   }
 
+  static Widget _buildDigitTransition(
+    Widget child,
+    Animation<double> animation,
+  ) {
+    return ClipRect(
+      child: FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.4),
+            end: Offset.zero,
+          ).animate(animation),
+          child: child,
+        ),
+      ),
+    );
+  }
+
   Widget _buildAnimatedValue(BuildContext context) {
     final theme = Theme.of(context);
 
@@ -254,25 +268,15 @@ class _ProgressStatistic extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: List.generate(value.length, (index) {
           final character = value[index];
+          if (character == ':' || character == '/') {
+            return Text(character, style: style);
+          }
 
           return AnimatedSwitcher(
             duration: AppAnimationDuration.counter,
             switchInCurve: AppAnimationCurve.entrance,
             switchOutCurve: AppAnimationCurve.exit,
-            transitionBuilder: (child, animation) {
-              return ClipRect(
-                child: FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(0, 0.4),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
-                  ),
-                ),
-              );
-            },
+            transitionBuilder: _buildDigitTransition,
             child: Text(character, key: ValueKey(character), style: style),
           );
         }),

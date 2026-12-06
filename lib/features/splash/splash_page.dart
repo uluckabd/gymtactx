@@ -26,6 +26,8 @@ class _SplashPageState extends State<SplashPage>
   late final Animation<double> _brandAnimation;
   late final Animation<double> _sloganAnimation;
   late final Animation<double> _loadingAnimation;
+  late final Animation<Offset> _brandSlideAnimation;
+  late final Animation<Offset> _sloganSlideAnimation;
 
   bool _hasStarted = false;
   bool _hasNavigated = false;
@@ -68,6 +70,13 @@ class _SplashPageState extends State<SplashPage>
       end: 1.0,
       curve: AppAnimationCurve.standard,
     );
+    _brandSlideAnimation = _brandAnimation.drive(
+      Tween<Offset>(begin: const Offset(0, 0.35), end: Offset.zero),
+    );
+
+    _sloganSlideAnimation = _sloganAnimation.drive(
+      Tween<Offset>(begin: const Offset(0, 0.25), end: Offset.zero),
+    );
 
     _controller.addStatusListener(_handleAnimationStatus);
   }
@@ -86,7 +95,19 @@ class _SplashPageState extends State<SplashPage>
   void didChangeDependencies() {
     super.didChangeDependencies();
 
+    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
     if (_hasStarted) {
+      if (animationsDisabled && !_hasNavigated) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _hasNavigated) return;
+
+          if (MediaQuery.disableAnimationsOf(context)) {
+            _controller.value = 1.0;
+          }
+        });
+      }
+
       return;
     }
 
@@ -175,9 +196,7 @@ class _SplashPageState extends State<SplashPage>
     return FadeTransition(
       opacity: _brandAnimation,
       child: SlideTransition(
-        position: _brandAnimation.drive(
-          Tween<Offset>(begin: const Offset(0, 0.35), end: Offset.zero),
-        ),
+        position: _brandSlideAnimation,
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text.rich(
@@ -211,9 +230,7 @@ class _SplashPageState extends State<SplashPage>
     return FadeTransition(
       opacity: _sloganAnimation,
       child: SlideTransition(
-        position: _sloganAnimation.drive(
-          Tween<Offset>(begin: const Offset(0, 0.25), end: Offset.zero),
-        ),
+        position: _sloganSlideAnimation,
         child: Text(
           _strings.slogan.toUpperCase(),
           textAlign: TextAlign.center,

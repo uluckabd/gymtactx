@@ -168,33 +168,22 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
   // Saatlik yoğunluk grafiği
 
   Widget _buildChart(List<HourlyOccupancyForecast> forecasts) {
-    final List<HourlyOccupancyForecast> sortedForecasts = [...forecasts]
+    final sortedForecasts = [...forecasts]
       ..sort((a, b) => a.hour.compareTo(b.hour));
 
-    final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return SizedBox(
       height: _chartHeight,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: animationsDisabled ? 1.0 : 0.0, end: 1.0),
-        duration: animationsDisabled
-            ? Duration.zero
-            : AppAnimationDuration.chart,
-        curve: AppAnimationCurve.entrance,
-        builder: (context, progress, child) {
-          return _buildBarChart(
-            sortedForecasts,
-            progress: animationsDisabled ? 1.0 : progress,
-            animationsDisabled: animationsDisabled,
-          );
-        },
+      child: _buildBarChart(
+        sortedForecasts,
+        animationsDisabled: animationsDisabled,
       ),
     );
   }
 
   Widget _buildBarChart(
     List<HourlyOccupancyForecast> sortedForecasts, {
-    required double progress,
     required bool animationsDisabled,
   }) {
     final theme = Theme.of(context);
@@ -204,8 +193,7 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
         minY: 0,
         maxY: 100,
         alignment: BarChartAlignment.spaceAround,
-        barGroups: _buildBarGroups(sortedForecasts, progress),
-
+        barGroups: _buildBarGroups(sortedForecasts),
         // Grafik çizgileri
         gridData: FlGridData(
           show: true,
@@ -254,9 +242,7 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
         // Sütuna dokunulduğunda
         barTouchData: _buildBarTouchData(sortedForecasts),
       ),
-      duration: animationsDisabled || progress < 1.0
-          ? Duration.zero
-          : AppAnimationDuration.chart,
+      duration: animationsDisabled ? Duration.zero : AppAnimationDuration.chart,
       curve: AppAnimationCurve.entrance,
     );
   }
@@ -265,7 +251,6 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
 
   List<BarChartGroupData> _buildBarGroups(
     List<HourlyOccupancyForecast> forecasts,
-    double progress,
   ) {
     return List.generate(forecasts.length, (index) {
       final HourlyOccupancyForecast forecast = forecasts[index];
@@ -274,9 +259,7 @@ class _GymOccupancyForecastCardState extends State<GymOccupancyForecastCard> {
         x: index,
         barRods: [
           BarChartRodData(
-            toY:
-                forecast.occupancyPercentage.clamp(0.0, 100.0).toDouble() *
-                progress,
+            toY: forecast.occupancyPercentage.clamp(0.0, 100.0).toDouble(),
             width: 18,
             color: _getOccupancyColor(forecast.level),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),

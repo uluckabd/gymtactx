@@ -95,7 +95,7 @@ class _HomePageState extends State<HomePage> {
 
         return _HomeAnimatedSection(
           key: ValueKey(section),
-          delay: AppAnimationDuration.staggerInterval * index,
+          delay: AppAnimationDuration.staggerInterval * (index > 3 ? 3 : index),
           child: Padding(
             padding: EdgeInsets.only(
               bottom: index == sections.length - 1 ? 0 : _sectionSpacing,

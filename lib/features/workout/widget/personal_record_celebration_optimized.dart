@@ -53,6 +53,7 @@ class _PersonalRecordCelebrationState extends State<PersonalRecordCelebration>
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Dialog(
       backgroundColor: colorScheme.surface,
@@ -78,18 +79,19 @@ class _PersonalRecordCelebrationState extends State<PersonalRecordCelebration>
                 ],
               ),
             ),
-            Positioned.fill(
-              child: IgnorePointer(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    painter: _RecordConfettiPainter(
-                      animation: _animationController,
-                      color: colorScheme.primary,
+            if (!animationsDisabled)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: _RecordConfettiPainter(
+                        animation: _animationController,
+                        color: colorScheme.primary,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -315,10 +317,7 @@ class _RecordConfettiPainter extends CustomPainter {
       final angle = index / _particleCount * 2 * math.pi;
       final distance = 70.0 + (index % 5) * 22;
 
-      return Offset(
-        math.cos(angle) * distance,
-        math.sin(angle) * distance,
-      );
+      return Offset(math.cos(angle) * distance, math.sin(angle) * distance);
     },
     growable: false,
   );

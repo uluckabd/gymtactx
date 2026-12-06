@@ -239,16 +239,14 @@ class _WorkoutStatistic extends StatelessWidget {
   Widget _buildAnimatedValue(BuildContext context) {
     final theme = Theme.of(context);
     final number = value;
+    final valueStyle = theme.textTheme.titleLarge?.copyWith(
+      fontWeight: FontWeight.bold,
+    );
 
     final bool animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     if (number == null) {
-      return Text(
-        '-',
-        style: theme.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.bold,
-        ),
-      );
+      return Text('-', style: valueStyle);
     }
 
     return TweenAnimationBuilder<double>(
@@ -263,12 +261,7 @@ class _WorkoutStatistic extends StatelessWidget {
       builder: (context, animatedValue, child) {
         return FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(
-            '${animatedValue.round()}$suffix',
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          child: Text('${animatedValue.round()}$suffix', style: valueStyle),
         );
       },
     );

@@ -40,7 +40,10 @@ class _MyAppState extends State<MyApp> {
             debugShowCheckedModeBanner: false,
             title: _strings.appName,
             theme: _themeController.themeData,
-            themeAnimationDuration: AppAnimationDuration.theme,
+            themeAnimationDuration:
+                MediaQuery.maybeOf(context)?.disableAnimations == true
+                ? Duration.zero
+                : AppAnimationDuration.theme,
             themeAnimationCurve: AppAnimationCurve.smooth,
             home: child,
           );
