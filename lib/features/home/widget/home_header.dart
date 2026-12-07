@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/product/widgets/app_profile_avatar.dart';
 
 import '../../../product/language/app_strings.dart';
 
@@ -67,28 +68,10 @@ class HomeHeader extends StatelessWidget {
   }
 
   Widget _buildProfileAvatar(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Material(
-      color: Colors.transparent,
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onProfileTap,
-        child: Ink(
-          width: _avatarSize,
-          height: _avatarSize,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: theme.colorScheme.surface,
-            border: Border.all(color: theme.colorScheme.primary, width: 1.5),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(3),
-            child: ClipOval(child: _buildProfileImage(context)),
-          ),
-        ),
-      ),
+    return AppProfileAvatar(
+      size: _avatarSize,
+      onTap: onProfileTap,
+      child: _buildProfileImage(context),
     );
   }
 

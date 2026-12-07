@@ -9,10 +9,20 @@ class GymConditionsCard extends StatelessWidget {
     super.key,
     required this.conditions,
     this.isDemo = false,
+    this.onEdit,
+    this.onTemperatureTap,
+    this.onHumidityTap,
+    this.onAirQualityTap,
+    this.onCleaningTap,
   });
 
+  final VoidCallback? onTemperatureTap;
+  final VoidCallback? onHumidityTap;
+  final VoidCallback? onAirQualityTap;
+  final VoidCallback? onCleaningTap;
   final GymConditions? conditions;
   final bool isDemo;
+  final VoidCallback? onEdit;
 
   final AppStrings _strings = const AppStrings();
 
@@ -70,6 +80,12 @@ class GymConditionsCard extends StatelessWidget {
             ),
           ),
         ),
+        if (onEdit != null)
+          IconButton(
+            onPressed: onEdit,
+            icon: const Icon(Icons.edit_outlined),
+            color: theme.colorScheme.primary,
+          ),
       ],
     );
   }
@@ -82,6 +98,13 @@ class GymConditionsCard extends StatelessWidget {
       _getHumidityData(context, data),
       _getAirQualityData(context, data),
       _getCleaningData(context, data),
+    ];
+
+    final List<VoidCallback?> actions = [
+      onTemperatureTap,
+      onHumidityTap,
+      onAirQualityTap,
+      onCleaningTap,
     ];
 
     return GridView.builder(
@@ -97,7 +120,7 @@ class GymConditionsCard extends StatelessWidget {
       ),
       itemCount: items.length,
       itemBuilder: (context, index) {
-        return _GymConditionItem(data: items[index]);
+        return _GymConditionItem(data: items[index], onTap: actions[index]);
       },
     );
   }
@@ -339,49 +362,72 @@ class _GymConditionItemData {
 // Ortak salon koşulu kartı
 
 class _GymConditionItem extends StatelessWidget {
-  const _GymConditionItem({required this.data});
+  const _GymConditionItem({required this.data, this.onTap});
 
   final _GymConditionItemData data;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
+    return Material(
+      color: theme.scaffoldBackgroundColor,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.colorScheme.outline),
+        side: BorderSide(color: theme.colorScheme.outline),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(data.icon, size: 28, color: theme.colorScheme.primary),
-          const Spacer(),
-          Text(
-            data.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(data.icon, size: 28, color: theme.colorScheme.primary),
+                  const Spacer(),
+                  if (onTap != null)
+                    Icon(
+                      Icons.edit_outlined,
+                      size: 16,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                ],
+              ),
+
+              const Spacer(),
+
+              Text(
+                data.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+
+              const SizedBox(height: 6),
+
+              Text(
+                data.value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  color: data.valueColor ?? theme.colorScheme.onSurface,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              if (data.description != null) ...[
+                const SizedBox(height: 8),
+                _buildStatus(context),
+              ],
+            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            data.value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              color: data.valueColor ?? theme.colorScheme.onSurface,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          if (data.description != null) ...[
-            const SizedBox(height: 8),
-            _buildStatus(context),
-          ],
-        ],
+        ),
       ),
     );
   }

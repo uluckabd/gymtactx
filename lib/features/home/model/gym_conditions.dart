@@ -37,4 +37,25 @@ class GymConditions {
 
     return difference.isNegative ? Duration.zero : difference;
   }
+
+  GymConditions copyWith({
+    double? temperature,
+    double? humidity,
+    GymAirQuality? airQuality,
+    double? co2Ppm,
+    bool? isVentilationActive,
+    DateTime? lastCleaningAt,
+    DateTime? updatedAt,
+  }) {
+    return GymConditions(
+      gymId: gymId,
+      temperature: temperature ?? this.temperature,
+      humidity: humidity ?? this.humidity,
+      airQuality: airQuality ?? this.airQuality,
+      co2Ppm: co2Ppm ?? this.co2Ppm,
+      isVentilationActive: isVentilationActive ?? this.isVentilationActive,
+      lastCleaningAt: lastCleaningAt ?? this.lastCleaningAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
 }

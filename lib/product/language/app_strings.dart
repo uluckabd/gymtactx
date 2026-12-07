@@ -1172,4 +1172,92 @@ class AppStrings {
         : (showPositiveSign && percent > 0 ? '+' : '');
     return '$sign%${formatNumber(percent.abs(), decimalPlaces: decimalPlaces)}';
   }
+
+  //coach
+  // Coach navigation
+
+  final String coachNavGym = 'Salon';
+  final String coachNavMembers = 'Üyeler';
+  final String coachNavPrograms = 'Program';
+  final String coachBrandLabel = 'COACH';
+
+  final String coach = 'Koç';
+
+  final String coachHomeMotivation = 'Salonunu yönet, sporcularına yön ver.';
+  final String coachDashboardLoadError = 'Salon bilgileri yüklenemedi.';
+
+  final String coachDashboardRetry = 'Tekrar Dene';
+  // Coach priority actions
+
+  final String coachPriorityActions = 'Öncelikli İşlemler';
+  final String coachProgramRequests = 'Program Talepleri';
+  final String coachFaultyMachines = 'Arızalı Makine';
+  final String coachRequestsPending = 'İnceleme bekliyor';
+  final String coachMachinesPending = 'Müdahale bekliyor';
+  final String coachNoPendingRequests = 'Bekleyen talep yok';
+  final String coachNoFaultyMachines = 'Arızalı makine yok';
+  final String coachActiveMembers = 'Aktif Üyeler';
+
+  final String coachActiveMembersDescription = 'Salona kayıtlı aktif üyeler';
+
+  final String coachEditTemperature = 'Sıcaklığı Güncelle';
+  final String coachEditHumidity = 'Nem Oranını Güncelle';
+  final String coachEditAirQuality = 'Hava Kalitesini Güncelle';
+  final String coachEditCleaning = 'Temizlik Zamanı';
+
+  final String coachSaveChanges = 'Kaydet';
+  final String coachCancelChanges = 'İptal';
+
+  final String coachInvalidTemperature = 'Geçerli bir sıcaklık giriniz.';
+
+  final String coachInvalidHumidity = 'Nem oranı 0 ile 100 arasında olmalıdır.';
+
+  final String coachFutureCleaningError = 'Temizlik zamanı gelecekte olamaz.';
+
+  final String coachUnknownCondition = 'Bilinmiyor';
+  final String coachVentilation = 'Havalandırma';
+  // Program requests
+
+  final String programRequestPending = 'Bekleyen';
+  final String programRequestInProgress = 'Hazırlanan';
+  final String programRequestCompleted = 'Tamamlanan';
+
+  final String programRequestReview = 'Talebi İncele';
+  final String programRequestContinue = 'Programa Devam Et';
+  final String programRequestView = 'Programı Görüntüle';
+
+  final String programRequestGoal = 'Hedef';
+  final String programRequestExperience = 'Deneyim';
+  final String programRequestWeeklyDays = 'Haftalık antrenman';
+
+  final String programRequestEmpty = 'Bu kategoride talep bulunmuyor.';
+
+  final String programGoalWeightLoss = 'Kilo verme';
+  final String programGoalMuscleGain = 'Kas kazanımı';
+  final String programGoalStrengthGain = 'Kuvvet kazanımı';
+  final String programGoalEndurance = 'Dayanıklılık';
+  final String programGoalGeneralFitness = 'Genel fitness';
+
+  final String programExperienceBeginner = 'Başlangıç';
+  final String programExperienceIntermediate = 'Orta seviye';
+  final String programExperienceAdvanced = 'İleri seviye';
+
+  String programRequestDays(int count) => '$count gün';
+  // Machine faults
+
+  final String machineFaultsTitle = 'Makine Arızaları';
+
+  final String machineFaultReported = 'Arızalı';
+  final String machineFaultMaintenance = 'Bakımda';
+  final String machineFaultResolved = 'Çözülen';
+
+  final String machineFaultDescription = 'Arıza açıklaması';
+  final String machineFaultUpdateStatus = 'Durumu Güncelle';
+
+  final String machineFaultViewPhotos = 'Fotoğrafları Gör';
+  final String machineFaultNoPhotos = 'Fotoğraf bulunmuyor';
+
+  final String machineFaultEmpty = 'Bu kategoride arıza kaydı bulunmuyor.';
+
+  String machineFaultPhotoCount(int count) => '$count adet fotoğraf';
 }

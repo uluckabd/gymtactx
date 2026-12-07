@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-
-import '../../../product/animation/app_animation_curve.dart';
-import '../../../product/animation/app_animation_duration.dart';
-import '../../../product/animation/scale_tap_animation.dart';
-import '../model/navigation_tab.dart';
+import 'package:gymtactx/product/animation/app_animation_curve.dart';
+import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/product/animation/scale_tap_animation.dart';
+import 'package:gymtactx/product/navigation/app_navigation_tab.dart';
 
 class NavigationBarItem extends StatelessWidget {
   const NavigationBarItem({
@@ -13,12 +12,12 @@ class NavigationBarItem extends StatelessWidget {
     required this.onTap,
   });
 
-  final NavigationTab tab;
+  final AppNavigationTab tab;
   final bool isSelected;
   final VoidCallback onTap;
 
-  final double _iconSize = 22;
-  final double _selectedScale = 1.13;
+  static const double _iconSize = 22;
+  static const double _selectedScale = 1.13;
 
   @override
   Widget build(BuildContext context) {

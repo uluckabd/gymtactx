@@ -10,6 +10,7 @@ import 'package:gymtactx/features/home/widget/gym_occupancy_forecast_card.dart';
 import 'package:gymtactx/features/home/widget/live_usage_card.dart';
 import 'package:gymtactx/features/home/widget/smart_progress_card.dart';
 import 'package:gymtactx/features/notifications/widget/notification_bell.dart';
+import 'package:gymtactx/product/widgets/app_brand_title.dart';
 import '../../../product/animation/fade_slide_animation.dart';
 import '../../../product/animation/app_animation_duration.dart';
 
@@ -249,31 +250,11 @@ class _HomePageState extends State<HomePage> {
   AppBar _buildAppBar() {
     return AppBar(
       leading: const Icon(Icons.bolt_rounded, size: 30),
-      title: _buildAppTitle(),
+      title: const AppBrandTitle(),
       actions: [
         NotificationBell(onTap: widget.onNotificationsTap),
         const SizedBox(width: 6),
       ],
-    );
-  }
-
-  Widget _buildAppTitle() {
-    final theme = Theme.of(context);
-
-    return Text.rich(
-      TextSpan(
-        text: _strings.brandName,
-        style: theme.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.bold,
-          letterSpacing: 0.5,
-        ),
-        children: [
-          TextSpan(
-            text: _strings.brandAccent,
-            style: TextStyle(color: theme.colorScheme.primary),
-          ),
-        ],
-      ),
     );
   }
 

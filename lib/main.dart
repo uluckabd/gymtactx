@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/coach/main/view/coach_main_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'features/auth/session/startup_policy.dart';
 import 'features/auth/view/login_page.dart';
@@ -76,7 +77,7 @@ class _GymtactXAppState extends State<GymtactXApp> {
                 ? Duration.zero
                 : AppAnimationDuration.theme,
             themeAnimationCurve: AppAnimationCurve.smooth,
-            home: child,
+            home: CoachMainPage(gymId: 'gym_001', coachId: 'coach_001'),
           );
         },
       ),

@@ -77,7 +77,9 @@ class _MainPageState extends State<MainPage>
               child: ValueListenableBuilder<NavigationTab>(
                 valueListenable: _selectedTab,
                 builder: (context, selectedTab, child) {
-                  return AppBottomNavigationBar(
+                  return AppBottomNavigationBar<NavigationTab>(
+                    tabs: NavigationTab.values,
+                    centerTab: NavigationTab.workout,
                     selectedTab: selectedTab,
                     onTabSelected: _selectTab,
                   );

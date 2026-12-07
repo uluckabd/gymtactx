@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/main/widget/navigation_bar_item.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/product/animation/scale_tap_animation.dart';
+import 'package:gymtactx/product/navigation/app_navigation_tab.dart';
 
-import '../model/navigation_tab.dart';
-import 'navigation_bar_item.dart';
-
-class AppBottomNavigationBar extends StatelessWidget {
-  const AppBottomNavigationBar({
+class AppBottomNavigationBar<T extends AppNavigationTab>
+    extends StatelessWidget {
+  AppBottomNavigationBar({
     super.key,
+    required this.tabs,
+    required this.centerTab,
     required this.selectedTab,
     required this.onTabSelected,
-  });
+  }) : assert(tabs.length == 5),
+       assert(tabs[2] == centerTab);
 
-  final NavigationTab selectedTab;
-  final ValueChanged<NavigationTab> onTabSelected;
+  final List<T> tabs;
+  final T centerTab;
+  final T selectedTab;
+  final ValueChanged<T> onTabSelected;
 
   static const double _barHeight = 56;
   static const double _buttonSize = 54;
@@ -34,7 +39,7 @@ class AppBottomNavigationBar extends StatelessWidget {
             children: [
               _buildBackground(context),
               _buildNavigationItems(context),
-              _buildWorkoutButton(context),
+              _buildCenterButton(context),
             ],
           ),
         ),
@@ -63,7 +68,7 @@ class AppBottomNavigationBar extends StatelessWidget {
     );
   }
 
-  // Navigasyon butonları
+  // Dinamik navigasyon butonları
 
   Widget _buildNavigationItems(BuildContext context) {
     return Positioned(
@@ -73,19 +78,17 @@ class AppBottomNavigationBar extends StatelessWidget {
       height: _barHeight,
       child: Row(
         children: [
-          _buildNavigationItem(NavigationTab.home),
-          _buildNavigationItem(NavigationTab.statistics),
-
-          Expanded(child: _buildWorkoutLabel(context)),
-
-          _buildNavigationItem(NavigationTab.explore),
-          _buildNavigationItem(NavigationTab.profile),
+          for (final tab in tabs)
+            if (tab == centerTab)
+              Expanded(child: _buildCenterLabel(context))
+            else
+              _buildNavigationItem(tab),
         ],
       ),
     );
   }
 
-  Widget _buildNavigationItem(NavigationTab tab) {
+  Widget _buildNavigationItem(T tab) {
     return Expanded(
       child: NavigationBarItem(
         tab: tab,
@@ -95,12 +98,12 @@ class AppBottomNavigationBar extends StatelessWidget {
     );
   }
 
-  // Yükseltilmiş antrenman butonu
+  // Dinamik yükseltilmiş merkez butonu
 
-  Widget _buildWorkoutButton(BuildContext context) {
+  Widget _buildCenterButton(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool isSelected = selectedTab == NavigationTab.workout;
+    final bool isSelected = selectedTab == centerTab;
 
     final bool areAnimationsDisabled = MediaQuery.disableAnimationsOf(context);
 
@@ -109,7 +112,7 @@ class AppBottomNavigationBar extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: isSelected,
-        label: NavigationTab.workout.title,
+        label: centerTab.title,
         child: ScaleTapAnimation(
           pressedScale: 0.93,
           child: AnimatedContainer(
@@ -138,9 +141,7 @@ class AppBottomNavigationBar extends StatelessWidget {
               shape: const CircleBorder(),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: () {
-                  onTabSelected(NavigationTab.workout);
-                },
+                onTap: () => onTabSelected(centerTab),
                 child: AnimatedScale(
                   scale: isSelected ? 1.10 : 1.0,
                   duration: areAnimationsDisabled
@@ -148,7 +149,7 @@ class AppBottomNavigationBar extends StatelessWidget {
                       : AppAnimationDuration.navigation,
                   curve: AppAnimationCurve.smooth,
                   child: Icon(
-                    Icons.fitness_center_rounded,
+                    isSelected ? centerTab.selectedIcon : centerTab.icon,
                     size: 25,
                     color: theme.colorScheme.onPrimary,
                   ),
@@ -161,18 +162,16 @@ class AppBottomNavigationBar extends StatelessWidget {
     );
   }
 
-  // Antrenman yazısı
+  // Dinamik merkez butonu yazısı
 
-  Widget _buildWorkoutLabel(BuildContext context) {
+  Widget _buildCenterLabel(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bool isSelected = selectedTab == NavigationTab.workout;
+    final bool isSelected = selectedTab == centerTab;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () {
-        onTabSelected(NavigationTab.workout);
-      },
+      onTap: () => onTabSelected(centerTab),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
@@ -189,7 +188,7 @@ class AppBottomNavigationBar extends StatelessWidget {
                   : theme.colorScheme.onSurfaceVariant,
             ),
             child: Text(
-              NavigationTab.workout.title,
+              centerTab.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
