@@ -1260,4 +1260,33 @@ class AppStrings {
   final String machineFaultEmpty = 'Bu kategoride arıza kaydı bulunmuyor.';
 
   String machineFaultPhotoCount(int count) => '$count adet fotoğraf';
+  final String coachGymManagementTitle = 'Salon Yönetimi';
+  final String gymWorkingHoursToday = 'Bugünkü çalışma saatleri';
+  final String gymOpenAction = 'Salonu Aç';
+  final String gymCloseAction = 'Salonu Kapat';
+  final String gymOpenStatus = 'Salon açık';
+  final String gymClosedStatus = 'Salon kapalı';
+  final String gymInventoryTitle = 'Makine Envanteri';
+  final String gymMachineTotal = 'Toplam';
+  final String gymMachineActive = 'Aktif';
+  final String gymMachineFaulty = 'Arızalı';
+  final String gymMachineMaintenance = 'Bakımda';
+  final String gymMachineViewImage = 'Makine fotoğrafını gör';
+  final String gymMachineNoImage = 'Makine fotoğrafı bulunmuyor';
+  final String imageLoadError = 'Görsel yüklenemedi.';
+  final String imageNotAvailable = 'Görsel bulunmuyor.';
+  final String announcementsTitle = 'Duyurular';
+  final String announcementCreate = 'Yeni Duyuru';
+  final String announcementPublished = 'Yayında';
+  final String announcementDraft = 'Taslak';
+  final String announcementArchived = 'Arşivlendi';
+  final String announcementEmpty = 'Henüz duyuru bulunmuyor.';
+  final String announcementEdit = 'Düzenle';
+  final String announcementDelete = 'Sil';
+  final String announcementPublish = 'Yayınla';
+  final String announcementArchive = 'Arşivle';
+  final String gymInventoryViewAll = 'Tümünü Gör';
+  final String gymInventoryShowLess = 'Daha Az Göster';
+  final String gymInventoryEmpty = 'Henüz makine bulunmuyor.';
+  final String gymInformationLoadError = 'Salon bilgileri yüklenemedi.';
 }

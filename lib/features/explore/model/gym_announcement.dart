@@ -1,4 +1,5 @@
-import '../../../product/language/app_strings.dart';
+import 'package:gymtactx/features/announcements/model/announcement_status.dart';
+import 'package:gymtactx/product/language/app_strings.dart';
 
 enum GymAnnouncementType {
   general,
@@ -45,19 +46,34 @@ class GymAnnouncement {
     required this.type,
     required this.publishedAt,
     this.imagePath,
+    this.coachId,
+    this.createdAt,
+    this.updatedAt,
+    this.status = AnnouncementStatus.published,
   });
 
   final String id;
   final String gymId;
+  final String? coachId;
 
   final String title;
   final String summary;
   final String content;
 
   final GymAnnouncementType type;
+  final AnnouncementStatus status;
+
   final DateTime publishedAt;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
 
   final String? imagePath;
 
   bool get isImportant => type == GymAnnouncementType.important;
+
+  bool get isPublished => status == AnnouncementStatus.published;
+
+  bool get isDraft => status == AnnouncementStatus.draft;
+
+  bool get isArchived => status == AnnouncementStatus.archived;
 }
