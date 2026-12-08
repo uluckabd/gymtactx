@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/coach/main/view/coach_main_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,7 +24,11 @@ Future<void> main() async {
     debugPrint('Theme preference could not be loaded.');
   }
   runApp(
-    GymtactXApp(initialTheme: initialTheme, themePreferences: preferences),
+    GymtactXApp(
+      initialTheme: initialTheme,
+      themePreferences: preferences,
+      coachPreview: const bool.fromEnvironment('GYMTACTX_COACH_PREVIEW'),
+    ),
   );
 }
 
@@ -33,11 +38,13 @@ class GymtactXApp extends StatefulWidget {
     this.startup = const StartupPolicy.demo(),
     this.initialTheme = AppThemeType.neonLime,
     this.themePreferences,
+    this.coachPreview = false,
   });
 
   final StartupPolicy startup;
   final AppThemeType initialTheme;
   final ThemePreferences? themePreferences;
+  final bool coachPreview;
 
   @override
   State<GymtactXApp> createState() => _GymtactXAppState();
@@ -63,10 +70,12 @@ class _GymtactXAppState extends State<GymtactXApp> {
       controller: _themeController,
       child: ListenableBuilder(
         listenable: _themeController,
-        child: switch (widget.startup.destination) {
-          StartupDestination.main => const MainPage(),
-          StartupDestination.login => const LoginPage(),
-        },
+        child: kDebugMode && widget.coachPreview
+            ? const CoachMainPage(gymId: 'gym_001', coachId: 'coach_001')
+            : switch (widget.startup.destination) {
+                StartupDestination.main => const MainPage(),
+                StartupDestination.login => const LoginPage(),
+              },
         builder: (context, child) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
@@ -77,7 +86,7 @@ class _GymtactXAppState extends State<GymtactXApp> {
                 ? Duration.zero
                 : AppAnimationDuration.theme,
             themeAnimationCurve: AppAnimationCurve.smooth,
-            home: CoachMainPage(gymId: 'gym_001', coachId: 'coach_001'),
+            home: child,
           );
         },
       ),

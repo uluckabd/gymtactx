@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/coach/dashboard/view/coach_dashboard_page.dart';
 import 'package:gymtactx/features/coach/gym/view/coach_gym_page.dart';
+import 'package:gymtactx/features/coach/members/view/coach_members_page.dart';
 import 'package:gymtactx/features/main/widget/app_bottom_navigation_bar.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
@@ -115,13 +116,23 @@ class _CoachMainPageState extends State<CoachMainPage>
           isDemo: true,
         );
 
-      default:
+      case CoachNavigationTab.gym:
         return CoachGymPage(
           gymId: widget.gymId,
           coachId: widget.coachId,
           loadDashboard: (gymId) =>
               _dashboardRepository.fetchDashboard(gymId: gymId),
         );
+
+      case CoachNavigationTab.members:
+        return CoachMembersPage(
+          gymId: widget.gymId,
+          coachId: widget.coachId,
+          trainerName: 'Demo Antrenör',
+        );
+
+      default:
+        return const SizedBox.shrink();
     }
   }
 

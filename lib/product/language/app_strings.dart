@@ -1289,4 +1289,162 @@ class AppStrings {
   final String gymInventoryShowLess = 'Daha Az Göster';
   final String gymInventoryEmpty = 'Henüz makine bulunmuyor.';
   final String gymInformationLoadError = 'Salon bilgileri yüklenemedi.';
+  final String coachMembersTitle = 'Üye Yönetimi';
+  final String coachMemberList = 'Üye Listesi';
+  final String coachAddMember = 'Yeni Üye Ekle';
+
+  final String memberTotal = 'Toplam Üye';
+  final String memberActive = 'Aktif';
+  final String memberExpiringSoon = 'Süresi Azalan';
+  final String memberExpired = 'Süresi Dolmuş';
+  final String memberFrozen = 'Dondurulmuş';
+  final String memberPending = 'Bekleyen';
+  final String memberFilterAll = 'Tümü';
+
+  final String memberSearchHint = 'Üye adı veya üye numarası...';
+  final String memberSearchEmpty = 'Üye bulunamadı.';
+
+  String memberResultCount(int count) => '$count üye bulundu';
+  final String memberProgramAssigned = 'Program mevcut';
+  final String memberNoProgram = 'Program bekliyor';
+
+  final String memberAccountLinked = 'Hesap bağlı';
+  final String memberAccountNotLinked = 'Hesap bağlanmadı';
+
+  final String memberLastVisit = 'Son ziyaret';
+  final String memberNoVisit = 'Henüz ziyaret yok';
+
+  String memberRemainingDays(int days) => '$days gün kaldı';
+  final String memberDetailTitle = 'Üye Detayı';
+  final String memberMembershipInfo = 'Üyelik Bilgileri';
+  final String memberMembershipStart = 'Başlangıç tarihi';
+  final String memberMembershipEnd = 'Bitiş tarihi';
+  final String memberMembershipDuration = 'Üyelik süresi';
+  final String memberMembershipRemaining = 'Kalan üyelik süresi';
+
+  final String memberTrainingProgram = 'Antrenman Programı';
+  final String memberViewProgram = 'Programı İncele';
+  final String memberCreateProgram = 'Program Oluştur';
+
+  final String memberTracking = 'Üye Takibi';
+  final String memberBodyMeasurements = 'Vücut Ölçümleri';
+  final String memberWorkoutHistory = 'Antrenman Geçmişi';
+  final String memberVisitHistory = 'Salon Ziyaretleri';
+  final String memberCoachNotes = 'Antrenör Notları';
+  final String memberPersonalInformation = 'Kişisel Bilgiler';
+
+  final String memberLinkCodeTitle = 'Üyelik Bağlantı Kodu';
+  final String memberGenerateLinkCode = 'Bağlantı Kodu Oluştur';
+
+  String memberDurationMonths(int months) => '$months Ay';
+  final String memberRegistrationTitle = 'Yeni Üye Kaydı';
+  final String memberRegistrationPersonalStep = 'Üye Bilgileri';
+  final String memberRegistrationMembershipStep = 'Üyelik';
+  final String memberRegistrationProgramStep = 'Program';
+
+  final String memberFirstName = 'Ad';
+  final String memberLastName = 'Soyad';
+  final String memberPhoneNumber = 'Telefon';
+  final String memberEmail = 'E-posta';
+  final String memberBirthDate = 'Doğum tarihi';
+  final String memberGenderTitle = 'Cinsiyet';
+
+  final String memberGenderMale = 'Erkek';
+  final String memberGenderFemale = 'Kadın';
+  final String memberGenderUnspecified = 'Belirtilmedi';
+
+  final String memberFirstNameRequired = 'Ad alanı zorunludur.';
+  final String memberLastNameRequired = 'Soyad alanı zorunludur.';
+  final String memberInvalidEmail = 'Geçerli bir e-posta adresi giriniz.';
+
+  final String memberSelectBirthDate = 'Tarih seç';
+  final String memberOptionalProfilePhoto = 'Profil fotoğrafı (isteğe bağlı)';
+  final String memberRegistrationContinue = 'Devam Et';
+
+  final String memberSelectMembershipDuration = 'Üyelik Süresi Seç';
+  final String memberMembershipDurationHint =
+      'Üyenin satın aldığı üyelik süresini seçiniz.';
+  final String memberMonthlyMembership = 'Aylık Üyelik';
+  final String memberCalculatedEndDate = 'Otomatik hesaplanan bitiş tarihi';
+  final String memberSelectStartDate = 'Başlangıç Tarihi Seç';
+  final String memberRegistrationBack = 'Geri';
+  final String programTrainingDays = 'Antrenman Günleri';
+  final String programAddDay = 'Gün Ekle';
+  final String programSelectMuscleGroup = 'Kas Bölgesi Seç';
+  final String programAvailableExercises = 'Hareketler';
+  final String programSelectedExercises = 'Eklenen Hareketler';
+  final String programEmptyDay = 'Bu güne henüz hareket eklenmedi.';
+  final String programNoExercises = 'Bu kategoride hareket bulunmuyor.';
+  final String programSetCount = 'Set';
+  final String programRepetitionCount = 'Tekrar';
+  final String programExerciseDuration = 'Süre';
+  final String programRemoveExercise = 'Hareketi Kaldır';
+  final String programEditExercise = 'Hareketi Düzenle';
+  final String programInvalidExerciseValue = 'Pozitif bir sayı giriniz.';
+
+  String programDayTitle(int day) => '$day. Gün';
+  String programDayExercises(int day) => '$day. Gün Programı';
+  final String programSaveExercise = 'Kaydet';
+  final String programRemoveDay = 'Günü Sil';
+  final String programRemoveDayConfirmation =
+      'Bu gün ve içerisindeki hareketler silinecektir.';
+  final String memberLinkCodeDescription =
+      'Üye, bu kodu kullanarak hesabını salon kaydıyla eşleştirebilir.';
+
+  final String memberRegenerateCode = 'Yeni Kod';
+  final String memberCopyCode = 'Kopyala';
+  final String memberCodeCopied = 'Bağlantı kodu kopyalandı.';
+  final String memberRegistrationSummary = 'Kayıt Özeti';
+  final String memberSaveRegistration = 'Üyeyi Kaydet';
+
+  final String memberLinkCodeValidity =
+      'Bağlantı kodu 7 gün boyunca geçerlidir.';
+  final String memberRegistrationCancelTitle = 'Üye kaydı iptal edilsin mi?';
+
+  final String memberRegistrationCancelMessage =
+      'Girilen bilgiler kaydedilmeyecektir.';
+
+  final String memberRegistrationSuccess = 'Üye başarıyla kaydedildi.';
+
+  final String memberRegistrationError = 'Üye kaydedilemedi.';
+
+  final String memberRegistrationProgramOptional =
+      'Antrenman programı oluşturmadan da üye kaydedebilirsiniz.';
+
+  final String memberProgramDuration = 'Program süresi';
+
+  String memberProgramWeeks(int weeks) => '$weeks hafta';
+  final String memberEmailRequired = 'E-posta alanı boş bırakılamaz.';
+  final String programAddExercise = 'Hareket Ekle';
+  final String programExerciseSearchHint = 'Hareket ara...';
+  final String programSelectRegionHint =
+      'Hareket eklemek istediğiniz bölgeyi seçin.';
+  final String programChooseAnotherRegion = 'Başka Bölge Seç';
+  final String programPickerDone = 'Tamam';
+  final String programNoExerciseSelected = 'Henüz hareket eklenmedi.';
+
+  String programRegionExercises(String region) => '$region Hareketleri';
+  final String memberEditProgram = 'Programı Düzenle';
+  final String memberProgramNotFound = 'Antrenman programı bulunamadı.';
+  final String programWeekLabel = 'Hafta';
+  final String programDayLabel = 'Gün';
+  final String programExerciseLabel = 'Hareket';
+  final String programSaveChanges = 'Değişiklikleri Kaydet';
+  final String programSave = 'Programı Kaydet';
+  final String programEmptyWarning =
+      'Programa en az bir hareket eklemelisiniz.';
+  final String programUpdateSuccess = 'Antrenman programı güncellendi.';
+  final String programCreateSuccess = 'Antrenman programı oluşturuldu.';
+  final String programSaveError = 'Antrenman programı kaydedilemedi.';
+  final String memberViewLinkCode = 'Bağlantı Kodunu Görüntüle';
+
+  final String memberLinkCodeExpired = 'Bağlantı kodunun süresi doldu.';
+
+  final String memberRegenerateCodeTitle =
+      'Yeni bağlantı kodu oluşturulsun mu?';
+
+  final String memberRegenerateCodeMessage =
+      'Mevcut bağlantı kodu geçersiz hale gelecektir.';
+
+  final String memberLinkCodeError = 'Bağlantı kodu oluşturulamadı.';
 }
