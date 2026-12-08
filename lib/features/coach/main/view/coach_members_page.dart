@@ -59,10 +59,12 @@ class _CoachMembersPageState extends State<CoachMembersPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
       appBar: AppBar(title: Text(_strings.coachMembersTitle)),
       body: SafeArea(
+        bottom: false,
         child: CustomScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
@@ -72,13 +74,9 @@ class _CoachMembersPageState extends State<CoachMembersPage>
             ),
 
             _buildMemberList(),
+            SliverToBoxAdapter(child: SizedBox(height: bottomInset + _padding)),
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openRegistration,
-        icon: const Icon(Icons.person_add_alt_1),
-        label: Text(_strings.coachAddMember),
       ),
     );
   }
@@ -114,14 +112,30 @@ class _CoachMembersPageState extends State<CoachMembersPage>
   Widget _buildSummary() {
     return ListenableBuilder(
       listenable: _controller.members,
+      child: _buildAddMemberButton(),
       builder: (context, child) {
         return MemberSummary(
+          action: child,
           totalCount: _controller.totalMemberCount,
           activeCount: _controller.activeMemberCount,
           expiringSoonCount: _controller.expiringSoonMemberCount,
           expiredCount: _controller.expiredMemberCount,
         );
       },
+    );
+  }
+
+  // Yeni üye ekle butonu
+
+  Widget _buildAddMemberButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 42,
+      child: FilledButton.icon(
+        onPressed: _openRegistration,
+        icon: const Icon(Icons.person_add_alt_1, size: 20),
+        label: Text(_strings.coachAddMember),
+      ),
     );
   }
 
@@ -182,7 +196,7 @@ class _CoachMembersPageState extends State<CoachMembersPage>
         }
 
         return SliverPadding(
-          padding: const EdgeInsets.fromLTRB(_padding, 0, _padding, 100),
+          padding: const EdgeInsets.symmetric(horizontal: _padding),
           sliver: SliverList(
             delegate: SliverChildBuilderDelegate((context, index) {
               final member = members[index];

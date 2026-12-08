@@ -188,18 +188,15 @@ class CoachMembersController {
     }
 
     if (program != null) {
-      final programId = program.id;
-      if (programId == null ||
+      if (program.id == null ||
           program.gymId != gymId ||
           program.coachId != coachId ||
           program.memberId != member.id ||
-          program.totalExerciseCount == 0 ||
-          program.durationWeeks <= 0 ||
-          _trainingPrograms.containsKey(programId)) {
+          _trainingPrograms.containsKey(program.id)) {
         return false;
       }
 
-      _trainingPrograms[programId] = program;
+      _trainingPrograms[program.id!] = program;
     }
 
     if (_memberLinkCodes.containsKey(member.id)) {

@@ -86,7 +86,7 @@ class _GymtactXAppState extends State<GymtactXApp> {
                 ? Duration.zero
                 : AppAnimationDuration.theme,
             themeAnimationCurve: AppAnimationCurve.smooth,
-            home: child,
+            home: CoachMainPage(gymId: 'gym_001', coachId: 'coach_001'),
           );
         },
       ),

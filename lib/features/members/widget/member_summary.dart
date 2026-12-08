@@ -9,6 +9,7 @@ class MemberSummary extends StatelessWidget {
     required this.activeCount,
     required this.expiringSoonCount,
     required this.expiredCount,
+    this.action,
   });
 
   static const _strings = AppStrings();
@@ -17,12 +18,14 @@ class MemberSummary extends StatelessWidget {
   final int activeCount;
   final int expiringSoonCount;
   final int expiredCount;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return AppStatusSummary(
+      action: action,
       items: [
         AppStatusSummaryItem(
           title: _strings.memberTotal,

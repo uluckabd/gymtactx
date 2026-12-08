@@ -13,11 +13,9 @@ class TrainingProgramBuilderController {
 
   int _nextDayId = 2;
 
-  final _trainingDays = ValueNotifier<List<TrainingDay>>(
-    List.unmodifiable([
-      TrainingDay(id: 'day_1', dayNumber: 1, exercises: const []),
-    ]),
-  );
+  final _trainingDays = ValueNotifier<List<TrainingDay>>([
+    TrainingDay(id: 'day_1', dayNumber: 1, exercises: const []),
+  ]);
 
   final _selectedGoal = ValueNotifier<ProgramRequestGoal>(
     ProgramRequestGoal.generalFitness,
@@ -163,8 +161,6 @@ class TrainingProgramBuilderController {
   // Hareket silme
 
   void removeExercise(String exerciseId) {
-    if (!containsExercise(exerciseId)) return;
-
     final exercises = selectedDay.exercises
         .where((exercise) => exercise.id != exerciseId)
         .toList();

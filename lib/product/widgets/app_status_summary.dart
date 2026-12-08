@@ -15,9 +15,10 @@ class AppStatusSummaryItem {
 }
 
 class AppStatusSummary extends StatelessWidget {
-  const AppStatusSummary({super.key, required this.items});
+  const AppStatusSummary({super.key, required this.items, this.action});
 
   final List<AppStatusSummaryItem> items;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +26,22 @@ class AppStatusSummary extends StatelessWidget {
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Row(
-          children: items.map((item) {
-            return Expanded(child: _StatusSummaryItem(data: item));
-          }).toList(),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: items.map((item) {
+                return Expanded(child: _StatusSummaryItem(data: item));
+              }).toList(),
+            ),
+
+            if (action != null) ...[
+              const SizedBox(height: 12),
+              const Divider(height: 1),
+              const SizedBox(height: 12),
+              SizedBox(width: double.infinity, child: action!),
+            ],
+          ],
         ),
       ),
     );

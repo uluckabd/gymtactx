@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/coach/dashboard/view/coach_dashboard_page.dart';
 import 'package:gymtactx/features/coach/gym/view/coach_gym_page.dart';
-import 'package:gymtactx/features/coach/members/view/coach_members_page.dart';
+import 'package:gymtactx/features/coach/main/view/coach_members_page.dart';
 import 'package:gymtactx/features/main/widget/app_bottom_navigation_bar.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
@@ -62,7 +62,8 @@ class _CoachMainPageState extends State<CoachMainPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(top: false, child: _buildPageContent()),
+      extendBody: true,
+      body: SafeArea(top: false, bottom: false, child: _buildPageContent()),
       bottomNavigationBar: _buildNavigationBar(),
     );
   }
