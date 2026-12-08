@@ -8,6 +8,7 @@ import 'package:gymtactx/product/animation/app_animation_duration.dart';
 import 'package:gymtactx/features/coach/main/controller/coach_navigation_controller.dart';
 import 'package:gymtactx/features/coach/main/model/coach_navigation_tab.dart';
 import 'package:gymtactx/features/coach/dashboard/data/mock_coach_dashboard_repository.dart';
+import 'package:gymtactx/features/coach/programs/view/coach_programs_page.dart';
 
 class CoachMainPage extends StatefulWidget {
   const CoachMainPage({super.key, required this.gymId, required this.coachId});
@@ -131,6 +132,8 @@ class _CoachMainPageState extends State<CoachMainPage>
           coachId: widget.coachId,
           trainerName: 'Demo Antrenör',
         );
+      case CoachNavigationTab.programs:
+        return const CoachProgramsPage();
 
       default:
         return const SizedBox.shrink();

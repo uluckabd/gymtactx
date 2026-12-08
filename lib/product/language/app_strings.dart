@@ -1447,4 +1447,55 @@ class AppStrings {
       'Mevcut bağlantı kodu geçersiz hale gelecektir.';
 
   final String memberLinkCodeError = 'Bağlantı kodu oluşturulamadı.';
+  final String readyTrainingPrograms = 'Hazır Antrenman Programları';
+  final String inspectTrainingProgram = 'Programı incele';
+  final String templateFullBody = 'Full Body';
+  final String templateFullBodyDescription = 'Tüm Vücut';
+
+  final String templateStrength = 'Güç';
+  final String templateStrengthDescription = 'Kuvvet Antrenmanı';
+
+  final String templateCardio = 'Kardiyo';
+  final String templateCardioDescription = 'Dayanıklılık';
+
+  final String templateHypertrophy = 'Hipertrofi';
+  final String templateHypertrophyDescription = 'Kas Geliştirme';
+
+  final String templatePushPullLegs = 'Push Pull Legs';
+  final String templatePushPullLegsDescription = 'Bölgesel Program';
+
+  final String templateTrainerName = 'GymtactX';
+  final String coachProgramsTitle = 'Programlar';
+  final String templateSaveChanges = 'Değişiklikleri Kaydet';
+  final String templateDurationLabel = 'Hafta';
+  final String templateTrainingDaysLabel = 'Antrenman Günü';
+  final String templateExerciseCountLabel = 'Hareket';
+  final String libraryAddExercise = 'Yeni Hareket Ekle';
+  final String librarySearchExercise = 'Hareket ara...';
+  final String libraryExerciseName = 'Hareket Adı';
+  final String libraryExerciseDescription = 'Hareket Açıklaması';
+  final String libraryExerciseInstructions = 'Uygulama Adımları';
+  final String libraryExerciseEquipment = 'Ekipman';
+  final String libraryExerciseDifficulty = 'Zorluk Seviyesi';
+  final String libraryExerciseCategory = 'Hareket Türü';
+  final String libraryMuscleGroup = 'Kas Bölgesi';
+  final String librarySaveExercise = 'Hareketi Kaydet';
+  final String libraryExerciseNameRequired = 'Hareket adını giriniz.';
+  final String libraryExerciseAdded = 'Hareket başarıyla eklendi.';
+  final String libraryExerciseExists = 'Bu hareket zaten kayıtlı.';
+  final String libraryExerciseSaveError = 'Hareket kaydedilemedi.';
+  final String libraryEmptyExercises = 'Hareket bulunamadı.';
+  final String libraryCreateProgram = 'Yeni Program Oluştur';
+  final String libraryCreateCategory = 'Yeni Kategori Oluştur';
+  final String libraryProgramName = 'Program Adı';
+  final String libraryCategoryName = 'Kategori Adı';
+  final String libraryProgramDescription = 'Program Açıklaması';
+  final String libraryProgramWeeks = 'Program Süresi (Hafta)';
+  final String libraryNameRequired = 'Bu alan zorunludur.';
+  final String libraryInvalidDuration = 'Geçerli bir süre giriniz.';
+  final String libraryContinue = 'Devam Et';
+  final String libraryCancel = 'İptal';
+  final String libraryCategoryAdded = 'Kategori başarıyla eklendi.';
+  final String libraryCategorySaveError = 'Kategori kaydedilemedi.';
+  final String libraryNameAlreadyExists = 'Bu isim zaten kayıtlı.';
 }
