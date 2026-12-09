@@ -161,9 +161,8 @@ class _CoachProfilePageState extends State<CoachProfilePage>
                 '${profile.certifications.length} '
                 '${_strings.coachProfessionalRecordCount}',
             icon: LucideIcons.award,
-            onTap: () => _openProfessionalItems(
-              CoachProfessionalItemType.certification,
-            ),
+            onTap: () =>
+                _openProfessionalItems(CoachProfessionalItemType.certification),
           ),
           _CoachProfileMenuItem(
             title: _strings.coachIndividualLessons,
@@ -290,9 +289,9 @@ class _CoachProfilePageState extends State<CoachProfilePage>
 
     _profile.value = result;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(_strings.coachProfileUpdated)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(_strings.coachProfileUpdated)));
   }
 
   // Ders listesine geçiş
