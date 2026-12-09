@@ -1614,4 +1614,27 @@ class AppStrings {
 
   final String coachProfessionalSave = 'Kaydet';
   final String coachProfessionalRecordCount = 'kayıt';
+  final String coachLiveMachineUsage = 'Anlık Makine Yoğunluğu';
+  final String coachOperationalMachines = 'Toplam';
+  final String coachOccupiedMachines = 'Kullanımda';
+  final String coachAvailableMachines = 'Müsait';
+  final String coachMachineDemoData = 'Örnek veri';
+  final String coachMachineForecastTitle = 'Tahmini Makine Yoğunluğu';
+
+  final String coachMachineForecastDescription = 'Gün ve saat seçerek incele.';
+
+  final String coachMachineForecastHour = 'Tahmini saat';
+  final String coachMachineHourlyForecast = 'Makineye Özel Saatlik Yoğunluk';
+
+  final String coachMachineForecastDemo = 'Örnek tahmin verileri';
+
+  final List<String> coachForecastWeekdays = const [
+    'Pzt',
+    'Sal',
+    'Çar',
+    'Per',
+    'Cum',
+    'Cmt',
+    'Paz',
+  ];
 }

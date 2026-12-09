@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/exercise_catalog/model/exercise_library_category.dart';
+import 'package:gymtactx/product/constants/program_card_colors.dart';
 import 'package:gymtactx/product/constants/program_icons.dart';
 
 class ExerciseLibraryCategoryCard extends StatelessWidget {
@@ -16,8 +17,13 @@ class ExerciseLibraryCategoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    final accentColor = ProgramCardColors.forCategory(context, category.id);
+
     return Card(
       margin: EdgeInsets.zero,
+      color: ProgramCardColors.background(context, accentColor),
+      shape: ProgramCardColors.shape(accentColor),
+      surfaceTintColor: Colors.transparent,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -28,8 +34,8 @@ class ExerciseLibraryCategoryCard extends StatelessWidget {
             children: [
               Icon(
                 ProgramIcons.resolve(category.iconKey),
+                color: accentColor,
                 size: 28,
-                color: theme.colorScheme.primary,
               ),
 
               const SizedBox(height: 8),
@@ -39,7 +45,7 @@ class ExerciseLibraryCategoryCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelLarge,
+                style: theme.textTheme.labelMedium,
               ),
             ],
           ),

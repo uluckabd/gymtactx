@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/program/model/training_program_template.dart';
+import 'package:gymtactx/product/constants/program_card_colors.dart';
 import 'package:gymtactx/product/language/app_strings.dart';
 
 class TrainingProgramTemplateCard extends StatelessWidget {
@@ -28,8 +29,11 @@ class TrainingProgramTemplateCard extends StatelessWidget {
     return SizedBox(
       width: _width,
       child: Card(
-        margin: EdgeInsets.zero,
+        color: ProgramCardColors.background(context, accentColor),
+        shape: ProgramCardColors.shape(accentColor),
+        surfaceTintColor: Colors.transparent,
         clipBehavior: Clip.antiAlias,
+        margin: EdgeInsets.zero,
         child: InkWell(
           onTap: onTap,
           child: Padding(

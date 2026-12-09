@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:gymtactx/features/coach/dashboard/view/coach_dashboard_page.dart';
 import 'package:gymtactx/features/coach/gym/view/coach_gym_page.dart';
 import 'package:gymtactx/features/coach/main/view/coach_members_page.dart';
+import 'package:gymtactx/features/coach/profile/view/coach_profile_page.dart';
+import 'package:gymtactx/features/gym_inventory/data/gym_machine_mock_data.dart';
+import 'package:gymtactx/features/gym_inventory/data/gym_machine_repository.dart';
 import 'package:gymtactx/features/main/widget/app_bottom_navigation_bar.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
@@ -23,6 +26,7 @@ class CoachMainPage extends StatefulWidget {
 class _CoachMainPageState extends State<CoachMainPage>
     with SingleTickerProviderStateMixin {
   final _dashboardRepository = MockCoachDashboardRepository();
+  late GymMachineRepository _machineRepository;
   late final CoachNavigationController _navigationController;
   late final AnimationController _tabAnimationController;
   late final Animation<double> _tabFadeAnimation;
@@ -34,6 +38,7 @@ class _CoachMainPageState extends State<CoachMainPage>
     super.initState();
 
     _navigationController = CoachNavigationController();
+    _machineRepository = _createMachineRepository();
 
     _pages[CoachNavigationTab.home] = _createPage(CoachNavigationTab.home);
 
@@ -49,6 +54,32 @@ class _CoachMainPageState extends State<CoachMainPage>
         end: 1.0,
       ).chain(CurveTween(curve: AppAnimationCurve.entrance)),
     );
+  }
+
+  GymMachineRepository _createMachineRepository() {
+    return GymMachineRepository(
+      gymId: widget.gymId,
+      initialMachines: GymMachineMockData.getMachines(widget.gymId),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant CoachMainPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.gymId != widget.gymId) {
+      _machineRepository.dispose();
+      _machineRepository = _createMachineRepository();
+    }
+
+    if (oldWidget.gymId != widget.gymId ||
+        oldWidget.coachId != widget.coachId) {
+      _pages.clear();
+
+      final selectedTab = _navigationController.selectedTab.value;
+
+      _pages[selectedTab] = _createPage(selectedTab);
+    }
   }
 
   @override
@@ -78,6 +109,7 @@ class _CoachMainPageState extends State<CoachMainPage>
         valueListenable: _navigationController.selectedTab,
         builder: (context, selectedTab, child) {
           return IndexedStack(
+            key: ValueKey((widget.gymId, widget.coachId)),
             index: selectedTab.index,
             children: [
               for (final tab in CoachNavigationTab.values)
@@ -115,6 +147,7 @@ class _CoachMainPageState extends State<CoachMainPage>
           gymId: widget.gymId,
           coachId: widget.coachId,
           repository: _dashboardRepository,
+          machineRepository: _machineRepository,
           isDemo: true,
         );
 
@@ -122,6 +155,7 @@ class _CoachMainPageState extends State<CoachMainPage>
         return CoachGymPage(
           gymId: widget.gymId,
           coachId: widget.coachId,
+          machineRepository: _machineRepository,
           loadDashboard: (gymId) =>
               _dashboardRepository.fetchDashboard(gymId: gymId),
         );
@@ -135,8 +169,8 @@ class _CoachMainPageState extends State<CoachMainPage>
       case CoachNavigationTab.programs:
         return const CoachProgramsPage();
 
-      default:
-        return const SizedBox.shrink();
+      case CoachNavigationTab.profile:
+        return CoachProfilePage(gymId: widget.gymId, coachId: widget.coachId);
     }
   }
 
@@ -164,6 +198,7 @@ class _CoachMainPageState extends State<CoachMainPage>
 
   @override
   void dispose() {
+    _machineRepository.dispose();
     _navigationController.dispose();
     _tabAnimationController.dispose();
     super.dispose();

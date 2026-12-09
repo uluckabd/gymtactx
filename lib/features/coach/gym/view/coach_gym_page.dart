@@ -4,7 +4,7 @@ import 'package:gymtactx/features/announcements/widget/gym_announcement_card.dar
 import 'package:gymtactx/features/coach/dashboard/model/coach_dashboard_model.dart';
 import 'package:gymtactx/features/coach/gym/widget/coach_gym_info_card.dart';
 import 'package:gymtactx/features/explore/model/gym_announcement.dart';
-import 'package:gymtactx/features/gym_inventory/data/gym_machine_mock_data.dart';
+import 'package:gymtactx/features/gym_inventory/data/gym_machine_repository.dart';
 import 'package:gymtactx/features/gym_inventory/model/gym_machine.dart';
 import 'package:gymtactx/features/gym_inventory/widget/gym_inventory_summary.dart';
 import 'package:gymtactx/features/gym_inventory/widget/gym_machine_status.dart';
@@ -20,10 +20,12 @@ class CoachGymPage extends StatefulWidget {
     required this.gymId,
     required this.coachId,
     required this.loadDashboard,
+    required this.machineRepository,
   });
 
   final String gymId;
   final String coachId;
+  final GymMachineRepository machineRepository;
 
   final Future<CoachDashboardModel> Function(String gymId) loadDashboard;
 
@@ -38,7 +40,6 @@ class _CoachGymPageState extends State<CoachGymPage> {
   static const double _spacing = 20;
   static const int _previewMachineCount = 4;
 
-  late List<GymMachine> _machines;
   late List<GymAnnouncement> _announcements;
   late Future<CoachDashboardModel> _dashboardFuture;
 
@@ -63,8 +64,6 @@ class _CoachGymPageState extends State<CoachGymPage> {
 
   void _loadData() {
     _dashboardFuture = widget.loadDashboard(widget.gymId);
-
-    _machines = GymMachineMockData.getMachines(widget.gymId);
 
     _announcements = GymAnnouncementMockData.getAnnouncements(
       widget.gymId,
@@ -127,45 +126,58 @@ class _CoachGymPageState extends State<CoachGymPage> {
   // Makine envanteri
 
   Widget _buildInventorySection() {
+    return ListenableBuilder(
+      listenable: widget.machineRepository,
+      builder: (context, child) {
+        final machines = widget.machineRepository.gymId == widget.gymId
+            ? widget.machineRepository.machines
+            : const <GymMachine>[];
+        return _buildInventory(machines);
+      },
+    );
+  }
+
+  Widget _buildInventory(List<GymMachine> machines) {
+    final counts = List.filled(GymMachineStatus.values.length, 0);
+    for (final machine in machines) {
+      counts[machine.status.index]++;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader(
           title: _strings.gymInventoryTitle,
-          action: _buildInventoryAction(),
+          action: _buildInventoryAction(machines.length),
         ),
 
         const SizedBox(height: 12),
 
         GymInventorySummary(
-          activeCount: _countMachines(GymMachineStatus.active),
-          faultyCount: _countMachines(GymMachineStatus.faulty),
-          maintenanceCount: _countMachines(GymMachineStatus.underMaintenance),
+          activeCount: counts[GymMachineStatus.active.index],
+          faultyCount: counts[GymMachineStatus.faulty.index],
+          maintenanceCount: counts[GymMachineStatus.underMaintenance.index],
         ),
 
         const SizedBox(height: 12),
 
-        _buildMachineList(),
+        _buildMachineList(machines),
       ],
     );
   }
 
-  int _countMachines(GymMachineStatus status) {
-    return _machines.where((machine) => machine.status == status).length;
-  }
-
-  Widget _buildInventoryAction() {
+  Widget _buildInventoryAction(int machineCount) {
     return ValueListenableBuilder<bool>(
       valueListenable: _showAllMachines,
       builder: (context, showAll, child) {
         return TextButton(
-          onPressed: _machines.length > _previewMachineCount
+          onPressed: machineCount > _previewMachineCount
               ? () {
                   _showAllMachines.value = !showAll;
                 }
               : null,
           child: Text(
-            showAll
+            showAll && machineCount > _previewMachineCount
                 ? _strings.gymInventoryShowLess
                 : _strings.gymInventoryViewAll,
           ),
@@ -174,17 +186,17 @@ class _CoachGymPageState extends State<CoachGymPage> {
     );
   }
 
-  Widget _buildMachineList() {
+  Widget _buildMachineList(List<GymMachine> inventory) {
     return ValueListenableBuilder<bool>(
       valueListenable: _showAllMachines,
       builder: (context, showAll, child) {
-        if (_machines.isEmpty) {
+        if (inventory.isEmpty) {
           return Center(child: Text(_strings.gymInventoryEmpty));
         }
 
         final machines = showAll
-            ? _machines
-            : _machines.take(_previewMachineCount).toList();
+            ? inventory
+            : inventory.take(_previewMachineCount).toList();
 
         return Card(
           child: Column(

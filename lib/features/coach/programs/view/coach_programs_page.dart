@@ -10,6 +10,7 @@ import 'package:gymtactx/features/program/model/training_program.dart';
 import 'package:gymtactx/features/program/model/training_program_template.dart';
 import 'package:gymtactx/features/program/view/training_program_template_detail_page.dart';
 import 'package:gymtactx/features/program/widget/training_program_template_card.dart';
+import 'package:gymtactx/product/constants/program_card_colors.dart';
 import 'package:gymtactx/product/constants/program_icons.dart';
 import 'package:gymtactx/product/language/app_strings.dart';
 
@@ -139,9 +140,10 @@ class _CoachProgramsPageState extends State<CoachProgramsPage>
                   child: TrainingProgramTemplateCard(
                     template: template,
                     icon: ProgramIcons.resolve(template.iconKey),
-                    accentColor: _resolveProgramColor(
+                    accentColor: ProgramCardColors.forTemplate(
                       context,
-                      template.iconKey,
+                      id: template.id,
+                      iconKey: template.iconKey,
                     ),
                     onTap: () => _openProgram(template),
                   ),
@@ -227,26 +229,6 @@ class _CoachProgramsPageState extends State<CoachProgramsPage>
         );
       },
     );
-  }
-
-  // Tema uyumlu program renkleri
-
-  Color _resolveProgramColor(BuildContext context, String iconKey) {
-    final colors = Theme.of(context).colorScheme;
-
-    switch (iconKey) {
-      case 'biceps-flexed':
-        return colors.secondary;
-
-      case 'heart-pulse':
-        return colors.error;
-
-      case 'chart-no-axes-column-increasing':
-        return colors.tertiary;
-
-      default:
-        return colors.primary;
-    }
   }
 
   // Yeni hazır program oluşturma

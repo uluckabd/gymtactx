@@ -280,7 +280,7 @@ class _LiveUsageCardState extends State<LiveUsageCard> {
               delay:
                   AppAnimationDuration.staggerInterval *
                   index.clamp(0, 4).toInt(),
-              child: _LiveEquipmentUsageItem(usage: usage),
+              child: LiveEquipmentUsageItem(usage: usage),
             ),
           );
         },
@@ -547,8 +547,8 @@ class _LiveExerciseUsageItem extends StatelessWidget {
 
 // Ekipman kullanım satırı
 
-class _LiveEquipmentUsageItem extends StatelessWidget {
-  const _LiveEquipmentUsageItem({required this.usage});
+class LiveEquipmentUsageItem extends StatelessWidget {
+  const LiveEquipmentUsageItem({required this.usage, super.key});
 
   final LiveEquipmentUsage usage;
 
