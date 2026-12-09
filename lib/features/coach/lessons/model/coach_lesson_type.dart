@@ -1,0 +1,1 @@
+enum CoachLessonType { individual, group }

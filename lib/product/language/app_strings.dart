@@ -1498,4 +1498,120 @@ class AppStrings {
   final String libraryCategoryAdded = 'Kategori başarıyla eklendi.';
   final String libraryCategorySaveError = 'Kategori kaydedilemedi.';
   final String libraryNameAlreadyExists = 'Bu isim zaten kayıtlı.';
+  final String coachIndividualLessons = 'Birebir Dersler';
+  final String coachGroupLessons = 'Grup Dersleri';
+  final String coachLessonCount = 'Ders';
+  final String coachTotalLessons = 'Toplam';
+  final String coachActiveLessons = 'Aktif';
+  final String coachPassiveLessons = 'Pasif';
+  final String coachAddLesson = 'Yeni Ders Ekle';
+  final String coachEditLesson = 'Dersi Düzenle';
+  final String coachDeleteLesson = 'Dersi Sil';
+  final String coachEmptyLessons = 'Henüz ders eklenmedi.';
+  final String coachLessonMinutes = 'dakika';
+  final String coachLessonCapacity = 'kişilik';
+  final String coachLessonStudent = 'Öğrenci';
+  final String coachDeleteLessonConfirmation =
+      'Bu dersi silmek istediğinize emin misiniz?';
+  final String coachCancelAction = 'İptal';
+  final String coachConfirmDelete = 'Sil';
+  final String coachMyLessons = 'Derslerim';
+  // Antrenör profil metinleri
+
+  final String coachProfileRole = 'Antrenör';
+  final String coachProfessionalInformation = 'Mesleki Bilgiler';
+  final String coachProfileGym = 'Bağlı Olduğum Salon';
+  final String coachSpecialization = 'Uzmanlık Alanlarım';
+  final String coachCertifications = 'Sertifikalarım';
+  final String coachBiography = 'Hakkımda';
+  final String coachEditProfile = 'Profili Düzenle';
+  final String coachAccountSettings = 'Hesap ve Ayarlar';
+  // Antrenör ders oluşturma
+
+  final String coachLessonName = 'Ders adı';
+  final String coachLessonDescription = 'Ders açıklaması';
+  final String coachLessonDuration = 'Süre (dakika)';
+  final String coachLessonParticipantCapacity = 'Katılımcı kapasitesi';
+
+  final String coachStudentUsername = 'Öğrenci kullanıcı adı';
+  final String coachStudentFirstName = 'Öğrenci adı';
+  final String coachStudentLastName = 'Öğrenci soyadı';
+
+  final String coachCreateLesson = 'Dersi Oluştur';
+  final String coachSaveLesson = 'Değişiklikleri Kaydet';
+
+  final String coachLessonRequiredField = 'Bu alan zorunludur.';
+  final String coachLessonInvalidDuration = 'Geçerli bir süre giriniz.';
+  final String coachLessonInvalidCapacity = 'Kapasite en az 2 kişi olmalıdır.';
+
+  final String coachStudentNotFound = 'Öğrenci bilgileri eşleşmedi.';
+
+  final String coachIndividualNotificationInfo =
+      'Bildirim hedefi: Seçilen öğrenci';
+
+  final String coachGroupNotificationInfo =
+      'Duyuru hedefi: Salona kayıtlı tüm üyeler';
+
+  final String coachLessonCreated = 'Ders oluşturuldu.';
+  final String coachLessonUpdated = 'Ders güncellendi.';
+  final String coachLessonSaveError = 'Ders kaydedilemedi.';
+  // Ders bildirimleri
+
+  final String coachIndividualLessonNotificationTitle = 'Yeni Birebir Ders';
+
+  final String coachGroupLessonNotificationTitle = 'Yeni Grup Dersi';
+
+  final String coachIndividualLessonNotificationBody =
+      'Antrenörünüz sizin için yeni bir birebir ders oluşturdu:';
+
+  final String coachGroupLessonNotificationBody =
+      'Salonunuzda yeni bir grup dersi oluşturuldu:';
+
+  final String coachNotificationPrepared =
+      'Ders oluşturuldu ve demo bildirimi kaydedildi.';
+
+  final String coachNotificationPreview = 'Bildirim Önizlemesi';
+
+  final String coachSelectPreviewStudent = 'Öğrenci hesabı seçiniz';
+
+  final String coachNoLessonNotifications =
+      'Bu öğrenciye ait ders bildirimi bulunmuyor.';
+
+  final String coachClosePreview = 'Kapat';
+  // Antrenör profil düzenleme
+
+  final String coachProfileFirstName = 'Ad';
+  final String coachProfileLastName = 'Soyad';
+  final String coachProfileEmail = 'E-posta';
+  final String coachProfilePhone = 'Telefon Numarası';
+  final String coachProfilePersonalInformation = 'Kişisel Bilgiler';
+
+  final String coachProfileSaveChanges = 'Değişiklikleri Kaydet';
+
+  final String coachProfileUpdated = 'Profil bilgileriniz güncellendi.';
+
+  final String coachProfileRequiredField = 'Bu alan zorunludur.';
+
+  final String coachProfileInvalidEmail = 'Geçerli bir e-posta adresi giriniz.';
+  // Antrenör mesleki bilgiler
+
+  final String coachAddSpecialization = 'Uzmanlık Ekle';
+  final String coachAddCertification = 'Sertifika Ekle';
+
+  final String coachSpecializationName = 'Uzmanlık Alanı';
+  final String coachCertificationName = 'Sertifika Adı';
+  final String coachCertificationIssuer = 'Belgeyi Veren Kurum';
+
+  final String coachEditProfessionalItem = 'Düzenle';
+  final String coachDeleteProfessionalItem = 'Kaydı Sil';
+
+  final String coachProfessionalEmpty = 'Henüz kayıt eklenmedi.';
+
+  final String coachProfessionalDuplicate = 'Bu kayıt zaten mevcut.';
+
+  final String coachProfessionalDeleteConfirmation =
+      'Bu kaydı silmek istediğinize emin misiniz?';
+
+  final String coachProfessionalSave = 'Kaydet';
+  final String coachProfessionalRecordCount = 'kayıt';
 }

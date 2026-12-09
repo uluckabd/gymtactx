@@ -53,10 +53,19 @@ void main() {
   testWidgets('restored signed-out startup uses Login as the root route', (
     tester,
   ) async {
+    final session = AppSession.shared;
+    session.startVerified((
+      accountId: 'previous-account',
+      gymId: 'previous-gym',
+      memberId: 'previous-member',
+    ));
+    addTearDown(() => session.start(AppSession.demoIdentity));
     await tester.pumpWidget(
       const GymtactXApp(startup: StartupPolicy.restored(hasSession: false)),
     );
     final login = find.byType(LoginPage);
+    expect(session.identity, isNull);
+    expect(session.kind, isNull);
     expect(login, findsOneWidget);
     expect(find.byType(MainPage), findsNothing);
     expect(Navigator.of(tester.element(login)).canPop(), isFalse);

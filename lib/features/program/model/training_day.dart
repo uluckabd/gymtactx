@@ -17,6 +17,11 @@ class TrainingDay {
   bool get isEmpty => exercises.isEmpty;
 
   TrainingDay copyWith({int? dayNumber, List<Exercise>? exercises}) {
+    if ((dayNumber == null || dayNumber == this.dayNumber) &&
+        (exercises == null || identical(exercises, this.exercises))) {
+      return this;
+    }
+
     return TrainingDay(
       id: id,
       dayNumber: dayNumber ?? this.dayNumber,

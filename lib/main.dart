@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/coach/main/view/coach_main_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'features/auth/session/app_session.dart';
 import 'features/auth/session/startup_policy.dart';
 import 'features/auth/view/login_page.dart';
 import 'package:gymtactx/features/main/view/main_page.dart';
@@ -53,10 +54,34 @@ class GymtactXApp extends StatefulWidget {
 class _GymtactXAppState extends State<GymtactXApp> {
   final _strings = const AppStrings();
 
+  late final Widget _startupPage;
+
   late final ThemeController _themeController = ThemeController(
     initialTheme: widget.initialTheme,
     persist: widget.themePreferences?.write,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    if (kDebugMode && widget.coachPreview) {
+      _startupPage = const CoachMainPage(
+        gymId: 'gym_001',
+        coachId: 'coach_001',
+      );
+      return;
+    }
+
+    final session = AppSession.shared;
+    switch (widget.startup.destination) {
+      case StartupDestination.main:
+        if (session.identity == null) session.start(AppSession.demoIdentity);
+        _startupPage = const MainPage();
+      case StartupDestination.login:
+        session.end();
+        _startupPage = const LoginPage();
+    }
+  }
 
   @override
   void dispose() {
@@ -70,12 +95,7 @@ class _GymtactXAppState extends State<GymtactXApp> {
       controller: _themeController,
       child: ListenableBuilder(
         listenable: _themeController,
-        child: kDebugMode && widget.coachPreview
-            ? const CoachMainPage(gymId: 'gym_001', coachId: 'coach_001')
-            : switch (widget.startup.destination) {
-                StartupDestination.main => const MainPage(),
-                StartupDestination.login => const LoginPage(),
-              },
+        child: _startupPage,
         builder: (context, child) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
@@ -86,7 +106,7 @@ class _GymtactXAppState extends State<GymtactXApp> {
                 ? Duration.zero
                 : AppAnimationDuration.theme,
             themeAnimationCurve: AppAnimationCurve.smooth,
-            home: CoachMainPage(gymId: 'gym_001', coachId: 'coach_001'),
+            home: child,
           );
         },
       ),

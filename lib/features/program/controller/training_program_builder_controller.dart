@@ -13,9 +13,11 @@ class TrainingProgramBuilderController {
 
   int _nextDayId = 2;
 
-  final _trainingDays = ValueNotifier<List<TrainingDay>>([
-    TrainingDay(id: 'day_1', dayNumber: 1, exercises: const []),
-  ]);
+  final _trainingDays = ValueNotifier<List<TrainingDay>>(
+    List.unmodifiable([
+      TrainingDay(id: 'day_1', dayNumber: 1, exercises: const []),
+    ]),
+  );
 
   final _selectedGoal = ValueNotifier<ProgramRequestGoal>(
     ProgramRequestGoal.generalFitness,
@@ -79,13 +81,13 @@ class TrainingProgramBuilderController {
 
   void addDay() {
     final days = [..._trainingDays.value];
+    String id;
+    do {
+      id = 'day_${_nextDayId++}';
+    } while (days.any((day) => day.id == id));
 
     days.add(
-      TrainingDay(
-        id: 'day_${_nextDayId++}',
-        dayNumber: days.length + 1,
-        exercises: const [],
-      ),
+      TrainingDay(id: id, dayNumber: days.length + 1, exercises: const []),
     );
 
     _trainingDays.value = List.unmodifiable(days);
@@ -161,6 +163,8 @@ class TrainingProgramBuilderController {
   // Hareket silme
 
   void removeExercise(String exerciseId) {
+    if (!containsExercise(exerciseId)) return;
+
     final exercises = selectedDay.exercises
         .where((exercise) => exercise.id != exerciseId)
         .toList();
@@ -224,12 +228,7 @@ class TrainingProgramBuilderController {
     _selectedDayIndex.value = 0;
 
     _trainingDays.value = List.unmodifiable([
-      for (int i = 0; i < days.length; i++)
-        TrainingDay(
-          id: 'day_${i + 1}',
-          dayNumber: i + 1,
-          exercises: days[i].exercises,
-        ),
+      for (int i = 0; i < days.length; i++) days[i].copyWith(dayNumber: i + 1),
     ]);
 
     _nextDayId = days.length + 1;

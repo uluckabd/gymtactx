@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:gymtactx/features/profile/widget/profile_avatar_image.dart';
 import 'package:gymtactx/features/profile/formatting/username_label.dart';
 import 'package:gymtactx/features/auth/view/login_page.dart';
+import 'package:gymtactx/features/settings/model/settings_account_info.dart';
 import 'package:gymtactx/product/animation/app_page_transition.dart';
 
 import '../../../product/animation/app_animation_curve.dart';
@@ -19,16 +20,47 @@ import '../widget/settings_section.dart';
 import '../../notifications/view/notification_settings_page.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key, required this.profile});
+  const SettingsPage({
+    super.key,
+    required UserProfile profile,
+    this.onPersonalDetails,
+    this.showMeasurementUnits = true,
+  }) : _memberProfile = profile,
+       _accountInfo = null;
 
-  final UserProfile profile;
+  const SettingsPage.forAccount({
+    super.key,
+    required SettingsAccountInfo accountInfo,
+    required this.onPersonalDetails,
+    this.showMeasurementUnits = true,
+  }) : _accountInfo = accountInfo,
+       _memberProfile = null;
+
+  final UserProfile? _memberProfile;
+  final SettingsAccountInfo? _accountInfo;
+
+  final VoidCallback? onPersonalDetails;
+  final bool showMeasurementUnits;
+
+  SettingsAccountInfo get accountInfo {
+    final account = _accountInfo;
+
+    if (account != null) return account;
+
+    final member = _memberProfile!;
+    return SettingsAccountInfo(
+      title: formatUsername(member.username),
+      subtitle: member.fullName,
+      profileImageUrl: member.profileImageUrl,
+    );
+  }
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  UserProfile get profile => widget.profile;
+  SettingsAccountInfo get profile => widget.accountInfo;
   bool _isConfirmationOpen = false;
   bool _isLoggingOut = false;
 
@@ -147,12 +179,13 @@ class _SettingsPageState extends State<SettingsPage> {
           value: _strings.turkish,
           onTap: _handleLanguage,
         ),
-        SettingsItem(
-          title: _strings.measurementUnits,
-          icon: Icons.straighten,
-          value: _strings.metricUnits,
-          onTap: _handleMeasurementUnits,
-        ),
+        if (widget.showMeasurementUnits)
+          SettingsItem(
+            title: _strings.measurementUnits,
+            icon: Icons.straighten,
+            value: _strings.metricUnits,
+            onTap: _handleMeasurementUnits,
+          ),
         SettingsItem(
           title: _strings.appearance,
           icon: Icons.palette_outlined,
@@ -249,7 +282,7 @@ class _SettingsPageState extends State<SettingsPage> {
   // Yönlendirme işlemleri
 
   void _handlePersonalDetails() {
-    // Kişisel bilgiler sayfası.
+    widget.onPersonalDetails?.call();
   }
 
   void _handleChangePassword() {
@@ -421,7 +454,7 @@ class _SettingsPageState extends State<SettingsPage> {
 class _SettingsProfileCard extends StatelessWidget {
   const _SettingsProfileCard({required this.profile, required this.onTap});
 
-  final UserProfile profile;
+  final SettingsAccountInfo profile;
   final VoidCallback onTap;
 
   final _strings = const AppStrings();
@@ -506,7 +539,7 @@ class _SettingsProfileCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          formatUsername(profile.username),
+          profile.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: textTheme.titleMedium?.copyWith(
@@ -516,7 +549,7 @@ class _SettingsProfileCard extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          profile.fullName,
+          profile.subtitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: textTheme.bodyMedium,

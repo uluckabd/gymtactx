@@ -192,6 +192,8 @@ class CoachMembersController {
           program.gymId != gymId ||
           program.coachId != coachId ||
           program.memberId != member.id ||
+          program.totalExerciseCount == 0 ||
+          program.durationWeeks <= 0 ||
           _trainingPrograms.containsKey(program.id)) {
         return false;
       }

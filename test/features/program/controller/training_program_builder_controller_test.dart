@@ -107,6 +107,7 @@ void main() {
 
       expect(controller.selectedDayIndex.value, 0);
       expect(controller.selectedGoal.value, goal);
+      expect(controller.selectedDay, same(day));
       expect(controller.selectedDay.exercises, [squat]);
       controller.addDay();
       expect(
