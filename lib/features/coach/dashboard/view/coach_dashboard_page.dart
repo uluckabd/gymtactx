@@ -1,3 +1,6 @@
+import '../../../machine_intelligence/controller/machine_controller.dart';
+import '../../../machine_intelligence/view/machine_intelligence_page.dart';
+import '../../../machine_faults/data/machine_fault_store.dart';
 import 'package:flutter/material.dart';
 import '../../../athlete_intelligence/view/coach_athlete_intelligence_page.dart';
 import 'package:gymtactx/features/coach/dashboard/controller/coach_dashboard_controller.dart';
@@ -35,6 +38,8 @@ class CoachDashboardPage extends StatefulWidget {
     required this.coachId,
     required this.repository,
     required this.machineRepository,
+    this.faultStore,
+    this.intelligence,
     this.isDemo = false,
   });
 
@@ -42,6 +47,8 @@ class CoachDashboardPage extends StatefulWidget {
   final String coachId;
   final CoachDashboardRepository repository;
   final GymMachineRepository machineRepository;
+  final MachineFaultStore? faultStore;
+  final MachineController? intelligence;
   final bool isDemo;
 
   @override
@@ -161,9 +168,16 @@ class _CoachDashboardPageState extends State<CoachDashboardPage> {
   }
 
   void _openMachineFaults() {
+    final store = widget.faultStore;
+    if (store == null ||
+        store.gymId != widget.gymId ||
+        store.coachId != widget.coachId ||
+        !store.isCurrent()) {
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (context) => MachineFaultsPage(gymId: widget.gymId),
+        builder: (context) => MachineFaultsPage(store: store),
       ),
     );
   }
@@ -219,6 +233,14 @@ class _CoachDashboardPageState extends State<CoachDashboardPage> {
                     const SizedBox(height: _sectionSpacing),
 
                     _buildMachineUsageSection(),
+
+                    if (widget.intelligence case final intelligence?) ...[
+                      const SizedBox(height: _sectionSpacing),
+                      _buildAnimatedSection(
+                        index: 5,
+                        child: MachineDashboardCard(intelligence),
+                      ),
+                    ],
 
                     if (widget.isDemo) ...[
                       const SizedBox(height: _sectionSpacing),

@@ -1,6 +1,290 @@
 class AppStrings {
   const AppStrings();
 
+  // Machine Intelligence
+  final String miMore = 'Daha fazla göster';
+  final String miTitle = 'Machine Intelligence';
+  final String miOverview = 'Genel bakış';
+  final String miGym = 'Salon özeti';
+  final String miDemo = 'Demo · Örnek veriler';
+  final String miDemoInfo = 'Demo · Kullanım sınırı örnektir. Değişiklikler bu oturumda saklanır.';
+  final String miMissing = 'Yeterli veri yok';
+  final String miNoForecast = 'Bu dönem için yeterli tahmin verisi yok.';
+  final String miError = 'Analiz yüklenemedi.';
+  final String miClosed = 'Bu oturumda erişim yok.';
+  final String miDetails = 'Detayları incele';
+  final String miRisk = 'Arıza risk göstergesi';
+  final String miWarning = '0–100 inceleme göstergesidir. Arıza olasılığı veya güvenlik garantisi değildir.';
+  final String miBlocked = 'Tahmin için yetkili kullanım onayı gerekiyor.';
+  final String miToday = 'Bugün';
+  final String miPast = 'Geçmiş';
+  final String miFuture = 'Tahmin';
+  final String miQuality = 'Veri yeterliliği';
+  final String miEnd = 'Dönem sonu';
+  final String miChange = 'Gösterge değişimi';
+  final String miPriority = 'Öncelikli inceleme';
+  final String miTech = 'Teknik inceleme';
+  final String miOverdue = 'Gecikmiş bakım';
+  final String miUpcoming = 'Yaklaşan bakım';
+  final String miAvailability = 'Kullanılabilirlik';
+  final String miUtilization = 'Kapasite kullanımı';
+  final String miTotalUsage = 'Toplam kullanım';
+  final String miMachines = 'Fiziksel makineler';
+  final String miSearch = 'Ad, kod veya alan ara';
+  final String miSort = 'Sıralama';
+  final String miFilter = 'Durum filtresi';
+  final String miNoMatch = 'Eşleşen makine yok.';
+  final String miEmpty = 'Kayıt yok';
+  final String miUsage = 'Kullanım analizi';
+  final String miFaults = 'Arıza analizi';
+  final String miForecast = 'Arıza tahmini';
+  final String miMaintenance = 'Bakım yönetimi';
+  final String miCosts = 'Maliyet ve verimlilik';
+  final String miHistory = 'Geçmiş kayıtlar';
+  final String miSim = 'Senaryo simülasyonu';
+  final String miHypothetical = 'Varsayımsal sonuçlar · Gerçek bakım ve envanter kayıtları değişmez.';
+  final String miIntensity = 'Kullanım yoğunluğu';
+  final String miDelay = 'Bakım gecikmesi';
+  final String miServiceDate = 'Varsayımsal bakım tarihi';
+  final String miPeriod = 'Dönem';
+  final String miFactors = 'Göstergeye katkılar';
+  final String miActions = 'Önerilen işlemler';
+  final String miEvents = 'Olaylar';
+  final String miFault = 'Arıza';
+  final String miService = 'Bakım';
+  final String miDaily = 'Günlük kullanım';
+  final String miWeekly = 'Haftalık kullanım';
+  final String miMonthly = 'Aylık kullanım';
+  final String miHourly = 'Saatlik dağılım';
+  final String miWeekday = 'Haftanın günleri';
+  final String miMean = 'Ortalama kullanım';
+  final String miPeaks = 'Yoğun saatler';
+  final String miPrevious = 'Önceki dönem';
+  final String miSince = 'Son bakım sonrası kullanım';
+  final String miCount = 'Kullanım sayısı';
+  final String miPartial = 'Veri kapsamı eksik. Yalnızca kayıtlı süreler gösteriliyor.';
+  final String miCategories = 'Arıza kategorileri';
+  final String miRecurring = 'Tekrarlayan arızalar';
+  final String miResolution = 'Ortalama çözüm süresi';
+  final String miDown = 'Kullanım dışı süre';
+  final String miMtbf = 'MTBF · Arızalar arası çalışma';
+  final String miMttr = 'MTTR · Onarım süresi';
+  final String miRelation = 'Kullanım ve bildirim ilişkisi';
+  final String miBusy = 'Yoğun gün başına bildirim';
+  final String miOther = 'Diğer gün başına bildirim';
+  final String miInferred = 'Metinden çıkarılan kategoriler teknik teşhis değildir. İlişki, nedensellik göstermez.';
+  final String miMonthlyFaults = 'Aylık arıza bildirimleri';
+  final String miTimeline = 'Arıza geçmişi';
+  final String miLast = 'Son tamamlanan bakım';
+  final String miLimit = 'Kullanım limitine ilerleme';
+  final String miEstimate = 'Tahmini bakım';
+  final String miPlanned = 'Planlanan bakım';
+  final String miCalendar = 'Bakım takvimi';
+  final String miServiceHistory = 'Bakım geçmişi';
+  final String miParts = 'Değişen parçalar';
+  final String miNew = 'Bakım planla';
+  final String miMove = 'Tarihi değiştir';
+  final String miStart = 'Başlat';
+  final String miComplete = 'Tamamla';
+  final String miStop = 'Bakımı iptal et';
+  final String miNotes = 'Bakım notları';
+  final String miPartsHint = 'Parçaları virgülle ayırın';
+  final String miPrice = 'Toplam maliyet';
+  final String miCurrency = 'Para birimi';
+  final String miInvalid = 'Tarih, maliyet ve para birimini kontrol edin.';
+  final String miEdit = 'Bilgileri düzenle';
+  final String miConfirm = 'Bakım kaydını iptal etmek istiyor musunuz?';
+  final String miDone = 'Bakım kaydı güncellendi.';
+  final String miSafety = 'Bakımı tamamlamak makineyi kullanıma açmaz.';
+  final String miActual = 'Gerçekleşen bakım giderleri';
+  final String miPerHour = 'Kullanım saati başına';
+  final String miPerUse = 'Kullanım başına';
+  final String miCostTrend = 'Aylık bakım giderleri';
+  final String miProjection = 'Gelecek gider projeksiyonu';
+  final String miKnown = 'Bilinen planlı';
+  final String miProjected = 'Ek tahmin';
+  final String miDistribution = 'Bakım türüne göre giderler';
+  final String miPeers = 'Benzer makineler · Saat başına maliyet';
+  final String miReview = 'Ekonomik inceleme';
+  final String miUnknownCosts = 'Bazı maliyetler eksik. Yalnızca kayıtlı tutarlar gösteriliyor.';
+  final String miReviewNote = 'İnceleme önerisidir. Tek başına yenileme kararı için yeterli değildir.';
+  final String miArchived = 'Geçmiş gösterge için kayıt bulunmuyor.';
+  final String miDemoLimit = 'Örnek bakım politikası';
+  final String miHistoryUsage = 'Kullanım kayıtları';
+  final String miHistoryStatus = 'Durum değişiklikleri';
+  final String miScale = 'Gösterge';
+  final String miTap = 'Bir noktaya dokunarak günü inceleyin.';
+  final String miRefresh = 'Yenile';
+  final String miSessionLimit = 'Kullanım sayısı sınırı';
+  final String miNoPeers = 'Aynı türde karşılaştırılabilir kayıt yok.';
+  final String miMachine = 'Makine';
+  final String miRange = 'Son 90 gün';
+  final String miSuggest = 'Önerilen tarih';
+  final String miTodayValue = 'Bugünkü gösterge';
+  final String miByRisk = 'Risk göstergesi';
+  final String miCalm = 'İnceleme gerektiren ek bulgu yok.';
+  final String miUsageSummary = 'Kullanım yoğunluğu';
+  final String miServiceType = 'Bakım türü';
+  final String miOpenFaults = 'Açık arızalar';
+  final String miPriceHint = 'Para birimini üç harfle girin.';
+  final String miAllRecords = 'Tüm kayıtlar';
+  final String miUnitHour = 'Saat';
+  final String miUnknown = '—';
+  final String miRate = 'Kullanım değişimi';
+  final String miForecastDisclaimer = 'Tahminler kesin gider değildir.';
+  final String miPlanOnly = 'Planlanmış bakım kaydı yok.';
+  final String miUnavailable = 'Bu senaryo için tahmin yok.';
+  final String miChooseDate = 'Tarih seç';
+  final String miScenarios = 'Senaryolar';
+  final String miSelectedDay = 'Seçilen gün';
+  final String miNoService = 'Bakım kaydı bulunmuyor.';
+  final String miComparison = 'Önceki döneme göre';
+  final String miPastService = 'Tamamlanan bakım';
+  final String miMoneyType = 'Para birimi';
+  final String miHourLabel = 'Saat';
+  final String miOngoing = 'Devam ediyor';
+  final List<String> miLevels = const [
+    'Yetersiz veri',
+    'Düşük',
+    'Orta',
+    'Yüksek',
+    'Kritik inceleme',
+  ];
+  final List<String> miQualityLabels = const [
+    'Yetersiz',
+    'Sınırlı',
+    'Yeterli',
+  ];
+  final List<String> miScenario = const [
+    'Mevcut kullanım',
+    'Artan kullanım',
+    'Azalan kullanım',
+    'Bakım yapılırsa',
+    'Bakım gecikirse',
+  ];
+  final List<String> miActionsList = const [
+    'Geçmiş verisi toplayın',
+    'Takibi sürdürün',
+    'Kullanımı inceleyin',
+    'Bakım planını inceleyin',
+    'Tekrarlayan arızaları inceleyin',
+    'Teknik inceleme isteyin',
+    'Yetkili kullanım onayını bekleyin',
+  ];
+  final List<String> miFactor = const [
+    '7 günlük yoğunluk',
+    '30 günlük yoğunluk',
+    '90 günlük yoğunluk',
+    'Kullanım artışı',
+    'Birikimli kullanım',
+    'Uzun kullanım sıklığı',
+    'Bakım sonrası süre',
+    'Aylık bildirim',
+    'Kategori tekrarı',
+    'Çalışma aralığı',
+    'Bakım sonrası tekrar',
+    'Bildirim artışı',
+    'Bakım gecikmesi',
+    'Bakım sınırı',
+    'Son bakımdan geçen süre',
+    'Bakım düzensizliği',
+    'Parça tekrarı',
+    'Kullanım dışı oranı',
+    'Kullanılabilirlik',
+    'Çözüm süresi',
+    'MTBF',
+    'MTTR',
+  ];
+  final List<String> miFilters = const [
+    'Tümü',
+    'Aktif',
+    'Arızalı',
+    'Bakımda',
+    'Öncelikli inceleme',
+    'Yetersiz veri',
+  ];
+  final List<String> miSorts = const [
+    'Gösterge',
+    'Makine adı',
+    'Kullanım süresi',
+  ];
+  final List<String> miTypes = const [
+    'Periyodik',
+    'Önleyici',
+    'Düzeltici',
+    'İnceleme',
+  ];
+  final List<String> miStatuses = const [
+    'Planlandı',
+    'Devam ediyor',
+    'Tamamlandı',
+    'İptal edildi',
+  ];
+  final List<String> miCategory = const [
+    'Mekanik',
+    'Elektrik',
+    'Motor',
+    'Kablo ve makara',
+    'Ağırlık mekanizması',
+    'Ekran ve elektronik',
+    'Aşınma',
+    'Bağlantı elemanları',
+    'Diğer',
+    'Belirsiz',
+  ];
+  final List<String> miWeek = const [
+    'Pzt',
+    'Sal',
+    'Çar',
+    'Per',
+    'Cum',
+    'Cmt',
+    'Paz',
+  ];
+  final List<String> miReasons = const [
+    'Düzenli ve yoğun kullanım',
+    'Düşük kullanım',
+    'Yüksek bakım gideri',
+    'Tekrarlayan yüksek gider',
+    'Sık kesinti',
+    'Uzun kesinti',
+    'Azalan kullanım',
+    'Tekrarlayan arıza',
+    'Bakım sonrası tekrar',
+    'Beklenen ömür doldu',
+  ];
+  final List<String> miPerformance = const [
+    'Yetersiz veri',
+    'Düzenli ve yoğun',
+    'Düşük kullanım',
+    'Yüksek maliyet',
+    'Sık kesinti',
+    'Tekrarlayan arıza',
+    'Öncelikli inceleme',
+    'Normal takip',
+    'Teknik inceleme',
+  ];
+  final List<String> miEvent = const [
+    'Arıza bildirimi',
+    'Bakım tamamlandı',
+    'Planlanan bakım',
+    'Varsayımsal bakım',
+    'Varsayımsal erteleme',
+    'Koşullu açılış',
+  ];
+  String miDays(int days) => '$days gün';
+  String miHours(num hours) => '${formatNumber(hours, decimalPlaces: 1)} sa';
+  String miMinutes(num minutes) => '${formatNumber(minutes, decimalPlaces: 1)} dk';
+  String miHour(int h) => '${h.toString().padLeft(2, '0')}:00';
+  String miJoin(Iterable<String> items) => items.join(' · ');
+  String miMoney(num n, String code) => '${formatNumber(n, decimalPlaces: 2, groupThousands: true)} $code';
+  String miPoints(num n) => '${formatNumber(n, decimalPlaces: 1)} puan';
+  String miPair(String label, String value) => '$label · $value';
+  String miArrow(String from, String to) => '$from → $to';
+  String miRepeats(int count) => '$count tekrar';
+  String miLabel(String label, String text) => '$label\n$text';
+
+
   // Athlete Intelligence
   final String aiTitle = 'Athlete Intelligence';
   final String aiIntro = 'Kuvvet, antrenman yükü ve kişisel hedefler';

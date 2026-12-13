@@ -1,3 +1,6 @@
+import '../../../machine_intelligence/controller/machine_controller.dart';
+import '../../../machine_intelligence/view/machine_detail_page.dart';
+import '../../../machine_intelligence/widget/machine_widgets.dart' show pushMachine;
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/announcements/data/gym_announcement_mock_data.dart';
 import 'package:gymtactx/features/announcements/widget/gym_announcement_card.dart';
@@ -21,11 +24,13 @@ class CoachGymPage extends StatefulWidget {
     required this.coachId,
     required this.loadDashboard,
     required this.machineRepository,
+    this.intelligence,
   });
 
   final String gymId;
   final String coachId;
   final GymMachineRepository machineRepository;
+  final MachineController? intelligence;
 
   final Future<CoachDashboardModel> Function(String gymId) loadDashboard;
 
@@ -207,6 +212,9 @@ class _CoachGymPageState extends State<CoachGymPage> {
                 GymMachineTile(
                   key: ValueKey(machines[i].id),
                   machine: machines[i],
+                  onTap: widget.intelligence == null ? null : () => pushMachine(
+                    context, MachineDetailPage(widget.intelligence!, machines[i].id),
+                  ),
                   onImageTap: () {
                     _openMachineImage(machines[i]);
                   },

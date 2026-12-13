@@ -16,6 +16,7 @@ class GymMachineRepository extends ChangeNotifier {
   final String gymId;
 
   final Map<String, GymMachine> _machines = {};
+  final Set<String> _retiredIds = {};
   List<GymMachine>? _snapshot;
   List<GymMachine>? _activeSnapshot;
 
@@ -47,7 +48,9 @@ class GymMachineRepository extends ChangeNotifier {
   // Yeni makine ekleme
 
   bool addMachine(GymMachine machine) {
-    if (!_isValid(machine) || _machines.containsKey(machine.id)) {
+    if (!_isValid(machine) ||
+        _machines.containsKey(machine.id) ||
+        _retiredIds.contains(machine.id)) {
       return false;
     }
 
@@ -60,14 +63,27 @@ class GymMachineRepository extends ChangeNotifier {
 
   // Makine güncelleme
 
-  bool updateMachine(GymMachine machine) {
+  ({String machineId, String? actorId})? _update;
+
+  /// Only valid during the synchronous notification for this update.
+  String? actorForUpdate(String machineId) =>
+      _update?.machineId == machineId ? _update?.actorId : null;
+
+  bool updateMachine(GymMachine machine, {String? actorId}) {
     if (!_isValid(machine) || !_machines.containsKey(machine.id)) {
       return false;
     }
 
     _machines[machine.id] = machine;
 
-    _notifyInventoryChanged();
+    final previous = _update;
+    _update = (machineId: machine.id, actorId:
+        actorId == null || actorId.trim().isEmpty ? null : actorId.trim());
+    try {
+      _notifyInventoryChanged();
+    } finally {
+      _update = previous;
+    }
 
     return true;
   }
@@ -81,6 +97,7 @@ class GymMachineRepository extends ChangeNotifier {
       return false;
     }
 
+    _retiredIds.add(machineId);
     _notifyInventoryChanged();
 
     return true;

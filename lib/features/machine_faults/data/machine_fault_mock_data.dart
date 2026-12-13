@@ -4,8 +4,8 @@ import 'package:gymtactx/features/machine_faults/model/machine_fault_status.dart
 class MachineFaultMockData {
   const MachineFaultMockData._();
 
-  static List<MachineFault> getFaults(String gymId) {
-    final now = DateTime.now();
+  static List<MachineFault> getFaults(String gymId, {DateTime? referenceDate}) {
+    final now = referenceDate ?? DateTime.now();
 
     return [
       MachineFault(
@@ -71,6 +71,22 @@ class MachineFaultMockData {
         updatedAt: now,
         resolvedAt: now,
       ),
+      for (final days in [75, 38])
+        MachineFault(
+          id: 'fault_motor_$days',
+          gymId: gymId,
+          machineId: 'machine_001',
+          machineName: 'Koşu Bandı',
+          machineCode: 'TR-003',
+          machineArea: 'Kardiyo Alanı',
+          reportedByMemberId: 'member_001',
+          reportedByMemberName: 'Ahmet Yılmaz',
+          description: 'Motor çalışmıyor.',
+          status: MachineFaultStatus.resolved,
+          createdAt: now.subtract(Duration(days: days)),
+          updatedAt: now.subtract(Duration(days: days - 2)),
+          resolvedAt: now.subtract(Duration(days: days - 2)),
+        ),
     ];
   }
 }

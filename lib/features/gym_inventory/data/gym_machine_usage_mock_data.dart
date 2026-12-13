@@ -4,6 +4,16 @@ import 'package:gymtactx/features/home/model/live_equipment_usage.dart';
 class GymMachineUsageMockData {
   const GymMachineUsageMockData();
 
+  // Fiziksel envanter için örnek günlük kullanım sayıları.
+  int dailySessions(GymMachine machine, int daysAgo) => switch (machine.id) {
+    'machine_001' => 6,
+    'machine_002' => 12,
+    'machine_003' => 12 - daysAgo ~/ 10,
+    'machine_004' => 2 + daysAgo ~/ 10,
+    'machine_005' => 4,
+    _ => 0,
+  };
+
   List<LiveEquipmentUsage> getUsage(List<GymMachine> machines) {
     final groups = <String, List<GymMachine>>{};
 

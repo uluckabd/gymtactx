@@ -1,5 +1,6 @@
+import '../../auth/session/app_session.dart';
 import 'package:flutter/material.dart';
-import 'package:gymtactx/features/machine_faults/data/machine_fault_mock_data.dart';
+import 'package:gymtactx/features/machine_faults/data/machine_fault_store.dart';
 import 'package:gymtactx/features/machine_faults/model/machine_fault.dart';
 import 'package:gymtactx/features/machine_faults/model/machine_fault_status.dart';
 import 'package:gymtactx/features/machine_faults/widget/machine_fault_card.dart';
@@ -10,9 +11,9 @@ import 'package:gymtactx/product/animation/fade_slide_animation.dart';
 import 'package:gymtactx/product/language/app_strings.dart';
 
 class MachineFaultsPage extends StatefulWidget {
-  const MachineFaultsPage({super.key, required this.gymId});
+  const MachineFaultsPage({super.key, required this.store});
 
-  final String gymId;
+  final MachineFaultStore store;
 
   @override
   State<MachineFaultsPage> createState() => _MachineFaultsPageState();
@@ -24,29 +25,17 @@ class _MachineFaultsPageState extends State<MachineFaultsPage> {
   static const double _padding = 16;
   static const double _spacing = 16;
 
-  late List<MachineFault> _faults;
+  Iterable<MachineFault> get _faults => widget.store.faults;
 
   final _selectedStatus = ValueNotifier<MachineFaultStatus>(
     MachineFaultStatus.reported,
   );
 
   @override
-  void initState() {
-    super.initState();
-
-    _loadMockData();
-  }
-
-  void _loadMockData() {
-    _faults = MachineFaultMockData.getFaults(widget.gymId);
-  }
-
-  @override
   void didUpdateWidget(covariant MachineFaultsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.gymId != widget.gymId) {
-      _loadMockData();
+    if (oldWidget.store != widget.store) {
       _selectedStatus.value = MachineFaultStatus.reported;
     }
   }
@@ -67,7 +56,10 @@ class _MachineFaultsPageState extends State<MachineFaultsPage> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(_padding),
-          child: Column(
+          child: ListenableBuilder(
+            listenable: widget.store.isCurrent()
+                ? Listenable.merge([AppSession.shared, widget.store]) : AppSession.shared,
+            builder: (_, _) => Column(
             children: [
               FadeSlideAnimation(child: _buildSummary()),
 
@@ -82,6 +74,7 @@ class _MachineFaultsPageState extends State<MachineFaultsPage> {
 
               Expanded(child: _buildFaultList()),
             ],
+            ),
           ),
         ),
       ),
@@ -140,7 +133,14 @@ class _MachineFaultsPageState extends State<MachineFaultsPage> {
             return FadeSlideAnimation(
               key: ValueKey(fault.id),
               delay: AppAnimationDuration.staggerInterval * animationIndex,
-              child: MachineFaultCard(fault: fault),
+              child: MachineFaultCard(
+                fault: fault,
+                onUpdateStatus: fault.isResolved
+                    ? null
+                    : () {
+                        widget.store.advance(fault);
+                      },
+              ),
             );
           },
         );

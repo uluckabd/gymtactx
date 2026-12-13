@@ -1,3 +1,7 @@
+import '../../../machine_intelligence/controller/machine_controller.dart';
+import '../../../auth/data/demo_account.dart';
+import '../../../machine_faults/data/machine_fault_store.dart';
+import '../../../machine_intelligence/data/machine_demo_history.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/coach/dashboard/view/coach_dashboard_page.dart';
 import 'package:gymtactx/features/coach/gym/view/coach_gym_page.dart';
@@ -12,6 +16,11 @@ import 'package:gymtactx/features/coach/main/controller/coach_navigation_control
 import 'package:gymtactx/features/coach/main/model/coach_navigation_tab.dart';
 import 'package:gymtactx/features/coach/dashboard/data/mock_coach_dashboard_repository.dart';
 import 'package:gymtactx/features/coach/programs/view/coach_programs_page.dart';
+import 'package:gymtactx/features/auth/session/app_session.dart';
+import 'package:gymtactx/features/machine_faults/data/machine_fault_mock_data.dart';
+import 'package:gymtactx/features/machine_intelligence/data/machine_history_store.dart';
+import 'package:gymtactx/features/machine_intelligence/model/machine_fault_history_entry.dart';
+import 'package:gymtactx/features/machine_intelligence/service/machine_status_history_tracker.dart';
 
 class CoachMainPage extends StatefulWidget {
   const CoachMainPage({super.key, required this.gymId, required this.coachId});
@@ -27,6 +36,14 @@ class _CoachMainPageState extends State<CoachMainPage>
     with SingleTickerProviderStateMixin {
   final _dashboardRepository = MockCoachDashboardRepository();
   late GymMachineRepository _machineRepository;
+  late MachineFaultStore _faultStore;
+  late MachineHistoryStore _machineHistoryStore;
+  late MachineController _intelligence;
+  late MachineStatusHistoryTracker _machineStatusTracker;
+
+  late int _machineSessionGeneration;
+
+  Object? _machineHistoryScope;
   late final CoachNavigationController _navigationController;
   late final AnimationController _tabAnimationController;
   late final Animation<double> _tabFadeAnimation;
@@ -38,8 +55,8 @@ class _CoachMainPageState extends State<CoachMainPage>
     super.initState();
 
     _navigationController = CoachNavigationController();
-    _machineRepository = _createMachineRepository();
-
+    _initializeMachineScope();
+    AppSession.shared.addListener(_onSessionChanged);
     _pages[CoachNavigationTab.home] = _createPage(CoachNavigationTab.home);
 
     _tabAnimationController = AnimationController(
@@ -56,30 +73,107 @@ class _CoachMainPageState extends State<CoachMainPage>
     );
   }
 
-  GymMachineRepository _createMachineRepository() {
-    return GymMachineRepository(
-      gymId: widget.gymId,
-      initialMachines: GymMachineMockData.getMachines(widget.gymId),
+  void _initializeMachineScope() {
+    final session = AppSession.shared;
+    final generation = session.generation;
+    _machineSessionGeneration = generation;
+    final scope = Object();
+    _machineHistoryScope = scope;
+    final gymId = widget.gymId;
+    final coachId = widget.coachId;
+    final identity = session.identity;
+    final demo = session.kind == SessionKind.demo;
+    final allowed = identity?.gymId == gymId &&
+        (demo
+            ? identity?.accountId == DemoAccount.coachUsername &&
+                coachId == DemoAccount.coachId
+            : identity?.accountId == coachId);
+
+    bool isCurrent() =>
+        allowed &&
+        mounted &&
+        identical(_machineHistoryScope, scope) &&
+        session.isCurrent(generation) &&
+        widget.gymId == gymId &&
+        widget.coachId == coachId;
+
+    final referenceDate = DateTime.now();
+    final inventory = GymMachineRepository(
+      gymId: gymId,
+      initialMachines: demo && allowed
+          ? GymMachineMockData.getMachines(gymId)
+          : const [],
     );
+    _machineRepository = inventory;
+    final faults = MachineFaultStore(
+      gymId: gymId,
+      coachId: coachId,
+      isCurrent: isCurrent,
+      hasMachine: (id) => inventory.getMachine(id) != null,
+      initialFaults: demo && allowed
+          ? MachineFaultMockData.getFaults(gymId, referenceDate: referenceDate)
+          : const [],
+    );
+    _faultStore = faults;
+    _machineHistoryStore = MachineHistoryStore(
+      inventory: inventory,
+      isDemo: demo,
+      isCurrent: isCurrent,
+      readFaults: () => faults.faults.map(
+        (fault) => MachineFaultHistoryEntry(fault: fault, isDemo: demo),
+      ),
+    );
+    if (demo && allowed) {
+      seedMachineDemoHistory(_machineHistoryStore, referenceDate);
+    }
+
+    _machineStatusTracker = MachineStatusHistoryTracker(
+      historyStore: _machineHistoryStore,
+      coachId: widget.coachId,
+    );
+    _intelligence = MachineController(_machineHistoryStore, faults, referenceDate);
+  }
+
+  void _disposeMachineScope() {
+    _machineHistoryScope = null;
+
+    _machineStatusTracker.dispose();
+    _intelligence.close();
+    _machineHistoryStore.dispose();
+    _faultStore.dispose();
+    _machineRepository.dispose();
   }
 
   @override
   void didUpdateWidget(covariant CoachMainPage oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.gymId != widget.gymId) {
-      _machineRepository.dispose();
-      _machineRepository = _createMachineRepository();
-    }
+    final scopeChanged =
+        oldWidget.gymId != widget.gymId ||
+        oldWidget.coachId != widget.coachId ||
+        _machineSessionGeneration != AppSession.shared.generation;
 
-    if (oldWidget.gymId != widget.gymId ||
-        oldWidget.coachId != widget.coachId) {
-      _pages.clear();
+    if (scopeChanged) _replaceMachineScope();
+  }
 
-      final selectedTab = _navigationController.selectedTab.value;
+  void _onSessionChanged() {
+    // AppSession.start, end bildiriminden sonra yeni kimliği atar.
+    Future.microtask(() {
+      if (mounted && !AppSession.shared.isCurrent(_machineSessionGeneration)) {
+        setState(_replaceMachineScope);
+      }
+    });
+  }
 
-      _pages[selectedTab] = _createPage(selectedTab);
-    }
+  void _replaceMachineScope() {
+    _disposeMachineScope();
+    _initializeMachineScope();
+
+    _pages.clear();
+
+    final selectedTab = _navigationController.selectedTab.value;
+
+    _pages[selectedTab] = _createPage(selectedTab);
   }
 
   @override
@@ -109,7 +203,11 @@ class _CoachMainPageState extends State<CoachMainPage>
         valueListenable: _navigationController.selectedTab,
         builder: (context, selectedTab, child) {
           return IndexedStack(
-            key: ValueKey((widget.gymId, widget.coachId)),
+            key: ValueKey((
+              widget.gymId,
+              widget.coachId,
+              _machineSessionGeneration,
+            )),
             index: selectedTab.index,
             children: [
               for (final tab in CoachNavigationTab.values)
@@ -148,11 +246,14 @@ class _CoachMainPageState extends State<CoachMainPage>
           coachId: widget.coachId,
           repository: _dashboardRepository,
           machineRepository: _machineRepository,
-          isDemo: true,
+          faultStore: _faultStore,
+          intelligence: _intelligence,
+          isDemo: _machineHistoryStore.isDemo && _machineHistoryStore.isCurrent(),
         );
 
       case CoachNavigationTab.gym:
         return CoachGymPage(
+          intelligence: _intelligence,
           gymId: widget.gymId,
           coachId: widget.coachId,
           machineRepository: _machineRepository,
@@ -198,7 +299,8 @@ class _CoachMainPageState extends State<CoachMainPage>
 
   @override
   void dispose() {
-    _machineRepository.dispose();
+    AppSession.shared.removeListener(_onSessionChanged);
+    _disposeMachineScope();
     _navigationController.dispose();
     _tabAnimationController.dispose();
     super.dispose();

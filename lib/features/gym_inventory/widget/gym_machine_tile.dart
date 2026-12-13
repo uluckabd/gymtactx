@@ -4,18 +4,20 @@ import 'package:gymtactx/features/gym_inventory/widget/gym_machine_status.dart';
 import 'package:gymtactx/product/language/app_strings.dart';
 
 class GymMachineTile extends StatelessWidget {
-  const GymMachineTile({super.key, required this.machine, this.onImageTap});
+  const GymMachineTile({super.key, required this.machine, this.onImageTap, this.onTap});
 
   static const _strings = AppStrings();
 
   final GymMachine machine;
   final VoidCallback? onImageTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return ListTile(
+      onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       leading: _buildMachineIcon(context),
       title: Text(machine.name, style: theme.textTheme.titleSmall),
@@ -70,10 +72,10 @@ class GymMachineTile extends StatelessWidget {
 
         const SizedBox(width: 6),
 
-        Text(
+        Flexible(child: Text(
           _getStatusLabel(),
           style: theme.textTheme.labelSmall?.copyWith(color: color),
-        ),
+        )),
       ],
     );
   }
