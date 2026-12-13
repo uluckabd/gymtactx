@@ -1,6 +1,228 @@
 class AppStrings {
   const AppStrings();
 
+  // Athlete Intelligence
+  final String aiTitle = 'Athlete Intelligence';
+  final String aiIntro = 'Kuvvet, antrenman yükü ve kişisel hedefler';
+  final String aiOverview = 'Performans özeti';
+  final String aiHistory = 'Antrenman geçmişi';
+  final String aiStrength = 'Kuvvet gelişimi';
+  final String aiMuscles = 'Kas grubu dağılımı';
+  final String aiPlateau = 'Eğilim ve duraklama';
+  final String aiRecovery = 'Yük ve toparlanma';
+  final String aiAdherence = 'Program uyumu';
+  final String aiForecast = 'Performans tahmini';
+  final String aiGoals = 'Kuvvet hedefleri';
+  final String aiScenario = 'Senaryo simülasyonu';
+  final String aiNone = '—';
+  final String aiEmpty = 'Henüz tamamlanmış antrenman yok. İlk antrenmanını kaydettiğinde analizler burada görünecek.';
+  final String aiFew = 'Bu seçim için yeterli geçerli kuvvet ölçümü yok. Ağırlıklı 1–10 tekrarlı setler kullanılır.';
+  final String aiError = 'Analiz yüklenemedi.';
+  final String aiClosed = 'Bu oturumda erişim yok.';
+  final String aiTemporary = 'Yalnızca bu oturumda saklanır. Çıkışta silinir.';
+  final String aiDemo = 'DEMO · Örnek üye verileri';
+  final String aiCoach = 'Sporcu analizleri';
+  final String aiPrivate = 'Kişisel bildirimler paylaşılmadı.';
+  final String aiSessions = 'Antrenman';
+  final String aiReps = 'Tekrar';
+  final String aiVolume = 'Ağırlık hacmi';
+  final String aiSets = 'Set';
+  final String aiLast = 'Son çalışma';
+  final String aiPrevious = 'Önceki dönem';
+  final String aiCurrent = 'Güncel';
+  final String aiInitial = 'Başlangıç';
+  final String aiBest = 'En iyi';
+  final String aiChange = 'Değişim';
+  final String aiWeeklyRate = 'Haftalık gelişim';
+  final String aiEstimated = 'Tahmini maksimum kuvvet';
+  final String aiActual = 'Kaldırılan yük';
+  final String aiTrend = 'Performans eğilimi';
+  final String aiAll = 'Tüm zamanlar';
+  final String aiExercise = 'Egzersiz';
+  final String aiChart = 'Kuvvet geçmişi • Bir ölçüm seç';
+  final String aiUntrained = 'Bu dönemde çalışılmayanlar';
+  final String aiUnknown = 'Kas grubu bilinmeyen';
+  final String aiNoSets = 'Bu dönemde geçerli set yok.';
+  final String aiDistribution = 'Setlerin dağılımı';
+  final String aiEvaluated = 'Değerlendirme süresi';
+  final String aiLastGain = 'Son anlamlı gelişim';
+  final String aiFactors = 'İncelenebilecek gözlemler';
+  final String aiNotCause = 'Gözlemler tek başına neden veya tanı göstermez.';
+  final String aiPlateauMin = 'Değerlendirme için en az 5 antrenman ve 21 gün gerekir.';
+  final String aiTrendMin = 'Eğilim için en az 6 ölçüm gerekir.';
+  final String aiRest = 'Dinlenme aralıkları';
+  final String aiDaily = 'Günlük yük';
+  final String aiWeeks = 'Haftalık yük';
+  final String aiLoad = 'Antrenman yükü';
+  final String aiRpeLoad = 'Session-RPE yükü';
+  final String aiMean = 'Ortalama aralık';
+  final String aiSince = 'Son çalışmadan beri';
+  final String aiWellness = 'Kişisel bildirim';
+  final String aiEnter = 'Bildirim ekle';
+  final String aiOptional = 'Tüm alanlar isteğe bağlıdır. Uyku süresini saat olarak, diğer değerleri 0–10 arasında gir.';
+  final String aiInvalid = 'Geçerli bir değer gir.';
+  final String aiMissing = 'Henüz bildirim yok.';
+  final String aiNoRecovery = 'Geçen süre tek başına toparlanmayı göstermez.';
+  final String aiRpeHelp = 'RPE için bir antrenman seç.';
+  final String aiPlanMissing = 'Doğrulanmış geçmiş plan ve antrenman eşleşmesi eksik. Uyum hesaplanamıyor.';
+  final String aiPlanned = 'Planlanan';
+  final String aiCompleted = 'Tamamlanan';
+  final String aiPartial = 'Kısmen tamamlanan';
+  final String aiMissed = 'Kaçırılan';
+  final String aiFree = 'Serbest antrenman';
+  final String aiPlannedActual = 'Planlı antrenman kaydı';
+  final String aiStreak = 'En uzun seri';
+  final String aiMonth = 'Son 30 gün';
+  final String aiWeek = 'Son 7 gün';
+  final String aiPeriodChange = 'Değişim (yüzde puan)';
+  final String aiCalendar = 'Kayıt takvimi';
+  final String aiMethod = 'Tarih ağırlıklı regresyon';
+  final String aiRange = 'Alt – üst tahmin sınırı';
+  final String aiExpected = 'Beklenen kuvvet';
+  final String aiAssume = 'Mevcut düzenin sürdüğü ve gelişim hızının zamanla azaldığı varsayılır. Tahmin garanti değildir.';
+  final String aiForecastKey = 'Düz çizgi geçmişi, kesikli çizgi tahmini, gölgeli alan belirsizliği gösterir.';
+  final String aiForecastMin = 'En az 6 farklı gün ve 21 günlük geçmiş gerekir. Uzun tahminler daha fazla ölçüm gerektirir.';
+  final String aiTarget = 'Hedef kuvvet (kg)';
+  final String aiRemaining = 'Kalan gelişim';
+  final String aiEta = 'Tahmini ulaşma süresi';
+  final String aiAddGoal = 'Hedef ekle';
+  final String aiEditGoal = 'Hedefi düzenle';
+  final String aiDeleteGoal = 'Hedefi sil';
+  final String aiNoGoal = 'Bu egzersiz için hedef yok.';
+  final String aiBase = 'Mevcut düzen';
+  final String aiSimA = 'Senaryo A';
+  final String aiSimB = 'Senaryo B';
+  final String aiFrequency = 'Haftalık antrenman';
+  final String aiVolShift = 'Antrenman başına hacim';
+  final String aiPause = 'Ara süresi';
+  final String aiHorizon = 'Tahmin süresi';
+  final String aiSimNote = 'Antrenmanların döneme eşit dağıldığı varsayılır. Kesirli değerler dönem ortalamasıdır. Düzen değişirse kuvvet etkisi bilinmiyor. Programın değişmez.';
+  final String aiSimMin = 'Senaryo için son 28 günde en az 2 antrenman ve 7 günlük geçmiş gerekir.';
+  final String aiNoAdherence = 'Başlangıç uyumu bilinmediği için uyum değişikliğinin etkisi hesaplanamıyor.';
+  final String aiSort = 'Sıralama';
+  final String aiSearch = 'Üye ara';
+  final String aiPriority = 'İnceleme önceliği';
+  final String aiName = 'Ada göre';
+  final String aiNoMember = 'Bu filtreye uygun üye yok.';
+  final String aiReview = 'İncelenecek bulgular';
+  final String aiDecline = 'Uyumu azalan';
+  final String aiAnalyzable = 'Analiz edilebilir';
+  final String aiPaired = 'Kuvvet düşüşü ve artan yorgunluk bildirimleri aynı dönemde gözlendi.';
+  final String aiProgress = 'Hedef ilerlemesi';
+  final String aiChoose = 'Seçim yok';
+  final String aiNext = 'Sonraki ölçüm';
+  final String aiBack = 'Önceki ölçüm';
+  final String aiTodayData = 'Son 28 gün';
+  final String aiSummary = 'Gelişim ve antrenman';
+  final String aiPlan = 'Hedef ve simülasyon';
+  final String aiShare = 'Set payı';
+  final String aiCoachInfo = 'Yerel demo erişimi • Yalnızca atanmış üyeler';
+  final String aiNoPlan = 'Bu tarihte kayıt yok.';
+  final String aiRegistered = 'Kayıtlı antrenmanlar';
+  final String aiTimeUTC = 'Günlük ve haftalık yük UTC tarihine göredir.';
+  final String aiRecent = 'Son dönem';
+  final String aiPeak = 'Zirve';
+  final String aiExerciseCount = 'Egzersiz sayısı';
+  final String aiUnknownRating = 'Bu dönemde yorgunluk bildirimi yok.';
+  final String aiRateChange = 'Haftalık fark';
+  final String aiEdit = 'Düzenle';
+  final String aiCheck = 'Gözden geçir';
+  final String aiReady = 'Analize hazır';
+  final String aiMinGoal = 'Pozitif bir hedef gir.';
+  final String aiSeeAll = 'Tümünü gör';
+  final String aiWeekLoad = '7 günlük hacim';
+  final String aiForecastTitle = 'Tahmin ve hedefler';
+  final String aiSimLimit = 'Varsayımlar farklı. Sonuçlar verimlilik sıralaması değildir.';
+  final String aiActive = 'Dönem';
+  final String aiAim = 'Hedef';
+  final String aiTotal = 'Toplam';
+  final String aiPlannedSets = 'Planlanan set';
+  final String aiActualSets = 'Tamamlanan set';
+  final String aiRpe = 'Algılanan zorluk (RPE)';
+  final String aiNoShare = 'Paylaşılmamış';
+  final String aiSession = 'Antrenman seçimi';
+  final String aiForecastData = 'Veri yeterliliği';
+  final String aiWeekly = 'Haftalık';
+  final String aiDay = 'gün';
+  final String aiHour = 'sa';
+  final String aiMinute = 'dk';
+  final String aiNoHistory = 'Bu dönemde kayıt bulunmuyor.';
+  final String aiBlank = 'Bilgi yok';
+  final List<String> aiTrends = const [
+    'Yükselen',
+    'Düşen',
+    'Stabil',
+    'Yetersiz veri',
+  ];
+  final List<String> aiStatuses = const [
+    'Gelişim sürüyor',
+    'Stabil performans',
+    'Olası duraklama',
+    'Performans düşüşü',
+    'Yetersiz veri',
+  ];
+  final List<String> aiReasons = const [
+    'Antrenman sayısı yetersiz',
+    'Gözlem süresi kısa',
+    'Kuvvet artışı',
+    'Aynı yükte daha fazla tekrar',
+    'Benzer yük ve tekrarlar',
+    'Süren düşüş',
+    'Tek ölçümde düşüş',
+    'Yakın dönemde anlamlı gelişim yok',
+    'Sıklık azaldı',
+    'Hacim azaldı',
+    'Çalışma düzeni değişti',
+    'Uzun ara',
+    'Gelişim yavaşladı',
+    'Değişken performans',
+    'Geçersiz değişim',
+  ];
+  final List<String> aiRatings = const [
+    'Yorgunluk',
+    'Algılanan zorluk (RPE)',
+    'Uyku süresi (saat)',
+    'Uyku kalitesi',
+    'Enerji',
+    'Kas ağrısı',
+  ];
+  final List<String> aiFatigue = const [
+    'Yetersiz veri',
+    'Düşük',
+    'Orta',
+    'Yüksek',
+  ];
+  final List<String> aiLevels = const [
+    'Yetersiz',
+    'Sınırlı',
+    'Yeterli',
+  ];
+  final List<String> aiLimits = const [
+    'Antrenman sayısı yetersiz',
+    'Ölçüm günleri seyrek',
+    'Geçmiş süresi kısa',
+    'Son kayıt güncel değil',
+    'Desteklenmeyen süre',
+    'Geçersiz ölçüm',
+    'Program uyumu bilinmiyor',
+    'Antrenman yükü değişti',
+    'Duraklama nedeniyle yatay tahmin',
+    'Aralık doğrulanmış bir güven aralığı değildir',
+    'Geçmiş eğilim geleceğe taşındı',
+  ];
+  final List<String> aiGoalStates = const [
+    'Geçersiz hedef',
+    'Hedefe ulaşıldı',
+    'Bu sürede tarih tahmini desteklenmiyor',
+    'Tahmini tarih hesaplandı',
+  ];
+  String aiDays(int count) => '$count $aiDay';
+  String aiDuration(Duration? value) {
+    if (value == null) return aiNone;
+    if (value.inDays > 0) return '${aiDays(value.inDays)} ${value.inHours % 24} $aiHour';
+    return '${value.inHours} $aiHour ${value.inMinutes % 60} $aiMinute';
+  }
+
   // Application and sign-in
   final String brandName = 'GymTact';
   final String brandAccent = 'X';
@@ -14,6 +236,7 @@ class AppStrings {
   final String register = 'Üye Ol';
 
   final String usernameRequired = 'Kullanıcı adınızı giriniz.';
+  final String invalidLoginCredentials = 'Kullanıcı adı veya şifre hatalı.';
   final String passwordRequired = 'Şifrenizi giriniz.';
   final String forgotPassword = 'Şifremi Unuttum?';
 

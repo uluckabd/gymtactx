@@ -23,7 +23,8 @@ import 'workout_history_page.dart';
 import 'free_workout_page.dart';
 
 class WorkoutPage extends StatefulWidget {
-  const WorkoutPage({super.key});
+  const WorkoutPage({super.key, this.historyStore});
+  final WorkoutHistoryStore? historyStore;
 
   @override
   State<WorkoutPage> createState() => _WorkoutPageState();
@@ -31,8 +32,8 @@ class WorkoutPage extends StatefulWidget {
 
 class _WorkoutPageState extends State<WorkoutPage> {
   final _strings = const AppStrings();
-  final _workoutHistory = WorkoutHistoryStore();
-
+  late final WorkoutHistoryStore _workoutHistory =
+      widget.historyStore ?? WorkoutHistoryStore();
   final double _padding = 16;
   final double _sectionSpacing = 24;
   final double _itemSpacing = 10;

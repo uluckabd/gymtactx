@@ -1,13 +1,15 @@
+import 'package:flutter/foundation.dart';
 import '../../explore/controller/explore_favorites_controller.dart';
 import '../../home/controller/gym_feedback_controller.dart';
 import '../../home/data/home_mock_data.dart';
 import '../../notifications/controller/notification_controller.dart';
+import 'package:gymtactx/features/workout/data/workout_history_store.dart';
 
 typedef SessionIdentity = ({String accountId, String gymId, String memberId});
 
 enum SessionKind { demo, verified }
 
-class AppSession {
+class AppSession extends ChangeNotifier {
   AppSession();
 
   static final shared = AppSession();
@@ -20,6 +22,9 @@ class AppSession {
   final notifications = NotificationController();
   final favorites = ExploreFavoritesController();
   final feedback = GymFeedbackController();
+  WorkoutHistoryStore _workoutHistory = WorkoutHistoryStore();
+
+  WorkoutHistoryStore get workoutHistory => _workoutHistory;
 
   SessionIdentity? _identity = demoIdentity;
   SessionIdentity? get identity => _identity;
@@ -54,17 +59,23 @@ class AppSession {
     _generation++;
     _identity = null;
     _kind = null;
+    _workoutHistory = WorkoutHistoryStore();
     notifications.clearNotifications();
     favorites.clearFavorites();
     feedback.clearFeedbackEntries();
+    notifyListeners();
   }
 
+  @override
   void dispose() {
     _generation++;
     _identity = null;
     _kind = null;
+    _workoutHistory = WorkoutHistoryStore();
     notifications.dispose();
     favorites.dispose();
     feedback.dispose();
+    notifyListeners();
+    super.dispose();
   }
 }

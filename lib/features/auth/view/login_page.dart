@@ -1,9 +1,12 @@
 import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
+import 'package:gymtactx/features/auth/data/demo_account.dart';
+import 'package:gymtactx/features/auth/session/demo_mode_scope.dart';
 import 'package:gymtactx/features/auth/widget/auth_action_button.dart';
 import 'package:gymtactx/features/auth/widget/auth_text_field.dart';
 import 'package:gymtactx/product/validation/form_validators.dart';
 import 'package:gymtactx/features/auth/view/reset_password_page.dart';
+import 'package:gymtactx/features/coach/main/view/coach_main_page.dart';
 
 import '../../../product/animation/app_page_transition.dart';
 import '../../../product/animation/fade_slide_animation.dart';
@@ -226,23 +229,40 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
+    final username = _usernameController.text.trim();
+    final account = DemoAccount.find(username);
+    final demoMode = DemoModeScope.enabledOf(context);
+    final messenger = ScaffoldMessenger.of(context)..removeCurrentSnackBar();
+    if (demoMode
+        ? account?.matchesPassword(_passwordController.text) != true
+        : account != null) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(_strings.invalidLoginCredentials)),
+      );
+      return;
+    }
+
     setState(() {
       _isNavigating = true;
     });
 
-    _openMainPage();
+    _openMainPage(username, account?.role);
   }
 
   // Ana sayfaya geçiş
 
-  void _openMainPage() {
-    AppSession.shared.startDemo(_usernameController.text.trim());
+  void _openMainPage(String username, DemoAccountRole? role) {
+    AppSession.shared.startDemo(username);
+
+    final page = role == DemoAccountRole.coach
+        ? CoachMainPage(
+            gymId: AppSession.demoIdentity.gymId,
+            coachId: DemoAccount.coachId,
+          )
+        : const MainPage();
 
     Navigator.of(context).pushReplacement(
-      AppPageTransition<void>(
-        page: const MainPage(),
-        beginOffset: const Offset(0, 0.04),
-      ),
+      AppPageTransition<void>(page: page, beginOffset: const Offset(0, 0.04)),
     );
   }
 

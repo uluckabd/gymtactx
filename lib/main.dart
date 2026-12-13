@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:gymtactx/features/coach/main/view/coach_main_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'features/auth/session/app_session.dart';
+import 'features/auth/session/demo_mode_scope.dart';
+import 'features/auth/data/demo_account.dart';
 import 'features/auth/session/startup_policy.dart';
 import 'features/auth/view/login_page.dart';
 import 'package:gymtactx/features/main/view/main_page.dart';
@@ -40,12 +42,14 @@ class GymtactXApp extends StatefulWidget {
     this.initialTheme = AppThemeType.neonLime,
     this.themePreferences,
     this.coachPreview = false,
+    this.demoMode = DemoModeScope.configured,
   });
 
   final StartupPolicy startup;
   final AppThemeType initialTheme;
   final ThemePreferences? themePreferences;
   final bool coachPreview;
+  final bool demoMode;
 
   @override
   State<GymtactXApp> createState() => _GymtactXAppState();
@@ -64,16 +68,20 @@ class _GymtactXAppState extends State<GymtactXApp> {
   @override
   void initState() {
     super.initState();
-    if (kDebugMode && widget.coachPreview) {
-      _startupPage = const CoachMainPage(
-        gymId: 'gym_001',
-        coachId: 'coach_001',
+    if (!widget.demoMode && kDebugMode && widget.coachPreview) {
+      AppSession.shared.startDemo(DemoAccount.coachUsername);
+      _startupPage = CoachMainPage(
+        gymId: AppSession.demoIdentity.gymId,
+        coachId: DemoAccount.coachId,
       );
       return;
     }
 
     final session = AppSession.shared;
-    switch (widget.startup.destination) {
+    final startup = widget.demoMode
+        ? const StartupPolicy.restored(hasSession: false)
+        : widget.startup;
+    switch (startup.destination) {
       case StartupDestination.main:
         if (session.identity == null) session.start(AppSession.demoIdentity);
         _startupPage = const MainPage();
@@ -98,6 +106,8 @@ class _GymtactXAppState extends State<GymtactXApp> {
         child: _startupPage,
         builder: (context, child) {
           return MaterialApp(
+            builder: (context, navigator) =>
+                DemoModeScope(enabled: widget.demoMode, child: navigator!),
             debugShowCheckedModeBanner: false,
             title: _strings.appName,
             theme: _themeController.themeData,

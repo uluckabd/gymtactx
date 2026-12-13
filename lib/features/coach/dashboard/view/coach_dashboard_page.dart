@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../athlete_intelligence/view/coach_athlete_intelligence_page.dart';
 import 'package:gymtactx/features/coach/dashboard/controller/coach_dashboard_controller.dart';
 import 'package:gymtactx/features/coach/dashboard/data/coach_conditions_mock_data.dart';
 import 'package:gymtactx/features/coach/dashboard/data/coach_dashboard_repository.dart';
@@ -192,6 +193,8 @@ class _CoachDashboardPageState extends State<CoachDashboardPage> {
                 sliver: SliverList(
                   delegate: SliverChildListDelegate.fixed([
                     _buildAnimatedSection(index: 0, child: _buildGreeting()),
+                    if (widget.isDemo)
+                      CoachAnalysisLink(widget.gymId, widget.coachId),
 
                     const SizedBox(height: _sectionSpacing),
 

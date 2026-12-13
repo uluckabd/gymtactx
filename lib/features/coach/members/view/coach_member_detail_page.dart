@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../athlete_intelligence/view/coach_athlete_intelligence_page.dart';
 import 'package:gymtactx/features/members/model/gym_member.dart';
 import 'package:gymtactx/features/members/widget/member_detail_header.dart';
 import 'package:gymtactx/features/members/widget/member_membership_card.dart';
@@ -42,6 +43,7 @@ class CoachMemberDetailPage extends StatelessWidget {
               index: 0,
               child: MemberDetailHeader(member: member),
             ),
+            CoachAnalysisLink(member.gymId,member.coachId,member:member),
 
             const SizedBox(height: _spacing),
 

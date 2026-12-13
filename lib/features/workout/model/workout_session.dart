@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'workout_exercise.dart';
 
 enum WorkoutSessionType { planned, free }
@@ -6,6 +8,7 @@ enum WorkoutSessionStatus { notStarted, active, paused, completed, cancelled }
 
 class WorkoutSession {
   WorkoutSession({
+    String? id,
     required this.title,
     required this.type,
     required this.exercises,
@@ -13,7 +16,8 @@ class WorkoutSession {
     this.trainerName,
     this.estimatedMinutes = 0,
     WorkoutSessionStatus status = WorkoutSessionStatus.notStarted,
-  }) : _isSnapshot = false,
+  }) : id = id ?? _createId(),
+       _isSnapshot = false,
        _status = status,
        _startedAt = null,
        _finishedAt = null,
@@ -21,7 +25,8 @@ class WorkoutSession {
        _note = '';
 
   WorkoutSession.snapshot(WorkoutSession source)
-    : _isSnapshot = true,
+    : id = source.id,
+      _isSnapshot = true,
       title = source.title,
       type = source.type,
       programName = source.programName,
@@ -36,42 +41,92 @@ class WorkoutSession {
       _elapsedDuration = source.elapsedDuration,
       _note = source.note;
 
+  // Antrenman kimliği
+
+  final String id;
+
+  static final Random _random = Random.secure();
+
+  static String _createId() {
+    return List.generate(
+      16,
+      (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
+  }
+
   final bool _isSnapshot;
 
+  // Antrenman durumu
+
   WorkoutSessionStatus _status;
+
   WorkoutSessionStatus get status => _status;
+
   set status(WorkoutSessionStatus value) {
-    if (_isSnapshot) throw UnsupportedError('Workout history is read-only.');
+    if (_isSnapshot) {
+      throw UnsupportedError('Workout history is read-only.');
+    }
+
     _status = value;
   }
 
+  // Başlangıç zamanı
+
   DateTime? _startedAt;
+
   DateTime? get startedAt => _startedAt;
+
   set startedAt(DateTime? value) {
-    if (_isSnapshot) throw UnsupportedError('Workout history is read-only.');
+    if (_isSnapshot) {
+      throw UnsupportedError('Workout history is read-only.');
+    }
+
     _startedAt = value;
   }
 
+  // Bitiş zamanı
+
   DateTime? _finishedAt;
+
   DateTime? get finishedAt => _finishedAt;
+
   set finishedAt(DateTime? value) {
-    if (_isSnapshot) throw UnsupportedError('Workout history is read-only.');
+    if (_isSnapshot) {
+      throw UnsupportedError('Workout history is read-only.');
+    }
+
     _finishedAt = value;
   }
 
+  // Antrenman süresi
+
   Duration _elapsedDuration;
+
   Duration get elapsedDuration => _elapsedDuration;
+
   set elapsedDuration(Duration value) {
-    if (_isSnapshot) throw UnsupportedError('Workout history is read-only.');
+    if (_isSnapshot) {
+      throw UnsupportedError('Workout history is read-only.');
+    }
+
     _elapsedDuration = value;
   }
 
+  // Antrenman notu
+
   String _note;
+
   String get note => _note;
+
   set note(String value) {
-    if (_isSnapshot) throw UnsupportedError('Workout history is read-only.');
+    if (_isSnapshot) {
+      throw UnsupportedError('Workout history is read-only.');
+    }
+
     _note = value;
   }
+
+  // Antrenman bilgileri
 
   final String title;
   final WorkoutSessionType type;
@@ -82,6 +137,8 @@ class WorkoutSession {
   final int estimatedMinutes;
 
   final List<WorkoutExercise> exercises;
+
+  // Antrenman hesaplamaları
 
   int get exerciseCount => exercises.length;
 

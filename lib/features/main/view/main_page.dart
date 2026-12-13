@@ -9,6 +9,7 @@ import 'package:gymtactx/features/notifications/view/notifications_page.dart';
 import 'package:gymtactx/features/workout/view/workout_page.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
+import 'package:gymtactx/features/workout/data/workout_history_store.dart';
 
 import '../../statistics/view/statistics_page.dart';
 import '../../profile/view/profile_page.dart';
@@ -26,6 +27,7 @@ class MainPage extends StatefulWidget {
 
 class _MainPageState extends State<MainPage>
     with SingleTickerProviderStateMixin {
+  late final WorkoutHistoryStore _workoutHistoryStore;
   late final AnimationController _tabAnimationController;
   late final Animation<double> _tabFadeAnimation;
   final ValueNotifier<NavigationTab> _selectedTab =
@@ -35,6 +37,7 @@ class _MainPageState extends State<MainPage>
   @override
   void initState() {
     super.initState();
+    _workoutHistoryStore = AppSession.shared.workoutHistory;
 
     _pages[NavigationTab.home] = _createPage(NavigationTab.home);
 
@@ -135,7 +138,7 @@ class _MainPageState extends State<MainPage>
         return const StatisticsPage();
 
       case NavigationTab.workout:
-        return const WorkoutPage();
+        return WorkoutPage(historyStore: _workoutHistoryStore);
 
       case NavigationTab.explore:
         return ExplorePage(gymId: identity.gymId);

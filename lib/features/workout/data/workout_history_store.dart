@@ -1,9 +1,10 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 
 import 'package:gymtactx/product/state/save_operation.dart';
 import '../model/workout_session.dart';
 
-class WorkoutHistoryStore {
+class WorkoutHistoryStore extends ChangeNotifier {
   WorkoutHistoryStore({FutureOr<void> Function(WorkoutSession)? persist})
     : _persist = persist;
 
@@ -42,5 +43,6 @@ class WorkoutHistoryStore {
 
   void _add(WorkoutSession snapshot) {
     _sessions = List.unmodifiable([snapshot, ..._sessions]);
+    notifyListeners();
   }
 }

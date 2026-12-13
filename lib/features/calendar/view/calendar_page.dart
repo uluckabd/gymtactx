@@ -178,8 +178,24 @@ class _CalendarPageState extends State<CalendarPage> {
 
 // Takvim kartı
 
+Widget workoutCalendarCard({
+  required DateTime selected,
+  required Map<DateTime, ScheduledWorkout> workouts,
+  Set<DateTime> completedDays=const {},
+  required ValueChanged<DateTime> onChanged,
+}) => _CalendarCard(
+  visibleMonth: DateTime(selected.year, selected.month),
+  selectedDate: selected,
+  workoutsByDate: workouts,
+  completedDays: completedDays,
+  onDateSelected: onChanged,
+  onPreviousMonth: () => onChanged(DateTime(selected.year, selected.month - 1)),
+  onNextMonth: () => onChanged(DateTime(selected.year, selected.month + 1)),
+);
+
 class _CalendarCard extends StatelessWidget {
   const _CalendarCard({
+    this.completedDays=const {},
     required this.visibleMonth,
     required this.selectedDate,
     required this.workoutsByDate,
@@ -191,6 +207,7 @@ class _CalendarCard extends StatelessWidget {
   final DateTime visibleMonth;
   final DateTime selectedDate;
   final Map<DateTime, ScheduledWorkout> workoutsByDate;
+  final Set<DateTime> completedDays;
 
   final ValueChanged<DateTime> onDateSelected;
   final VoidCallback onPreviousMonth;
@@ -331,7 +348,7 @@ class _CalendarCard extends StatelessWidget {
       date: date,
       isSelected: DateUtils.isSameDay(date, selectedDate),
       isToday: DateUtils.isSameDay(date, today),
-      status: workoutsByDate[date]?.status,
+      status: workoutsByDate[date]?.status ?? (completedDays.contains(date)?WorkoutStatus.completed:null),
       onTap: () => onDateSelected(date),
     );
   }

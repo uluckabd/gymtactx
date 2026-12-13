@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../athlete_intelligence/view/athlete_intelligence_page.dart';
+import '../../athlete_intelligence/widget/athlete_widgets.dart';
 import 'package:gymtactx/features/statistics/widget/muscle_distribution_card.dart';
 import 'package:gymtactx/features/statistics/widget/workout_analysis_chart.dart';
 import 'package:gymtactx/product/animation/app_animation_duration.dart';
@@ -67,6 +69,10 @@ class _StatisticsOverviewState extends State<StatisticsOverview>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           FadeSlideAnimation(child: _buildHeader()),
+
+          SizedBox(height: _itemSpacing),
+          AnalysisLink(_strings.aiTitle, _strings.aiIntro, Icons.insights,
+            () => openPage(context, const AthleteIntelligencePage())),
 
           SizedBox(height: _sectionSpacing),
 
