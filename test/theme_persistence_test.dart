@@ -75,6 +75,7 @@ void main() {
     final preferences = ThemePreferences(platform);
     await tester.pumpWidget(
       GymtactXApp(
+        demoMode: false,
         initialTheme: preferences.read(),
         themePreferences: preferences,
       ),

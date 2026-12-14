@@ -91,8 +91,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'demo');
-    await tester.enterText(fields.at(1), 'password');
+    await tester.enterText(fields.at(0), 'uye');
+    await tester.enterText(fields.at(1), '123456');
     final login = find.text(strings.login);
     await tester.ensureVisible(login);
     await tester.tap(login);

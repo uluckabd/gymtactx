@@ -15,7 +15,14 @@ class DemoAccount {
   final String username;
   final DemoAccountRole role;
 
-  static DemoAccount? find(String username) => _accounts[username];
+  static DemoAccount? find(String username) {
+    final name = username.trim().toLowerCase();
+    return _accounts[switch (name) {
+      'antrenör' => coachUsername,
+      'üye' => 'uye',
+      _ => name,
+    }];
+  }
 
   bool matchesPassword(String password) => password == _password;
 }

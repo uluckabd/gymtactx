@@ -233,9 +233,8 @@ class _LoginPageState extends State<LoginPage> {
     final account = DemoAccount.find(username);
     final demoMode = DemoModeScope.enabledOf(context);
     final messenger = ScaffoldMessenger.of(context)..removeCurrentSnackBar();
-    if (demoMode
-        ? account?.matchesPassword(_passwordController.text) != true
-        : account != null) {
+    if (!demoMode || account == null ||
+        !account.matchesPassword(_passwordController.text)) {
       messenger.showSnackBar(
         SnackBar(content: Text(_strings.invalidLoginCredentials)),
       );
@@ -246,20 +245,22 @@ class _LoginPageState extends State<LoginPage> {
       _isNavigating = true;
     });
 
-    _openMainPage(username, account?.role);
+    _openMainPage(account);
   }
 
   // Ana sayfaya geçiş
 
-  void _openMainPage(String username, DemoAccountRole? role) {
-    AppSession.shared.startDemo(username);
-
-    final page = role == DemoAccountRole.coach
-        ? CoachMainPage(
-            gymId: AppSession.demoIdentity.gymId,
-            coachId: DemoAccount.coachId,
-          )
-        : const MainPage();
+  void _openMainPage(DemoAccount account) {
+    final session = AppSession.shared;
+    session.startDemo(account.username);
+    final page = switch (session.demoRole) {
+      DemoAccountRole.coach => CoachMainPage(
+        gymId: session.identity!.gymId,
+        coachId: DemoAccount.coachId,
+      ),
+      DemoAccountRole.member => const MainPage(),
+      null => throw StateError('Missing authenticated demo role'),
+    };
 
     Navigator.of(context).pushReplacement(
       AppPageTransition<void>(page: page, beginOffset: const Offset(0, 0.04)),

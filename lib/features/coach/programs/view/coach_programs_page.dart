@@ -27,7 +27,6 @@ class _CoachProgramsPageState extends State<CoachProgramsPage>
 
   static const double _padding = 16;
   static const double _spacing = 12;
-  static const double _programCardHeight = 190;
   static const double _categoryCardHeight = 94;
 
   late final TrainingProgramTemplateRepository _programRepository;
@@ -117,9 +116,12 @@ class _CoachProgramsPageState extends State<CoachProgramsPage>
   // Yatay hazır program listesi
 
   Widget _buildReadyPrograms() {
+    final scale = MediaQuery.textScalerOf(context);
+    // Fixed padding, icon and gaps plus two title, body and action lines.
+    final cardHeight = 90 + 2 * (scale.scale(24) + scale.scale(16) + scale.scale(16));
     return SliverToBoxAdapter(
       child: SizedBox(
-        height: _programCardHeight,
+        height: cardHeight,
         child: ListenableBuilder(
           listenable: _programRepository,
           builder: (context, child) {

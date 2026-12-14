@@ -1,6 +1,179 @@
 class AppStrings {
   const AppStrings();
 
+  final String caTitle = 'Coach AI Assistant';
+  final String caBrief = 'Günlük salon brifingi';
+  final String caAsk = 'Asistana sor';
+  final String caOpen = 'Brifingi incele';
+  final String caAthletes = 'İncelenecek sporcular';
+  final String caMachines = 'Öncelikli teknik incelemeler';
+  final String caPeak = 'Beklenen en yüksek doluluk';
+  final String caMaintenance = 'Bakım uyarıları';
+  final String caOccupancy = 'Salon yoğunluğu';
+  final String caPriority = 'Öncelikli öneriler';
+  final String caQuestions = 'Önerilen sorular';
+  final String caAll = 'Tümü';
+  final String caEmpty = 'Bu bölümde gösterilecek öneri yok.';
+  final String caRefresh = 'Verileri yenile';
+  final String caNew = 'Yeni sohbet';
+  final String caCopy = 'Mesajı kopyala';
+  final String caSend = 'Gönder';
+  final String caInput = 'Bir soru yazın';
+  final String caThinking = 'Analizler inceleniyor…';
+  final String caLocal = 'Kural tabanlı asistan · Yalnızca inceleme önerir.';
+  final String caForecast = 'Tahmin';
+  final String caSource = 'Kaynak';
+  final String caChat = 'Asistan sohbeti';
+  final String caToday = 'Bugün';
+  final String caCurrent = 'Şu anda';
+  final String caNoHours = 'Bugün için saatlik tahmin bulunmuyor.';
+  final String caNoAccess = 'Bu kayda artık erişilemiyor.';
+  final String caPartial = 'Bazı kaynaklar eksik. Mevcut sonuçlar gösteriliyor.';
+  final String caReview = 'İnceleme gerekçesi';
+  final String caTrend = 'Dönem içindeki tahmini kuvvet (kg)';
+  final String caRiskTrend = 'Risk göstergesi · Güncel ve tahmini';
+  final String caBusy = 'Yoğun saatler';
+  final String caEstimated = 'Tahmini kullanım';
+  final String caHistory = 'Sohbet geçmişi';
+  final List<String> caPrompts = const [
+    'Günlük salon özetini göster.',
+    'Öncelikli öneriler neler?',
+    'Hangi makineler arızalı?',
+    'Hangi makinelerin bakımı yaklaşıyor?',
+    'Bugün salon ne zaman yoğun?',
+    'Yarın salon ne kadar dolu?',
+  ];
+  String caPerformancePrompt(String id) => '$id son 30 gün performansı nasıl?';
+  String caMachinePrompt(String code) => '$code makinesinin durumu nasıl?';
+  String caRiskPrompt(String code) => '$code için önümüzdeki 15 günlük risk nasıl?';
+  String caCostPrompt(String code) => '$code bakım maliyeti ne kadar?';
+  String caStamp(DateTime value) =>
+      miPair(numericDate(value.toLocal()), clockTime(value.toLocal()));
+  String caHour(int hour) => '${hour.toString().padLeft(2, '0')}:00';
+  String caCount(int count, String label) => '$count $label';
+  final List<String> caCategories = const [
+    'Performans', 'Devamlılık', 'Plateau', 'Antrenman yükü', 'Arızalar',
+    'Risk göstergesi', 'Bakım', 'Bakım maliyetleri', 'Salon yoğunluğu',
+    'Kapasite', 'Veri eksikliği',
+  ];
+  final List<String> caPriorities = const [
+    'Acil teknik inceleme', 'Yüksek öncelik', 'Orta öncelik',
+    'Normal takip', 'Bilgilendirme', 'Yetersiz veri',
+  ];
+  final List<String> caCoverage = const [
+    'Yeterli veri', 'Kısmi veri', 'Eksik veri', 'Yüklenemedi', 'Kullanılamıyor',
+  ];
+  final List<String> caSources = const [
+    'Sporcu analizi', 'Makine analizi', 'Salon ve kapasite', 'Program ekipmanı',
+  ];
+  String caReason(String key) => switch (key) {
+    'progressing' => 'Kuvvet gelişimini takip edin.',
+    'possiblePlateau' => 'İlerlemenin durduğu hareketi inceleyin.',
+    'elevatedLoad' => 'Hacim ve antrenman sıklığı birlikte arttı.',
+    'strength' || 'plateau' => 'Hareket performansındaki düşüşü inceleyin.',
+    'untrained' || 'leastTrained' => 'Kas grupları arasındaki çalışma dağılımını inceleyin.',
+    'fatigue' => 'Bildirilen yorgunluk göstergelerini inceleyin.',
+    'recurringFaults' => 'Tekrarlayan arıza kayıtlarını inceleyin.',
+    'indicatorRise' => 'Son ölçüme göre risk göstergesi yükseldi.',
+    'projectedIndicatorRise' => 'Tahminde risk göstergesi artıyor.',
+    'upcoming' => 'Yaklaşan bakım planını kontrol edin.',
+    'overdue' => 'Gecikmiş bakım için teknik inceleme planlayın.',
+    'recordedCosts' => 'Kayıtlı bakım giderlerini inceleyin.',
+    'costReview' => 'Yüksek bakım giderlerini inceleyin.',
+    'busyNow' => 'Salon doluluğu şu anda yüksek.',
+    'occupancyNow' => 'Güncel salon doluluğunu izleyin.',
+    'planCoachSupport' => 'Yoğun saatlerde antrenör desteğini değerlendirin.',
+    'busyWithFaults' => 'Arızalar sürerse yoğun saatlerde kapasite azalabilir.',
+    'possibleConstraint' => 'Beklenen ekipman talebini inceleyin.',
+    'noAvailableEquipment' => 'Bu grupta müsait ekipman görünmüyor.',
+    'programEquipmentUnavailable' => 'Programdaki ekipmanın uygunluğunu kontrol edin.',
+    'missingData' => 'Bu değerlendirme için bazı veriler eksik.',
+    'openFault' || 'criticalIndicator' || 'technicalReview' ||
+    'attendanceDown' || 'movingAwayFromGoal' => coachChatLabel(key),
+    _ => caReview,
+  };
+
+  final String coachChatPartial = 'Bazı analizler için veri sınırlı.';
+
+  String coachChat(String code, Map<String, Object> parameters) => switch (code) {
+    'chat.priority' => "${parameters['record']} · ${coachChatLabel(parameters['reason'] as String)}",
+    'chat.plateauStatus' => "${parameters['exerciseId']} · ${coachChatLabel(parameters['status'] as String)}",
+    'chat.briefing' => 'Bugünün salon özeti hazır.',
+    'chat.priorities' => 'Öncelikli incelemeler',
+    'chat.performance' => 'Üyenin dönem içindeki performansı',
+    'chat.comparison' => 'Üyelerin kendi geçmişlerine göre değişimleri',
+    'chat.plateau' => 'Hareketlere göre ilerleme durumu',
+    'chat.attendance' => 'Planlanan antrenmanlara katılım',
+    'chat.machine' => 'Makinenin güncel durumu',
+    'chat.faults' => 'Açık arıza kayıtları',
+    'chat.maintenance' => 'Kayıtlı bakım planı',
+    'chat.risk' => 'Tahmini risk göstergesi arıza olasılığını ifade etmez.',
+    'chat.costs' => 'Para birimine göre kayıtlı bakım maliyetleri',
+    'chat.occupancy' => 'Salon doluluğu',
+    'chat.equipment' => 'Makine türüne göre tahmini kullanım',
+    'chat.askRisk' => 'Peki önümüzdeki 15 gün için risk nasıl?',
+    'chat.askAttendance' => 'Peki son 30 gündeki devamlılığı nasıl?',
+    'chat.askBriefing' => 'Günlük salon özetini göster.',
+    'chat.clarify' => 'Lütfen sorguyu netleştirin. Aynı isimde kayıt varsa kimliğiyle seçin.',
+    'chat.memberNotFound' => 'Erişebildiğiniz üyeler arasında eşleşme bulunamadı.',
+    'chat.machineNotFound' => 'Bu salonda eşleşen makine bulunamadı.',
+    'chat.insufficient' => 'Bu değerlendirme için yeterli kayıt bulunmuyor.',
+    'chat.failed' => 'Analiz yüklenemedi. Tekrar deneyin.',
+    'chat.denied' => 'Bu analiz için erişim doğrulanamadı.',
+    'chat.invalidSession' => 'Oturum sona erdi. Yeni bir sohbet başlatın.',
+    'chat.serviceDates' => 'Planlanan bakım ${parameters['planned'] ?? '—'} · '
+        'Önerilen bakım ${parameters['recommended'] ?? '—'}',
+    _ => 'Bu sorgu veya dönem henüz desteklenmiyor.',
+  };
+
+  String coachChatDays(int days) => '$days gün';
+
+  String coachChatLabel(String key) => switch (key) {
+    'openFault' => 'Açık arıza nedeniyle teknik inceleme gerekiyor.',
+    'criticalIndicator' => 'Kritik risk göstergesini inceleyin.',
+    'technicalReview' => 'Teknik inceleme öncelikli.',
+    'attendanceDown' => 'Katılım düşüşünü inceleyin.',
+    'movingAwayFromGoal' => 'Hedefe ilerlemeyi gözden geçirin.',
+    'possiblePlateau' => 'Olası duraklama',
+    'improving' => 'Gelişim var',
+    'declining' => 'Gerileme var',
+    'stable' => 'Performans sabit',
+    'active' => 'Aktif',
+    'faulty' => 'Arızalı',
+    'underMaintenance' => 'Bakımda',
+    'overdue' => 'Gecikmiş',
+    'upcoming' => 'Yaklaşan bakım',
+    'normal' => 'Normal takip',
+    'priorityReview' => 'Öncelikli inceleme',
+    'awaitingIntervention' => 'Müdahale bekliyor',
+    'insufficientData' => 'Veri yetersiz',
+    _ => key,
+  };
+
+  String coachChatMetric(String metric, String value) => switch (metric) {
+    'reviews' => '$value öncelikli inceleme',
+    'members' => '$value üye için inceleme',
+    'faults' => '$value açık arıza kaydı',
+    'maintenance' => '$value planlanmış bakım',
+    'sessions' => '$value antrenman',
+    'strengthChange' => 'Güç değişimi %$value',
+    'attendance' => 'Katılım %$value',
+    'attendanceChange' => 'Katılım değişimi $value yüzde puan',
+    'plateau' => 'Son artıştan bu yana $value antrenman',
+    'usageHours' => '$value saat kullanım',
+    'indicator' => 'Güncel risk göstergesi $value',
+    'projectedIndicator' => 'Tahmini risk göstergesi $value',
+    'cost' => 'Kayıtlı maliyet $value',
+    'people' => '$value kişi',
+    'capacity' => 'Kapasite $value kişi',
+    'occupancy' => 'Anlık doluluk %$value',
+    'forecast' => 'Tahmini doluluk %$value',
+    'occupied' => '$value kullanımda',
+    'available' => '$value müsait',
+    'unavailable' => '$value kullanım dışı',
+    _ => value,
+  };
+
   // Machine Intelligence
   final String miMore = 'Daha fazla göster';
   final String miTitle = 'Machine Intelligence';

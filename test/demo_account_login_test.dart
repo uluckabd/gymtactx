@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymtactx/features/auth/session/app_session.dart';
+import 'package:gymtactx/features/auth/data/demo_account.dart';
+import 'package:gymtactx/features/coach_ai_assistant/widget/coach_assistant_card.dart';
 import 'package:gymtactx/features/auth/session/startup_policy.dart';
 import 'package:gymtactx/features/auth/view/login_page.dart';
 import 'package:gymtactx/features/coach/main/view/coach_main_page.dart';
@@ -16,6 +18,46 @@ void main() {
 
   setUp(() => session.start(AppSession.demoIdentity));
   tearDown(() => session.start(AppSession.demoIdentity));
+
+  testWidgets('Default debug login normalizes Turkish aliases and clears coach state',
+      (tester) async {
+    await tester.pumpWidget(const GymtactXApp());
+    await tester.pumpAndSettle();
+    _expectRoot(tester, LoginPage);
+    final generation = session.generation;
+    await _submitLogin(tester, 'Antrenör', 'wrong');
+    expect(session.generation, generation);
+    expect(session.demoRole, isNull);
+    await _submitLogin(tester, '  ANTRENÖR  ', '123456');
+    _expectRoot(tester, CoachMainPage);
+    expect(session.identity?.accountId, DemoAccount.coachUsername);
+    expect(session.demoRole, DemoAccountRole.coach);
+    final assistant = tester.widget<CoachAssistantCard>(
+        find.byType(CoachAssistantCard)).controller;
+    expect(assistant.active, isTrue);
+    await _logout(tester);
+    expect(assistant.active, isFalse);
+    expect(session.demoRole, isNull);
+    await _submitLogin(tester, 'ÜYE', '123456');
+    _expectRoot(tester, MainPage);
+    expect(session.identity?.accountId, 'uye');
+    expect(session.demoRole, DemoAccountRole.member);
+    expect(find.byType(CoachMainPage, skipOffstage: false), findsNothing);
+  });
+
+  for (final entry in {'antrenor': CoachMainPage, 'uye': MainPage}.entries) {
+    testWidgets('Restored demo session keeps ${entry.key} role', (tester) async {
+      session.startDemo(entry.key);
+      final generation = session.generation;
+      await tester.pumpWidget(const GymtactXApp(
+        demoMode: true,
+        startup: StartupPolicy.restored(hasSession: true),
+      ));
+      await tester.pumpAndSettle();
+      _expectRoot(tester, entry.value);
+      expect(session.generation, generation);
+    });
+  }
 
   testWidgets(
     'Demo login routes each account and clears both sessions on logout',
@@ -108,7 +150,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    for (final username in ['uye', 'antrenor']) {
+    for (final username in ['uye', 'antrenor', 'antrenör', 'unknown']) {
       await _submitLogin(tester, username, '123456');
       expect(find.text(_strings.invalidLoginCredentials), findsOneWidget);
       _expectRoot(tester, LoginPage);

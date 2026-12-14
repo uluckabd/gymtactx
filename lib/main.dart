@@ -78,12 +78,16 @@ class _GymtactXAppState extends State<GymtactXApp> {
     }
 
     final session = AppSession.shared;
-    final startup = widget.demoMode
-        ? const StartupPolicy.restored(hasSession: false)
-        : widget.startup;
-    switch (startup.destination) {
+    switch (widget.startup.resolve(session, demoMode: widget.demoMode)) {
+      case StartupDestination.coach:
+        _startupPage = CoachMainPage(
+          gymId: session.identity!.gymId,
+          coachId: DemoAccount.coachId,
+        );
       case StartupDestination.main:
-        if (session.identity == null) session.start(AppSession.demoIdentity);
+        if (session.identity == null || session.demoRole == DemoAccountRole.coach) {
+          session.start(AppSession.demoIdentity);
+        }
         _startupPage = const MainPage();
       case StartupDestination.login:
         session.end();

@@ -1,4 +1,6 @@
 import '../../../machine_intelligence/controller/machine_controller.dart';
+import '../../../coach_ai_assistant/controller/coach_assistant_controller.dart';
+import '../../../coach_ai_assistant/widget/coach_assistant_card.dart';
 import '../../../machine_intelligence/view/machine_intelligence_page.dart';
 import '../../../machine_faults/data/machine_fault_store.dart';
 import 'package:flutter/material.dart';
@@ -57,6 +59,7 @@ class CoachDashboardPage extends StatefulWidget {
 
 class _CoachDashboardPageState extends State<CoachDashboardPage> {
   late CoachDashboardController _controller;
+  CoachAssistantController? _assistant;
   List<GymOccupancyForecast> _gymForecasts = const [];
   List<GymMachine>? _forecastInventory;
   List<LiveEquipmentUsage> _equipment = const [];
@@ -73,6 +76,13 @@ class _CoachDashboardPageState extends State<CoachDashboardPage> {
     super.initState();
 
     _initializeController();
+    _bindAssistant();
+  }
+
+  void _bindAssistant() {
+    _assistant?.dispose();
+    _assistant = CoachAssistantController.create(
+        widget.gymId, widget.coachId, widget.repository, widget.intelligence);
   }
 
   void _initializeController() {
@@ -149,6 +159,12 @@ class _CoachDashboardPageState extends State<CoachDashboardPage> {
   void didUpdateWidget(covariant CoachDashboardPage oldWidget) {
     super.didUpdateWidget(oldWidget);
 
+    if (oldWidget.intelligence != widget.intelligence ||
+        oldWidget.gymId != widget.gymId || oldWidget.coachId != widget.coachId ||
+        oldWidget.repository != widget.repository || oldWidget.isDemo != widget.isDemo) {
+      _bindAssistant();
+    }
+
     if (oldWidget.gymId != widget.gymId ||
         oldWidget.coachId != widget.coachId ||
         oldWidget.repository != widget.repository ||
@@ -197,7 +213,10 @@ class _CoachDashboardPageState extends State<CoachDashboardPage> {
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
-          onRefresh: _controller.loadDashboard,
+          onRefresh: () async {
+            await _controller.loadDashboard();
+            if (mounted) await _assistant?.refresh();
+          },
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -209,6 +228,11 @@ class _CoachDashboardPageState extends State<CoachDashboardPage> {
                     _buildAnimatedSection(index: 0, child: _buildGreeting()),
                     if (widget.isDemo)
                       CoachAnalysisLink(widget.gymId, widget.coachId),
+
+                    if (_assistant case final assistant?) ...[
+                      const SizedBox(height: _sectionSpacing),
+                      CoachAssistantCard(assistant, key: ObjectKey(assistant)),
+                    ],
 
                     const SizedBox(height: _sectionSpacing),
 
@@ -442,6 +466,7 @@ class _CoachDashboardPageState extends State<CoachDashboardPage> {
 
   @override
   void dispose() {
+    _assistant?.dispose();
     _controller.dispose();
     _conditionsNotifier.dispose();
 

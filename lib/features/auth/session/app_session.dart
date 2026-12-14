@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../data/demo_account.dart';
 import '../../explore/controller/explore_favorites_controller.dart';
 import '../../home/controller/gym_feedback_controller.dart';
 import '../../home/data/home_mock_data.dart';
@@ -31,6 +32,10 @@ class AppSession extends ChangeNotifier {
 
   SessionKind? _kind = SessionKind.demo;
   SessionKind? get kind => _kind;
+  DemoAccountRole? get demoRole => _kind == SessionKind.demo &&
+          _identity?.gymId == demoIdentity.gymId
+      ? DemoAccount.find(_identity?.accountId ?? '')?.role
+      : null;
 
   int _generation = 0;
   int get generation => _generation;
@@ -50,7 +55,7 @@ class AppSession extends ChangeNotifier {
   }
 
   void startDemo(String accountId) => start((
-    accountId: accountId,
+    accountId: DemoAccount.find(accountId)?.username ?? accountId,
     gymId: demoIdentity.gymId,
     memberId: demoIdentity.memberId,
   ));
