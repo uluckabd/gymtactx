@@ -1,3 +1,6 @@
+import 'package:gymtactx/features/social/view/social_hub_page.dart';
+import '../../../auth/data/demo_account.dart';
+import '../../../auth/session/app_session.dart';
 import '../../../machine_intelligence/controller/machine_controller.dart';
 import '../../../coach_ai_assistant/controller/coach_assistant_controller.dart';
 import '../../../coach_ai_assistant/widget/coach_assistant_card.dart';
@@ -232,6 +235,13 @@ class _CoachDashboardPageState extends State<CoachDashboardPage> {
                     if (_assistant case final assistant?) ...[
                       const SizedBox(height: _sectionSpacing),
                       CoachAssistantCard(assistant, key: ObjectKey(assistant)),
+                    ],
+                    if (widget.isDemo &&
+                        AppSession.shared.demoRole == DemoAccountRole.coach &&
+                        widget.coachId == DemoAccount.coachId &&
+                        widget.gymId == AppSession.shared.identity?.gymId) ...[
+                      const SizedBox(height: _sectionSpacing),
+                      const SocialHubPage(compact: true, coach: true),
                     ],
 
                     const SizedBox(height: _sectionSpacing),

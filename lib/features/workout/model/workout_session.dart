@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'workout_exercise.dart';
+import 'workout_personal_record.dart';
 
 enum WorkoutSessionType { planned, free }
 
@@ -35,6 +36,7 @@ class WorkoutSession {
       exercises = List.unmodifiable(
         source.exercises.map(WorkoutExercise.snapshot),
       ),
+      _personalRecords = source.personalRecords,
       _status = source.status,
       _startedAt = source.startedAt,
       _finishedAt = source.finishedAt,
@@ -57,6 +59,16 @@ class WorkoutSession {
   final bool _isSnapshot;
 
   // Antrenman durumu
+
+  List<WorkoutPersonalRecord> _personalRecords = const [];
+  List<WorkoutPersonalRecord> get personalRecords => _personalRecords;
+
+  void capturePersonalRecords(Iterable<WorkoutPersonalRecord> records) {
+    if (_isSnapshot || !isOngoing) {
+      throw StateError('Only an ongoing workout can capture records.');
+    }
+    _personalRecords = List.unmodifiable(records);
+  }
 
   WorkoutSessionStatus _status;
 

@@ -1,3 +1,4 @@
+import '../../social/service/demo_social_bridge.dart';
 import 'package:flutter/foundation.dart';
 import '../data/demo_account.dart';
 import '../../explore/controller/explore_favorites_controller.dart';
@@ -12,6 +13,10 @@ enum SessionKind { demo, verified }
 
 class AppSession extends ChangeNotifier {
   AppSession();
+
+  DemoSocialBridge? _social;
+  DemoSocialBridge? get social =>
+      _social ??= DemoSocialBridge.attach(this);
 
   static final shared = AppSession();
   static const SessionIdentity demoIdentity = (
@@ -51,7 +56,10 @@ class AppSession extends ChangeNotifier {
     end();
     _identity = identity;
     _kind = kind;
-    if (kind == SessionKind.demo) notifications.initializeDemoNotifications();
+    if (kind == SessionKind.demo) {
+      notifications.initializeDemoNotifications();
+      _social = DemoSocialBridge.attach(this);
+    }
   }
 
   void startDemo(String accountId) => start((
@@ -61,6 +69,8 @@ class AppSession extends ChangeNotifier {
   ));
 
   void end() {
+    _social?.dispose();
+    _social = null;
     _generation++;
     _identity = null;
     _kind = null;
@@ -73,6 +83,8 @@ class AppSession extends ChangeNotifier {
 
   @override
   void dispose() {
+    _social?.dispose();
+    _social = null;
     _generation++;
     _identity = null;
     _kind = null;

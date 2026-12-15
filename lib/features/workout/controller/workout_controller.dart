@@ -486,6 +486,7 @@ class WorkoutController extends ChangeNotifier {
     _pendingPersonalRecord = null;
     _stopTimers();
 
+    session.capturePersonalRecords(_personalRecords);
     session.finishedAt = DateTime.now();
     session.status = WorkoutSessionStatus.completed;
 

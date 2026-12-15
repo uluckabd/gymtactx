@@ -1,3 +1,6 @@
+import 'package:gymtactx/features/social/view/social_hub_page.dart';
+import 'package:gymtactx/features/social/model/gym_story.dart';
+import 'package:gymtactx/product/language/social_strings.dart';
 import 'dart:math' as math;
 
 import 'package:gymtactx/product/state/save_operation.dart';
@@ -57,6 +60,33 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
     return AppBar(
       automaticallyImplyLeading: isHistoryView,
       title: Text(_strings.workoutSummary),
+      actions: [
+        if (isHistoryView || widget.onSave != null)
+          IconButton(
+            tooltip: isHistoryView ? _strings.sxshare : _strings.sxsaveStory,
+            icon: const Icon(Icons.ios_share),
+            onPressed: _isSaving ? null : () async {
+              if (isHistoryView) {
+                await _story();
+              } else {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (dialog) => AlertDialog(
+                    title: Text(_strings.sxsaveStory),
+                    content: Text(_strings.sxsavePrompt),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(dialog, false),
+                          child: Text(_strings.sxback)),
+                      FilledButton(onPressed: () => Navigator.pop(dialog, true),
+                          child: Text(_strings.sxsaveStory)),
+                    ],
+                  ),
+                );
+                if (mounted && confirmed == true) await _handleSave(share: true);
+              }
+            },
+          ),
+      ],
     );
   }
 
@@ -305,7 +335,10 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
     );
   }
 
-  Future<void> _handleSave() async {
+  Future<void> _story() => openSocial(context, SocialArea.story,
+      (kind: StoryKind.workout, id: session.id, recordId: null));
+
+  Future<void> _handleSave({bool share = false}) async {
     if (_isSaving) return;
     final save = widget.onSave;
     if (save != null) {
@@ -319,6 +352,10 @@ class _WorkoutSummaryPageState extends State<WorkoutSummaryPage> {
         ).showSnackBar(SnackBar(content: Text(_strings.saveFailed)));
       }
       if (result != SaveResult.saved) return;
+      if (share) {
+        await _story();
+        if (!mounted) return;
+      }
     }
     if (ModalRoute.of(context)?.isCurrent == true) {
       Navigator.of(context).pop(true);

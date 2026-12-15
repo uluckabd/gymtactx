@@ -94,7 +94,8 @@ class NotificationController extends ChangeNotifier {
       case NotificationFilter.personal:
         return List<AppNotification>.unmodifiable(
           _notifications.where(
-            (notification) => _isPersonalNotification(notification.type),
+            (notification) => _isPersonalNotification(notification.type) ||
+                notification.id.startsWith('social:'),
           ),
         );
     }

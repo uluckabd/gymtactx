@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/social/view/social_hub_page.dart';
 import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/notifications/view/notification_settings_page.dart';
@@ -104,6 +105,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     return AppBar(
       title: Text(_strings.notifications),
       actions: [
+        const SocialShortcut(SocialArea.hub, iconOnly: true),
         ScaleTapAnimation(
           pressedScale: 0.90,
           child: IconButton(
@@ -419,6 +421,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   void _handleNotificationTap(AppNotification notification) {
     _controller.markAsRead(notification.id);
+    if (notification.id.startsWith('social:')) {
+      openSocial(context, socialNotificationArea(notification.id));
+      return;
+    }
 
     widget.onNotificationSelected?.call(notification);
   }

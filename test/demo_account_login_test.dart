@@ -80,6 +80,13 @@ void main() {
 
       final unreadCount = session.notifications.unreadCount;
       expect(unreadCount, greaterThan(0));
+      final memberOnly = session.notifications.notifications
+          .where((n) => n.id.startsWith('social:') && !n.isRead)
+          .map((n) => n.id).toSet();
+      expect(memberOnly, hasLength(1));
+      final commonUnread = session.notifications.notifications
+          .where((n) => !n.isRead && !memberOnly.contains(n.id))
+          .map((n) => n.id).toSet();
       session.notifications.markAllAsRead();
       session.favorites.toggleExercise('exercise_001');
       session.feedback.createFeedback(
@@ -103,7 +110,11 @@ void main() {
       expect(coach.coachId, 'coach_001');
       expect(session.identity?.accountId, 'antrenor');
       expect(session.kind, SessionKind.demo);
-      expect(session.notifications.unreadCount, unreadCount);
+      expect(session.notifications.unreadCount, unreadCount - memberOnly.length);
+      expect(session.notifications.notifications.map((n) => n.id)
+          .where(memberOnly.contains), isEmpty);
+      expect(session.notifications.notifications.where((n) => !n.isRead)
+          .map((n) => n.id), unorderedEquals(commonUnread));
       expect(session.favorites.isExerciseFavorite('exercise_001'), isFalse);
       expect(
         session.feedback.getFeedbackEntries(

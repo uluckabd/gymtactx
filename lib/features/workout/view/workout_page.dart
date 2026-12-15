@@ -1,3 +1,4 @@
+import '../../social/service/demo_social_bridge.dart';
 import 'package:gymtactx/features/workout/data/workout_mock_data.dart';
 import 'package:gymtactx/features/workout/data/workout_history_store.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +40,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
   final double _itemSpacing = 10;
 
   late WorkoutController _controller;
+  DemoSocialBridge? _social;
   bool _isOpeningWorkout = false;
   bool _isOpeningFreeWorkout = false;
 
@@ -74,10 +76,15 @@ class _WorkoutPageState extends State<WorkoutPage> {
       session: createSampleWorkout(),
       workoutHistory: _workoutHistory.sessions,
     );
+    if (identical(_workoutHistory, AppSession.shared.workoutHistory)) {
+      _social = AppSession.shared.social;
+      _social?.bind(_controller);
+    }
   }
 
   @override
   void dispose() {
+    _social?.unbind(_controller);
     _controller.dispose();
 
     super.dispose();
@@ -384,6 +391,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
         session: session,
         workoutHistory: _workoutHistory.sessions,
       );
+      _social?.bind(_controller);
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {

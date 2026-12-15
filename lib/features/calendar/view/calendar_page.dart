@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/social/view/social_hub_page.dart';
 import 'package:gymtactx/features/calendar/data/calendar_mock_data.dart';
 import 'package:flutter/material.dart';
 
@@ -588,10 +589,14 @@ class _DailyProgramView extends StatelessWidget {
       key: ValueKey(date),
       padding: EdgeInsets.zero,
       children: [
-        if (workout == null)
-          const _RestDayCard()
-        else
-          _DailyWorkoutCard(workout: workout!),
+          SocialHubPage(
+            key: ValueKey(date),
+            area: SocialArea.together,
+            compact: true,
+            day: date,
+            fallback: workout == null ? const _RestDayCard() : null,
+          ),
+          if (workout != null) _DailyWorkoutCard(workout: workout!),
       ],
     );
   }

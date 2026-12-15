@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/social/view/social_hub_page.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/auth/widget/auth_action_button.dart';
 import 'package:gymtactx/features/auth/widget/auth_text_field.dart';
@@ -76,6 +77,7 @@ class _MemberRegisterPageState extends State<MemberRegisterPage> {
             _buildSectionDivider(),
             SizedBox(height: _sectionSpacing),
             _buildGymInformation(),
+            const RegistrationInviteField(),
           ],
         ),
       ),

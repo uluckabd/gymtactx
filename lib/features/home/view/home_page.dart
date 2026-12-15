@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/social/view/social_hub_page.dart';
 import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/home/controller/gym_feedback_controller.dart';
@@ -113,6 +114,7 @@ class _HomePageState extends State<HomePage> {
     final sections = <_HomeSection>[
       _HomeSection.header,
       if (_hasGymMembership) ...[
+        _HomeSection.social,
         _HomeSection.occupancy,
         _HomeSection.forecast,
         _HomeSection.liveUsage,
@@ -153,6 +155,8 @@ class _HomePageState extends State<HomePage> {
     switch (section) {
       case _HomeSection.header:
         return _buildHomeHeader();
+      case _HomeSection.social:
+        return const SocialHubPage(compact: true);
       case _HomeSection.occupancy:
         return _buildGymOccupancySection();
       case _HomeSection.forecast:
@@ -356,6 +360,7 @@ class _HomePageState extends State<HomePage> {
 
 enum _HomeSection {
   header,
+  social,
   occupancy,
   forecast,
   liveUsage,

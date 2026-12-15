@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/social/view/social_hub_page.dart';
 import 'package:gymtactx/features/achievements/data/achievement_mock_data.dart';
 import 'package:flutter/material.dart';
 
@@ -47,7 +48,9 @@ class _AchievementsPageState extends State<AchievementsPage> {
   }
 
   AppBar _buildAppBar() {
-    return AppBar(title: Text(_strings.myAchievements));
+    return AppBar(title: Text(_strings.myAchievements), actions: const [
+      SocialShortcut(SocialArea.story, iconOnly: true),
+    ]);
   }
 
   Widget _buildBody() {
@@ -780,6 +783,11 @@ class _AchievementDetailSheet extends StatelessWidget {
               delay: AppAnimationDuration.staggerInterval * 4,
               child: _buildStatus(context),
             ),
+            if (achievement.isEarned &&
+                achievement.type != AchievementType.bodyMeasurement &&
+                achievement.type != AchievementType.personalGoal &&
+                !(achievement.earnedDate?.isAfter(DateTime.now()) ?? false))
+              SocialShortcut(SocialArea.story, badgeId: achievement.id),
           ],
         ),
       ),

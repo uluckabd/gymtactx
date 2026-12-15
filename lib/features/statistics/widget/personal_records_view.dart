@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/social/view/social_hub_page.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/product/theme/app_card_decoration.dart';
 import 'package:gymtactx/product/animation/app_animation_curve.dart';
@@ -75,6 +76,7 @@ class _PersonalRecordsViewState extends State<PersonalRecordsView>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     FadeSlideAnimation(child: _buildSummaryCard()),
+                    const SocialShortcut(SocialArea.story, recordsOnly: true),
                     SizedBox(height: _sectionSpacing),
                     FadeSlideAnimation(
                       delay: const Duration(milliseconds: 100),

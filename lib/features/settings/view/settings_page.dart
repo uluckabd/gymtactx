@@ -1,3 +1,4 @@
+import 'package:gymtactx/features/social/view/social_hub_page.dart';
 import 'package:gymtactx/features/auth/session/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:gymtactx/features/profile/widget/profile_avatar_image.dart';
@@ -103,6 +104,7 @@ class _SettingsPageState extends State<SettingsPage> {
               delay: AppAnimationDuration.staggerInterval * 2,
               child: _buildPreferencesSection(context),
             ),
+            const SocialShortcut(SocialArea.privacy),
             SizedBox(height: _sectionSpacing),
             FadeSlideAnimation(
               delay: AppAnimationDuration.staggerInterval * 3,
